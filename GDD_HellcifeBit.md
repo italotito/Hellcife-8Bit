@@ -16,7 +16,9 @@ Acesse os detalhes do projeto através dos links abaixo:
 
 1.  **[Fichas de Heróis](./Docs/Personagens.md)**
     *   Detalhes sobre Siri, Rodolfo, Italo, Adriano e todo o grupo.
-2.  **[Bestiário do Mangue](./Docs/Bestiario.md)**
+2.  **[Classes do Jogo](./Docs/Classes.md)**
+    *   Definição mecânica de cada classe (Guerreiro, Mago, etc.).
+3.  **[Bestiário do Mangue](./Docs/Bestiario.md)**
     *   Status e comportamentos de Ratos, Noiados e Chefes locais.
 3.  **[Guia do Mundo e NPCs](./Docs/Mundo_e_NPCs.md)**
     *   Roteiro das 5 Dungeons, Lista de NPCs e Serviços da Cidade.
