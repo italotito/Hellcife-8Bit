@@ -1,0 +1,29 @@
+@inherits LayoutComponentBase
+@inject EstadoJogo Estado
+@implements IDisposable
+
+<div style="min-height:100vh;">
+    @* Mini-header aparece em todas as telas exceto o menu *@
+    @if (Estado.Tela != TelaAtiva.Menu)
+    {
+        <div style="border-bottom:1px dashed #222;padding:6px 16px;
+                    display:flex;justify-content:space-between;align-items:center;
+                    font-size:0.55rem;color:#444;">
+            <span style="color:var(--texto-verde);">HELLCIFE 8-BIT</span>
+            <button class="neon-button" style="padding:4px 10px;font-size:0.5rem;margin:0;"
+                    @onclick="VoltarMenu">
+                [ MENU ]
+            </button>
+        </div>
+    }
+    <div style="padding:10px 16px;">
+        @Body
+    </div>
+</div>
+
+@code {
+    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
+    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+
+    private void VoltarMenu() => Estado.IrPara(TelaAtiva.Menu);
+}

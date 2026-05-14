@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HELLCIFE 8-BIT — O Mangue Invertido</title>
+    <meta name="description" content="RPG de mesa digital ambientado no Recife sobrenatural de 1990. D&D 5e engine." />
+    <base href="/" />
+
+    <!-- Fontes 8-bit -->
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+    <!-- Design System 8-bit (inclui ITC Benguiat local + todas as classes do projeto original) -->
+    <link rel="stylesheet" href="css/app.css" />
+
+    <!-- Blazor framework CSS -->
+    <link rel="stylesheet" href="HellcifeBit.Blazor.styles.css" />
+</head>
+<body class="crt">
+    <!-- Efeito CRT scanlines — fica por cima de tudo (z-index: 9999) -->
+    <div class="scanlines"></div>
+
+    <!-- Ponto de montagem do Blazor -->
+    <div id="app">
+        <!-- Tela de carregamento — estilo fiel ao projeto Hellcife-8Bit original -->
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;">
+            <h1 class="glitch titulo-principal" data-text="HELLCIFE 8-BIT"
+                style="font-family:'ITC Benguiat',serif;color:#ff0000;font-size:clamp(2rem,8vw,4.5rem);
+                       text-shadow:2px 2px 0px #ff007f;letter-spacing:-2px;text-transform:uppercase;
+                       margin-top:0;margin-bottom:0;">
+                HELLCIFE 8-BIT
+            </h1>
+            <h2 style="font-family:'ITC Benguiat',serif;font-size:clamp(0.7rem,3vw,1.4rem);color:#fff;
+                       letter-spacing:8px;text-transform:uppercase;text-shadow:1px 1px 0px #ff007f;
+                       margin-bottom:40px;">
+                O MANGUE INVERTIDO
+            </h2>
+            <p style="font-family:'Press Start 2P',monospace;font-size:1rem;color:#39ff14;
+                      animation:piscar 1s infinite;text-shadow:0 0 8px #39ff14;">
+                █ CARREGANDO...
+            </p>
+            <p style="font-family:'Press Start 2P',monospace;font-size:0.55rem;color:#555;margin-top:16px;">
+                HELLCIFE 8-BIT ENGINE v0.1
+            </p>
+        </div>
+    </div>
+
+    <!-- UI de erro do Blazor -->
+    <div id="blazor-error-ui"
+         style="display:none;background:#1a0000;border:2px solid #ff0000;
+                padding:20px;font-family:'Press Start 2P',monospace;font-size:0.7rem;color:#ff0000;
+                position:fixed;bottom:20px;right:20px;max-width:400px;z-index:99999;
+                box-shadow:0 0 20px #ff0000;">
+        ⚠ ERRO DO SISTEMA — Recarregue a página.
+        <a href="" style="color:#ff7700;display:block;margin-top:10px;">[ RECARREGAR ]</a>
+    </div>
+
+    <script src="_framework/blazor.webassembly.js"></script>
+</body>
+</html>

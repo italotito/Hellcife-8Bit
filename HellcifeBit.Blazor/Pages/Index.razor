@@ -1,0 +1,69 @@
+@page "/"
+@inject EstadoJogo Estado
+@implements IDisposable
+
+@if (Estado.Tela == TelaAtiva.Menu)
+{
+    <!-- ═══════ TELA MENU ═══════ -->
+    <h1 class="titulo-principal glitch-text">HELLCIFE 8-BIT</h1>
+    <h2 class="subtitulo">O MANGUE INVERTIDO</h2>
+
+    <main style="max-width:700px;margin:0 auto;">
+        <section style="padding:20px 0;">
+            <p style="font-size:0.7rem;line-height:2;color:#aaa;">
+                O ano é 1990. O Galo cantou diferente este ano e<br />
+                algo despertou entre os rios, pontes e overdrives.
+            </p>
+            <p style="font-size:0.65rem;line-height:2;color:#777;margin-top:16px;">
+                Um RPG de sobrevivência cheio de mistérios,<br />
+                lendas e assombrações em Recife.
+            </p>
+            <button id="btn-entrar" class="neon-button"
+                    style="margin-top:30px;font-size:1rem;padding:16px 28px;"
+                    @onclick="IniciarJogo">
+                [ ENTRAR NO MANGUE ]
+            </button>
+        </section>
+
+        <hr class="divisor" />
+
+        <section style="font-size:0.62rem;line-height:2;color:#666;text-align:left;">
+            <h3 style="color:var(--texto-verde);font-size:0.7rem;margin-bottom:16px;">
+                ▶ HELLCIFE, 1990
+            </h3>
+            <p>
+                A Veneza Brasileira está afundando em segredos. A cidade foi engolida
+                pelo Mangue Invertido que devora cada quarteirão. O carnaval corre perigo.
+            </p>
+            <p style="margin-top:12px;">Sobrou para vocês.</p>
+        </section>
+
+        <hr class="divisor" />
+
+        <footer style="font-size:0.55rem;color:#333;margin-top:20px;">
+            <p>⚙ ENGINE: D&D 5e | 63 TESTES ✓ | DESENVOLVIDO NO IPSEP, 2026</p>
+        </footer>
+    </main>
+}
+else if (Estado.Tela == TelaAtiva.Selecao)
+{
+    <!-- ═══════ TELA SELEÇÃO ═══════ -->
+    <Selecao />
+}
+else if (Estado.Tela == TelaAtiva.Combate)
+{
+    <!-- ═══════ TELA COMBATE ═══════ -->
+    <Combate />
+}
+else if (Estado.Tela == TelaAtiva.Resultado)
+{
+    <!-- ═══════ TELA RESULTADO ═══════ -->
+    <Resultado />
+}
+
+@code {
+    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
+    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+
+    private void IniciarJogo() => Estado.IrPara(TelaAtiva.Selecao);
+}

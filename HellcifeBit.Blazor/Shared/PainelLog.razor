@@ -1,0 +1,27 @@
+@* Painel de log de combate com scroll automático *@
+@using HellcifeBit.Blazor.Services
+@inject EstadoJogo Estado
+
+<div class="painel" style="padding:0;">
+    <div class="painel-header" style="padding:8px 12px;">▶ LOG DE COMBATE</div>
+    <div class="log-combate" id="log-scroll">
+        @foreach (var entrada in Estado.LogCombate)
+        {
+            <span class="log-linha @ClasseLog(entrada.Mensagem)">
+                @entrada.Mensagem
+            </span>
+        }
+    </div>
+</div>
+
+@code {
+    private static string ClasseLog(string msg) =>
+        msg.Contains("CRÍTICO") || msg.StartsWith("★")    ? "log-critico" :
+        msg.Contains("☠")  || msg.Contains("FALHA FATAL") ? "log-morte"   :
+        msg.Contains("💀") || msg.Contains("agoniz")       ? "log-dano"    :
+        msg.Contains("💚") || msg.Contains("recupera")     ? "log-cura"    :
+        msg.Contains("✨") || msg.Contains("conjura")      ? "log-magica"  :
+        msg.Contains("▶")  || msg.Contains("Rodada")       ? "log-sistema" :
+        msg.Contains("VITÓRIA") || msg.Contains("SUCESSO") ? "log-cura"    :
+        "log-normal";
+}

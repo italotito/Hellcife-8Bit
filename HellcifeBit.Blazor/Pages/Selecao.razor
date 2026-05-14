@@ -1,0 +1,101 @@
+@inject EstadoJogo Estado
+
+<h2 style="color:var(--texto-ciano);font-size:0.8rem;margin-top:30px;">
+    ▶ ESCOLHA SEU PERSONAGEM
+</h2>
+
+<div class="selecao-grid">
+    @foreach (var opcao in _opcoes)
+    {
+        var _cardClass = _selecionado == opcao.Classe ? "card-selecao selecionado" : "card-selecao";
+        <div class="@_cardClass"
+             @onclick="() => Selecionar(opcao.Classe)">
+            <span class="emoji">@opcao.Emoji</span>
+            <div class="classe">@opcao.Nome</div>
+            <div style="color:var(--texto-amarelo);font-size:0.6rem;margin-bottom:8px;">
+                @opcao.Subtitulo
+            </div>
+            <div class="desc">@opcao.Desc</div>
+        </div>
+    }
+</div>
+
+@* Preview animado do personagem selecionado *@
+@if (_selecionado != null)
+{
+    var _classeAtual = _selecionado.Value;
+    var _nomeClasse  = _classeAtual.ToString().ToLower();
+    var _opcaoAtual  = _opcoes.First(o => o.Classe == _classeAtual);
+
+    <div style="margin:10px auto 20px;text-align:center;animation:sprite-entrada 0.3s ease-out;">
+        <div style="font-size:0.55rem;color:var(--texto-cinza);margin-bottom:8px;letter-spacing:2px;">
+            SELECIONADO
+        </div>
+
+        @* Sprite com fallback para emoji *@
+        <div class="sprite-container sprite-@_nomeClasse"
+             style="display:inline-flex;flex-direction:column;align-items:center;">
+            <img class="sprite-preview"
+                 src="img/sprites/@(_nomeClasse).png"
+                 alt="@_classeAtual"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+            <span style="display:none;font-size:4rem;animation:sprite-idle 1.5s ease-in-out infinite;">
+                @_opcaoAtual.Emoji
+            </span>
+        </div>
+
+        <div style="font-size:0.7rem;color:var(--texto-amarelo);margin-top:8px;">
+            @_opcaoAtual.Nome
+        </div>
+        <div style="font-size:0.55rem;color:var(--texto-ciano);margin-top:4px;">
+            @_opcaoAtual.Subtitulo
+        </div>
+        <div style="font-size:0.5rem;color:#888;margin-top:6px;max-width:280px;margin-inline:auto;line-height:1.8;">
+            @_opcaoAtual.Desc
+        </div>
+    </div>
+}
+
+<div style="margin-top:20px;text-align:center;">
+    <button class="neon-button" disabled="@(_selecionado == null)"
+            @onclick="IniciarCombate">
+        [ ENTRAR NO COMBATE ]
+    </button>
+    <button class="neon-button danger" @onclick="VoltarMenu">
+        [ VOLTAR ]
+    </button>
+</div>
+
+@code {
+    private ClassePersonagem? _selecionado;
+
+    private readonly List<OpcaoPersonagem> _opcoes =
+    [
+        new(ClassePersonagem.Guerreiro, "🛡", "GUERREIRO", "FOR / CON",
+            "Combate corpo a corpo. Alta vida e armadura pesada."),
+        new(ClassePersonagem.Mago, "🧙", "MAGO", "INT / SAB",
+            "Mísseis Mágicos e Bola de Fogo. Frágil mas letal."),
+        new(ClassePersonagem.Ladino, "🗡", "LADINO", "DES / INT",
+            "Sorrateiro e ágil. Especialista em perícias."),
+        new(ClassePersonagem.Druida, "🌿", "DRUIDA", "SAB / CON",
+            "Guardião da natureza. Magia e Forma Selvagem."),
+    ];
+
+    private void Selecionar(ClassePersonagem classe)
+    {
+        _selecionado = classe;
+        Estado.DefinirJogador1(classe);
+    }
+
+    private void IniciarCombate()
+    {
+        if (_selecionado == null) return;
+        Estado.IniciarEncontro();
+    }
+
+    private void VoltarMenu() => Estado.IrPara(TelaAtiva.Menu);
+
+    private record OpcaoPersonagem(
+        ClassePersonagem Classe, string Emoji,
+        string Nome, string Subtitulo, string Desc);
+}

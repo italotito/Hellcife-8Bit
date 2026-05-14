@@ -1,0 +1,30 @@
+@* Card de ficha do monstro *@
+
+<div class="ficha-card inimigo @(!Monstro.EstaVivo ? "morto" : "")" style="margin-bottom:8px;">
+    <div class="ficha-nome" style="color:var(--texto-vermelho);">
+        @Monstro.Nome
+        <span class="status-badge @(Monstro.EstaVivo ? "status-ok" : "status-morto")">
+            @(Monstro.EstaVivo ? "✅ VIVO" : "☠ MORTO")
+        </span>
+    </div>
+
+    <BarraHP Atual="Monstro.VidaAtual" Maximo="Monstro.VidaMaxima" Nome="HP" />
+
+    <div style="font-size:0.58rem;color:#888;margin-top:6px;">
+        <span>CA: <span class="text-ciano">@Monstro.ClasseArmadura</span></span>
+        &nbsp;|&nbsp;
+        <span>CR: <span class="text-amarelo">@Monstro.CR</span></span>
+        @if (Monstro.Resistencias.Any())
+        {
+            <text>&nbsp;| <span style="color:#88aaff;">RES: @string.Join(",", Monstro.Resistencias)</span></text>
+        }
+        @if (Monstro.Imunidades.Any())
+        {
+            <text>&nbsp;| <span style="color:#aaffaa;">IMUN: @string.Join(",", Monstro.Imunidades)</span></text>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Monstro Monstro { get; set; } = null!;
+}

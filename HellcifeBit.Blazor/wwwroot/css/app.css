@@ -1,0 +1,551 @@
+
+@font-face {
+    font-family: 'ITC Benguiat';
+    src: url('fonts/Benguiat Bold.ttf') format('truetype');
+    font-weight: bold;
+}
+
+/* ── Variáveis ────────────────────────────────────── */
+:root {
+    --bg-color:        #0d0d0d;
+    --texto-verde:     #07ff10c0;
+    --texto-vermelho:  #ff0000;
+    --texto-rosa:      #ff007f;
+    --texto-branco:    #ffffff;
+    --texto-cinza:     #555555;
+    --texto-amarelo:   #ffd700;
+    --texto-ciano:     #00ffff;
+    --texto-magenta:   #ff00ff;
+    --texto-roxo:      #930effd3;
+    --painel-bg:       rgba(13, 13, 13, 0.85);
+    --borda-painel:    var(--texto-verde);
+}
+
+/* ── Base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--texto-branco);
+    font-family: 'Press Start 2P', monospace;
+    text-align: center;
+    padding: 20px;
+    text-shadow: 2px 2px 0px var(--texto-rosa);
+}
+
+/* ── Scanlines (efeito CRT) ───────────────────────── */
+.scanlines {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background:
+        linear-gradient(rgba(18,16,16,0) 50%, rgba(0,0,0,.25) 50%),
+        linear-gradient(90deg, rgba(255,0,0,.06), rgba(0,255,0,.02), rgba(0,0,255,.06));
+    background-size: 100% 4px, 3px 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* ── Tipografia ───────────────────────────────────── */
+
+/* Classes genéricas (Blazor components) */
+h1.titulo-principal {
+    font-family: 'ITC Benguiat', serif;
+    color: var(--texto-vermelho);
+    font-size: clamp(2rem, 8vw, 4.5rem);
+    text-shadow: 2px 2px 0px var(--texto-rosa);
+    margin-top: 50px;
+    margin-bottom: 0;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+}
+
+h2.subtitulo {
+    font-family: 'ITC Benguiat', serif;
+    font-size: clamp(0.8rem, 3vw, 1.8rem);
+    color: white;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0px var(--texto-rosa);
+    margin-bottom: 50px;
+}
+
+/* Seletores de elemento diretos (compatível com index.html original) */
+header h1 {
+    font-family: 'ITC Benguiat', serif;
+    color: var(--texto-vermelho);
+    font-size: clamp(2rem, 8vw, 4.5rem);
+    text-shadow: 2px 2px 0px var(--texto-rosa);
+    margin-top: 50px;
+    margin-bottom: 0;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+}
+
+header h2 {
+    font-family: 'ITC Benguiat', serif;
+    font-size: clamp(0.8rem, 3vw, 1.8rem);
+    color: white;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    text-shadow: 1px 1px 0px var(--texto-rosa);
+    margin-bottom: 50px;
+}
+
+main {
+    max-width: 800px;
+    margin: 0 auto;
+    line-height: 1.8;
+}
+
+footer {
+    margin-top: 50px;
+    font-size: 0.6rem;
+    color: var(--texto-cinza);
+}
+
+/* ── Botões Neon ──────────────────────────────────── */
+.neon-button {
+    background: transparent;
+    color: var(--texto-verde);
+    border: 2px solid var(--texto-verde);
+    padding: 12px 20px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.85rem;
+    cursor: pointer;
+    margin: 10px;
+    transition: all 0.2s;
+    box-shadow: 0 0 8px var(--texto-verde), inset 0 0 8px rgba(57,255,20,.1);
+    text-transform: uppercase;
+}
+
+.neon-button:hover, .neon-button:focus {
+    background: var(--texto-verde);
+    color: var(--bg-color);
+    box-shadow: 0 0 20px var(--texto-verde), inset 0 0 20px var(--texto-verde);
+}
+
+.neon-button.danger {
+    color: var(--texto-vermelho);
+    border-color: var(--texto-vermelho);
+    box-shadow: 0 0 8px var(--texto-vermelho);
+}
+
+.neon-button.danger:hover {
+    background: var(--texto-vermelho);
+    color: var(--bg-color);
+}
+
+.neon-button.magic {
+    color: var(--texto-magenta);
+    border-color: var(--texto-magenta);
+    box-shadow: 0 0 8px var(--texto-magenta);
+}
+
+.neon-button.magic:hover {
+    background: var(--texto-magenta);
+    color: var(--bg-color);
+}
+
+.neon-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ── Painéis ──────────────────────────────────────── */
+.painel {
+    background: var(--painel-bg);
+    border: 1px solid var(--borda-painel);
+    box-shadow: 0 0 15px rgba(57,255,20,.15);
+    padding: 16px;
+    margin: 10px auto;
+    text-align: left;
+    font-size: 0.7rem;
+    line-height: 1.8;
+}
+
+.painel-header {
+    color: var(--texto-verde);
+    font-size: 0.75rem;
+    border-bottom: 1px dashed var(--texto-verde);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+/* ── Barra de HP ──────────────────────────────────── */
+.hp-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0;
+    font-size: 0.65rem;
+}
+
+.hp-label { min-width: 80px; color: var(--texto-ciano); }
+
+.hp-bar-track {
+    flex: 1;
+    height: 12px;
+    background: #1a1a1a;
+    border: 1px solid #333;
+    overflow: hidden;
+}
+
+.hp-bar-fill {
+    height: 100%;
+    transition: width 0.4s ease;
+    background: var(--texto-verde);
+}
+
+.hp-bar-fill.medio  { background: var(--texto-amarelo); }
+.hp-bar-fill.baixo  { background: var(--texto-vermelho);
+    animation: piscar 0.6s infinite; }
+.hp-bar-fill.morto  { background: #333; }
+
+.hp-valor { min-width: 60px; text-align: right; color: var(--texto-branco); }
+
+/* ── Status Badge ─────────────────────────────────── */
+.status-badge {
+    font-size: 0.55rem;
+    padding: 2px 6px;
+    border: 1px solid;
+    margin-left: 6px;
+    white-space: nowrap;
+}
+
+.status-ok       { color: var(--texto-verde);    border-color: var(--texto-verde); }
+.status-agoniz   { color: var(--texto-vermelho); border-color: var(--texto-vermelho); animation: piscar .5s infinite; }
+.status-morto    { color: var(--texto-cinza);    border-color: var(--texto-cinza); }
+.status-slot     { color: var(--texto-magenta);  border-color: var(--texto-magenta); }
+
+/* ── Log de Combate ───────────────────────────────── */
+.log-combate {
+    height: 220px;
+    overflow-y: auto;
+    background: #080808;
+    border: 1px solid #222;
+    padding: 8px;
+    font-size: 0.6rem;
+    line-height: 1.9;
+    text-align: left;
+    scrollbar-color: var(--texto-verde) #111;
+}
+
+.log-linha { display: block; padding: 1px 0; }
+.log-critico  { color: var(--texto-amarelo); }
+.log-dano     { color: var(--texto-vermelho); }
+.log-cura     { color: var(--texto-verde); }
+.log-magica   { color: var(--texto-magenta); }
+.log-sistema  { color: var(--texto-ciano); }
+.log-morte    { color: #ff4444; font-weight: bold; }
+.log-normal   { color: #aaaaaa; }
+
+/* ── Divisor ──────────────────────────────────────── */
+.divisor { border: 1px dashed var(--texto-rosa); margin: 30px 0; }
+
+/* ── Grid de Arena ────────────────────────────────── */
+.arena-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: start;
+    max-width: 960px;
+    margin: 0 auto;
+    overflow: visible; /* permite sprites vazarem acima dos cards */
+}
+
+.arena-vs {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--texto-vermelho);
+    font-size: 1.5rem;
+    text-shadow: 0 0 20px var(--texto-vermelho);
+    padding-top: 30px;
+    animation: piscar 2s infinite;
+}
+
+/* ── Responsividade ───────────────────────────────── */
+@media (max-width: 768px) {
+    body { padding: 10px; }
+
+    .arena-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+    }
+
+    .arena-vs {
+        padding: 8px 0;
+        font-size: 1rem;
+    }
+
+    .selecao-grid { gap: 12px; }
+
+    .card-selecao {
+        width: 160px;
+        padding: 14px;
+    }
+
+    .sprite-img { width: 56px; height: 56px; }
+    .sprite-preview { width: 72px; height: 72px; }
+
+    .ficha-com-sprite { gap: 6px; }
+
+    .neon-button {
+        font-size: 0.65rem;
+        padding: 10px 14px;
+    }
+
+    .log-combate { height: 160px; font-size: 0.55rem; }
+}
+
+@media (max-width: 480px) {
+    h1.titulo-principal { font-size: clamp(1.4rem, 10vw, 2.5rem); }
+    h2.subtitulo { font-size: clamp(0.55rem, 4vw, 1rem); letter-spacing: 3px; }
+
+    .card-selecao { width: 140px; padding: 10px; font-size: 0.55rem; }
+    .card-selecao .emoji { font-size: 1.8rem; }
+
+    .arena-grid { gap: 8px; }
+    .neon-button { font-size: 0.55rem; padding: 8px 10px; margin: 5px; }
+    .sprite-img { width: 48px; height: 48px; }
+}
+
+/* ── Fichas de Personagem ─────────────────────────── */
+.ficha-card {
+    background: var(--painel-bg);
+    border: 1px solid var(--texto-verde);
+    padding: 12px;
+    font-size: 0.62rem;
+    line-height: 2;
+}
+
+.ficha-card.inimigo { border-color: var(--texto-vermelho); }
+.ficha-card.morto   { border-color: var(--texto-cinza); opacity: 0.5; }
+
+.ficha-nome {
+    color: var(--texto-ciano);
+    font-size: 0.75rem;
+    border-bottom: 1px dashed var(--texto-ciano);
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+}
+
+/* ── Ações de Combate ─────────────────────────────── */
+.acoes-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+/* ── Tela de Seleção ──────────────────────────────── */
+.selecao-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    margin: 30px auto;
+    max-width: 900px;
+}
+
+.card-selecao {
+    background: var(--painel-bg);
+    border: 2px solid var(--texto-verde);
+    padding: 20px;
+    width: 220px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    font-size: 0.65rem;
+    line-height: 2;
+    position: relative;
+    overflow: hidden;
+}
+
+.card-selecao::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,215,0,0.05) 100%);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.card-selecao:hover::before { opacity: 1; }
+
+.card-selecao:hover {
+    border-color: var(--texto-amarelo);
+    box-shadow: 0 0 20px rgba(255,215,0,.3);
+    transform: translateY(-3px);
+}
+
+.card-selecao.selecionado {
+    border-color: var(--texto-amarelo);
+    box-shadow: 0 0 30px rgba(255,215,0,.5), inset 0 0 20px rgba(255,215,0,.05);
+    animation: pulso-selecao 2s ease-in-out infinite;
+}
+
+.card-selecao .emoji {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 12px;
+    transition: transform 0.3s ease;
+}
+.card-selecao:hover .emoji,
+.card-selecao.selecionado .emoji {
+    transform: scale(1.2);
+    animation: sprite-idle 1.5s ease-in-out infinite;
+}
+
+.card-selecao .classe { color: var(--texto-ciano); font-size: 0.7rem; margin-bottom: 8px; }
+.card-selecao .desc { color: #999; font-size: 0.55rem; line-height: 1.8; }
+
+/* ── Sprite Flutuante (acima do card) ────────────────── */
+
+/* Wrapper: reserva espaço acima para o sprite vazar */
+.ficha-hero-wrapper {
+    position: relative;
+    padding-top: 110px;  /* caixa desce — sprite fica livre acima */
+    margin-top: 10px;
+}
+
+/* Sprite: absolute, centralizado, quase todo acima da caixa */
+.sprite-flutuante {
+    position: absolute;
+    top: 0;              /* topo do wrapper = acima do card */
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+}
+
+/* Imagem pixel-art — glow no contorno */
+.sprite-hero-img {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    animation: sprite-idle 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 8px  var(--sprite-glow, #07ff10))
+            drop-shadow(0 0 16px var(--sprite-glow, #07ff10))
+            drop-shadow(0 8px 12px rgba(0,0,0,0.95));
+    display: block;
+}
+
+/* Fallback emoji — só aparece se a imagem falhar */
+.sprite-hero-emoji {
+    display: none;
+    font-size: 4.5rem;
+    animation: sprite-idle 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 12px var(--sprite-glow, #07ff10c0));
+    line-height: 1;
+}
+
+/* Animação de dano */
+.sprite-danificado {
+    animation: shake 0.4s ease-out !important;
+}
+
+/* Cores de glow por classe */
+.sprite-guerreiro { --sprite-glow: var(--texto-verde); }
+.sprite-mago      { --sprite-glow: var(--texto-magenta); }
+.sprite-ladino    { --sprite-glow: var(--texto-amarelo); }
+.sprite-druida    { --sprite-glow: #39ff14; }
+.sprite-clerigo   { --sprite-glow: #fff8dc; }
+.sprite-paladino  { --sprite-glow: var(--texto-amarelo); }
+.sprite-bardo     { --sprite-glow: var(--texto-ciano); }
+.sprite-monge     { --sprite-glow: #ff8c00; }
+.sprite-ranger    { --sprite-glow: #7cfc00; }
+.sprite-feiticeiro{ --sprite-glow: var(--texto-roxo); }
+
+/* Responsivo */
+@media (max-width: 768px) {
+    .ficha-hero-wrapper { padding-top: 64px; }
+    .sprite-hero-img    { width: 76px; height: 76px; }
+    .sprite-hero-emoji  { font-size: 2.5rem; }
+}
+@media (max-width: 480px) {
+    .ficha-hero-wrapper { padding-top: 52px; }
+    .sprite-hero-img    { width: 60px; height: 60px; }
+    .sprite-hero-emoji  { font-size: 2rem; }
+}
+
+/* Manter classes antigas para compatibilidade com Selecao.razor */
+.sprite-container { display: flex; flex-direction: column; align-items: center; }
+.sprite-img       { width: 72px; height: 72px; image-rendering: pixelated; animation: sprite-idle 2s ease-in-out infinite; }
+.sprite-label     { font-size: 0.45rem; color: var(--texto-cinza); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.sprite-preview   { width: 100px; height: 100px; image-rendering: pixelated; animation: sprite-entrada 0.4s ease-out, sprite-idle 2s ease-in-out 0.4s infinite; filter: drop-shadow(0 0 8px var(--sprite-glow, #07ff10)) drop-shadow(0 0 16px var(--sprite-glow, #07ff10)) drop-shadow(0 8px 12px rgba(0,0,0,0.95)); display: block; margin: 0 auto 10px; }
+
+
+/* ── Animações ────────────────────────────────────── */
+@keyframes piscar {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+}
+
+@keyframes glitch {
+    0%   { text-shadow: 2px 2px 0 var(--texto-rosa); transform: translate(0); }
+    20%  { text-shadow: -2px -2px 0 var(--texto-verde), 2px 0 var(--texto-vermelho); transform: translate(-2px, 1px); }
+    40%  { text-shadow: 2px 2px 0 var(--texto-rosa); transform: translate(0); }
+    60%  { text-shadow: -3px 2px 0 var(--texto-ciano), 3px -1px 0 var(--texto-vermelho); transform: translate(2px, -1px); }
+    80%  { text-shadow: -2px 2px 0 var(--texto-verde); transform: translate(-1px, 0); }
+    100% { text-shadow: 2px 2px 0 var(--texto-rosa); transform: translate(0); }
+}
+
+/* Idle: sprite flutua suavemente */
+@keyframes sprite-idle {
+    0%   { transform: translateY(0px); }
+    50%  { transform: translateY(-4px); }
+    100% { transform: translateY(0px); }
+}
+
+/* Entrada do sprite com slide + fade */
+@keyframes sprite-entrada {
+    0%   { opacity: 0; transform: translateX(-20px) scale(0.8); }
+    100% { opacity: 1; transform: translateX(0)    scale(1); }
+}
+
+/* Pulso dourado no card selecionado */
+@keyframes pulso-selecao {
+    0%, 100% { box-shadow: 0 0 20px rgba(255,215,0,.4), inset 0 0 10px rgba(255,215,0,.05); }
+    50%       { box-shadow: 0 0 40px rgba(255,215,0,.7), inset 0 0 20px rgba(255,215,0,.1); }
+}
+
+/* Animação de dano (shake) */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%       { transform: translateX(-4px); }
+    40%       { transform: translateX(4px); }
+    60%       { transform: translateX(-4px); }
+    80%       { transform: translateX(4px); }
+}
+.sprite-danificado { animation: shake 0.4s ease-out; }
+
+.glitch-text { animation: glitch 4s infinite; }
+/* Alias para compatibilidade com HTML original */
+.glitch { animation: glitch 4s infinite; }
+
+/* ── Utilitários ──────────────────────────────────── */
+.text-verde    { color: var(--texto-verde); }
+.text-vermelho { color: var(--texto-vermelho); }
+.text-amarelo  { color: var(--texto-amarelo); }
+.text-ciano    { color: var(--texto-ciano); }
+.text-magenta  { color: var(--texto-magenta); }
+.text-cinza    { color: var(--texto-cinza); }
+.mt-0 { margin-top: 0; }
+.mb-0 { margin-bottom: 0; }

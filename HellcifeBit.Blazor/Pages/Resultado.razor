@@ -1,0 +1,63 @@
+@inject EstadoJogo Estado
+
+@{
+    bool vitoria = Estado.Jogador1?.EstaVivo == true;
+}
+
+<div style="max-width:700px;margin:60px auto;text-align:center;">
+
+    @if (vitoria)
+    {
+        <h1 style="font-family:'ITC Benguiat',serif;color:var(--texto-verde);
+                   font-size:clamp(1.5rem,5vw,3rem);text-shadow:0 0 20px var(--texto-verde);
+                   animation:piscar 2s infinite;">
+            🏆 VITÓRIA!
+        </h1>
+        <p style="color:#aaa;font-size:0.7rem;margin:20px 0;">
+            Os heróis sobreviveram ao Mangue Invertido.<br />
+            A cidade respira por mais uma noite.
+        </p>
+        <button class="neon-button" @onclick="DescansoLongo">
+            🌅 DESCANSO LONGO
+        </button>
+    }
+    else
+    {
+        <h1 style="font-family:'ITC Benguiat',serif;color:var(--texto-vermelho);
+                   font-size:clamp(1.5rem,5vw,3rem);text-shadow:0 0 20px var(--texto-vermelho);
+                   animation:piscar 1s infinite;">
+            💀 DERROTA
+        </h1>
+        <p style="color:#aaa;font-size:0.7rem;margin:20px 0;">
+            O Mangue devorou tudo.<br />
+            Nenhum galo vai cantar esta manhã.
+        </p>
+    }
+
+    <hr class="divisor" />
+
+    <div style="font-size:0.6rem;color:#555;line-height:2;">
+        <p>📜 Dados lançados: @Estado.Motor.Historico.Count</p>
+        <p>⚔ Rodadas de combate: @Estado.Combate.Rodada</p>
+    </div>
+
+    <div style="margin-top:30px;">
+        <button class="neon-button" @onclick="JogarNovamente">
+            [ JOGAR NOVAMENTE ]
+        </button>
+        <button class="neon-button danger" @onclick="VoltarMenu">
+            [ MENU PRINCIPAL ]
+        </button>
+    </div>
+</div>
+
+@code {
+    private void DescansoLongo()
+    {
+        Estado.FazerDescansoLongo();
+        Estado.IrPara(TelaAtiva.Selecao);
+    }
+
+    private void JogarNovamente() => Estado.IrPara(TelaAtiva.Selecao);
+    private void VoltarMenu()     => Estado.IrPara(TelaAtiva.Menu);
+}

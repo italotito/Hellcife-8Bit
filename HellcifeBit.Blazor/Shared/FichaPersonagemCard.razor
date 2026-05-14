@@ -1,0 +1,96 @@
+@* Card de ficha do personagem — sprite flutua ACIMA e FORA da caixa *@
+@{
+    var _fichaClass = Pc.EstaMorto ? "ficha-card morto" : "ficha-card";
+    var _classeNome = Pc.Classe.ToString().ToLower();
+    var _glowClass  = "sprite-flutuante sprite-" + _classeNome;
+    var _imgClass   = _danificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
+}
+
+@* Wrapper externo: deixa overflow visível para o sprite "sair" do card *@
+<div class="ficha-hero-wrapper">
+
+    @* ── Sprite flutuante acima do card ── *@
+    <div class="@_glowClass">
+        <img class="@_imgClass"
+             src="img/sprites/@(_classeNome).png"
+             alt="@Pc.Classe"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+        <span class="sprite-hero-emoji">@EmojiClasse</span>
+    </div>
+
+    @* ── Card com dados do personagem ── *@
+    <div class="@_fichaClass">
+        <div class="ficha-nome">
+            @Pc.Nome
+            <span class="status-badge @StatusClasse">@StatusTexto</span>
+        </div>
+
+        <BarraHP Atual="Pc.VidaAtual" Maximo="Pc.VidaMaxima" Nome="HP" />
+
+        <div style="font-size:0.58rem;color:#888;margin-top:8px;line-height:2;">
+            <span>CA: <span class="text-ciano">@Pc.ClasseArmadura</span></span>
+            &nbsp;|&nbsp;
+            <span>PROF: <span class="text-ciano">+@Pc.BonusProficiencia</span></span>
+            &nbsp;|&nbsp;
+            <span>MOV: <span class="text-ciano">@(Pc.Movimento)ft</span></span>
+        </div>
+
+        @if (Pc.SlotsDeMagia.Count > 0)
+        {
+            <div style="margin-top:6px;font-size:0.58rem;">
+                @foreach (var slot in Pc.SlotsDeMagia.Where(s => s.Value > 0))
+                {
+                    <span class="status-badge status-slot" style="margin-right:4px;">
+                        C@(slot.Key): @slot.Value
+                    </span>
+                }
+            </div>
+        }
+
+        @if (Pc.Condicoes.Any())
+        {
+            <div style="margin-top:6px;font-size:0.55rem;color:var(--texto-vermelho);">
+                ⚠ @string.Join(", ", Pc.Condicoes)
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Personagem Pc { get; set; } = null!;
+
+    private bool _danificado;
+
+    private string StatusTexto =>
+        Pc.EstaMorto    ? "☠ MORTO"   :
+        Pc.EstaMorrendo ? "💀 AGONIZ." :
+        Pc.Estabilizado ? "💤 ESTAVEL" : "✅ OK";
+
+    private string StatusClasse =>
+        Pc.EstaMorto    ? "status-morto"  :
+        Pc.EstaMorrendo ? "status-agoniz" : "status-ok";
+
+    private string EmojiClasse => Pc.Classe switch
+    {
+        ClassePersonagem.Guerreiro  => "🛡",
+        ClassePersonagem.Mago       => "🧙",
+        ClassePersonagem.Ladino     => "🗡",
+        ClassePersonagem.Druida     => "🌿",
+        ClassePersonagem.Clerigo    => "✝",
+        ClassePersonagem.Paladino   => "⚔",
+        ClassePersonagem.Bardo      => "🎵",
+        ClassePersonagem.Monge      => "👊",
+        ClassePersonagem.Ranger     => "🏹",
+        ClassePersonagem.Feiticeiro => "🔮",
+        _                           => "👤"
+    };
+
+    public async Task AnimarDano()
+    {
+        _danificado = true;
+        StateHasChanged();
+        await Task.Delay(420);
+        _danificado = false;
+        StateHasChanged();
+    }
+}

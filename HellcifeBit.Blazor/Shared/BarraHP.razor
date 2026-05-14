@@ -1,0 +1,24 @@
+@* Barra de HP estilo 8-bit *@
+@code {
+    [Parameter, EditorRequired] public int Atual { get; set; }
+    [Parameter, EditorRequired] public int Maximo { get; set; }
+    [Parameter] public string Nome { get; set; } = "";
+
+    private double Pct => Maximo > 0 ? (double)Atual / Maximo * 100 : 0;
+
+    private string ClasseFill =>
+        Atual <= 0          ? "morto"  :
+        Pct <= 25           ? "baixo"  :
+        Pct <= 60           ? "medio"  : "";
+}
+
+<div class="hp-container">
+    @if (!string.IsNullOrEmpty(Nome))
+    {
+        <span class="hp-label">@Nome</span>
+    }
+    <div class="hp-bar-track">
+        <div class="hp-bar-fill @ClasseFill" style="width: @Pct.ToString("F0")%"></div>
+    </div>
+    <span class="hp-valor">@Atual/@Maximo</span>
+</div>

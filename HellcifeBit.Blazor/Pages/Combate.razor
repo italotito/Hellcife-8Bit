@@ -1,0 +1,198 @@
+@inject EstadoJogo Estado
+@implements IDisposable
+
+<div style="max-width:960px;margin:0 auto;">
+
+    <!-- Cabeçalho -->
+    <h2 style="color:var(--texto-vermelho);font-size:0.75rem;margin:20px 0 4px;">
+        ⚔ ARENA DO MANGUE — RODADA @Estado.Combate.Rodada
+    </h2>
+    <p style="font-size:0.55rem;color:var(--texto-cinza);margin:0 0 16px;">
+        @(Estado.Combate.CriaturaDaVez != null
+            ? $"▶ VEZ DE: {Estado.Combate.CriaturaDaVez.Criatura.Nome.ToUpper()}"
+            : "AGUARDANDO...")
+    </p>
+
+    <!-- Arena: Heróis vs Inimigos -->
+    <div class="arena-grid">
+
+        <!-- Heróis -->
+        <div style="overflow:visible;">
+            <div class="painel-header" style="text-align:center;">HERÓIS</div>
+            @if (Estado.Jogador1 != null)
+            {
+                <FichaPersonagemCard Pc="Estado.Jogador1" />
+            }
+        </div>
+
+        <div class="arena-vs">VS</div>
+
+        <!-- Inimigos -->
+        <div>
+            <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
+                INIMIGOS
+            </div>
+            @foreach (var m in Estado.Inimigos)
+            {
+                <FichaMonstroCard Monstro="m" />
+            }
+        </div>
+    </div>
+
+    <hr class="divisor" style="margin:16px 0;" />
+
+    <!-- Ações do Jogador -->
+    @if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcAtual)
+    {
+        var inimigosVivos = Estado.Inimigos.Where(m => m.EstaVivo).ToList();
+        var alvoAtual     = inimigosVivos.FirstOrDefault();
+
+        <div class="acoes-grid">
+            @if (pcAtual.EstaMorrendo)
+            {
+                <button class="neon-button danger" @onclick="() => Estado.TesteDeMorte(pcAtual)">
+                    💀 TESTE DE MORTE
+                </button>
+            }
+            else if (pcAtual.EstaMorto)
+            {
+                <p style="color:var(--texto-cinza);font-size:0.65rem;">☠ Personagem morto</p>
+            }
+            else
+            {
+                <!-- Ataque Principal -->
+                <button class="neon-button" disabled="@(alvoAtual == null)"
+                        @onclick="() => AtacarComEspada(pcAtual, alvoAtual!)">
+                    ⚔ ATACAR
+                </button>
+
+                <!-- Conjurar — Mago -->
+                @if (pcAtual.Classe == ClassePersonagem.Mago && alvoAtual != null)
+                {
+                    int _s1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
+                    int _s3 = pcAtual.SlotsDeMagia.ContainsKey(3) ? pcAtual.SlotsDeMagia[3] : 0;
+
+                    @if (_s1 > 0)
+                    {
+                        <button class="neon-button magic" @onclick="() => ConjurarMissil(pcAtual, alvoAtual!)">
+                            ✨ MÍSSIL MÁGICO (@_s1 slots)
+                        </button>
+                        @if (_s3 > 0)
+                        {
+                            <button class="neon-button magic" @onclick="() => ConjurarBola(pcAtual, alvoAtual!)">
+                                🔥 BOLA DE FOGO (@_s3 slots)
+                            </button>
+                        }
+                    }
+                    <button class="neon-button magic" @onclick="() => ConjurarTruque(pcAtual, alvoAtual!)">
+                        ❄ RAIO DE GELO
+                    </button>
+
+                    @if (_s1 > 0 &&
+                         Estado.Jogador1 != null && Estado.Jogador1 != pcAtual &&
+                         Estado.Jogador1.VidaAtual < Estado.Jogador1.VidaMaxima)
+                    {
+                        <button class="neon-button" style="color:var(--texto-verde);border-color:var(--texto-verde);"
+                                @onclick="() => CurarAliado(pcAtual, Estado.Jogador1!)">
+                            💚 CURAR ALIADO
+                        </button>
+                    }
+                }
+
+                <!-- Conjurar — Druida -->
+                @if (pcAtual.Classe == ClassePersonagem.Druida && alvoAtual != null)
+                {
+                    int _sd1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
+
+                    <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;box-shadow:0 0 8px #39ff14;"
+                            @onclick="() => ConjurarTruque(pcAtual, alvoAtual!)">
+                        🌑 RAIO DE LUA
+                    </button>
+                    @if (_sd1 > 0)
+                    {
+                        <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;box-shadow:0 0 8px #39ff14;"
+                                @onclick="() => CurarAliado(pcAtual, pcAtual)">
+                            🍃 CURA DA NATUREZA (@_sd1 slots)
+                        </button>
+                    }
+                }
+            }
+
+            <!-- Finalizar Turno -->
+            <button class="neon-button" style="color:var(--texto-cinza);border-color:var(--texto-cinza);"
+                    @onclick="Estado.FinalizarTurno">
+                ⏭ FIM DO TURNO
+            </button>
+        </div>
+    }
+    else if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Monstro monstroAtual)
+    {
+        <!-- Turno do monstro: auto-ataca -->
+        <div style="text-align:center;padding:12px;">
+            <p style="color:var(--texto-vermelho);font-size:0.65rem;animation:piscar .8s infinite;">
+                💀 TURNO DO INIMIGO: @monstroAtual.Nome
+            </p>
+            <button class="neon-button danger" @onclick="() => ExecutarTurnoMonstro(monstroAtual)">
+                [ RESOLVER TURNO INIMIGO ]
+            </button>
+        </div>
+    }
+
+    <hr class="divisor" style="margin:16px 0;" />
+
+    <!-- Log de Combate -->
+    <PainelLog />
+</div>
+
+@code {
+    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
+    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+
+    // ── Ações do Jogador ──────────────────────────────────────────────────────
+
+    private void AtacarComEspada(Personagem pc, ICriatura alvo)
+    {
+        Estado.ExecutarAtaque(pc, alvo,
+            dado: "1d8",
+            bonus: pc.ModForca + pc.BonusProficiencia,
+            modDano: pc.ModForca,
+            tipo: TipoDano.Cortante);
+    }
+
+    private void ConjurarMissil(Personagem pc, ICriatura alvo)
+    {
+        // Míssil Mágico: 3 dardos de 1d4+1 (simples)
+        Estado.ConjurarFeitico(pc, Feitico.MissilMagico(), circulo: 1, alvo: alvo);
+    }
+
+    private void ConjurarBola(Personagem pc, ICriatura alvo)
+    {
+        Estado.ConjurarFeitico(pc, Feitico.BolaDeFogo(), circulo: 3, alvo: alvo);
+    }
+
+    private void ConjurarTruque(Personagem pc, ICriatura alvo)
+    {
+        Estado.ConjurarFeitico(pc, Feitico.RaioDeGelo(), circulo: 0, alvo: alvo);
+    }
+
+    private void CurarAliado(Personagem pc, Personagem aliado)
+    {
+        Estado.ConjurarFeitico(pc, Feitico.CurarFerimentos(), circulo: 1, alvo: aliado);
+    }
+
+    // ── Turno Automático do Monstro ───────────────────────────────────────────
+
+    private void ExecutarTurnoMonstro(Monstro m)
+    {
+        var alvos = new[] { Estado.Jogador1 }
+            .Where(p => p?.EstaVivo == true).ToList();
+        if (alvos.Count > 0 && m.Acoes.Count > 0)
+        {
+            var alvo = alvos[0]!;
+            var acao = m.Acoes[0];
+            Estado.ExecutarAtaque(m, alvo, acao.DadoDano,
+                acao.BonusAtaque, acao.ModificadorDano, acao.TipoDano);
+        }
+        Estado.FinalizarTurno();
+    }
+}
