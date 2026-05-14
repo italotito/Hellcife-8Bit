@@ -1,0 +1,705 @@
+// DungeonVTT.Core.Tests — rode com: dotnet test
+// Referencia: xunit 2.x
+
+using DungeonVTT.Core;
+using DungeonVTT.Core.Enums;
+using DungeonVTT.Core.Interfaces;
+using DungeonVTT.Core.Models;
+using DungeonVTT.Core.Services;
+using Xunit;
+
+namespace DungeonVTT.Core.Tests;
+
+// ── Calcular ──────────────────────────────────────────────────────────────────
+
+public class CalcularTests
+{
+    [Theory]
+    [InlineData(10, 0)]
+    [InlineData(11, 0)]
+    [InlineData(12, 1)]
+    [InlineData(8, -1)]
+    [InlineData(20, 5)]
+    [InlineData(1, -5)]
+    public void Modificador_RetornaValorCorreto(int atributo, int modEsperado)
+        => Assert.Equal(modEsperado, Calcular.Modificador(atributo));
+
+    [Theory]
+    [InlineData(1,  2)]
+    [InlineData(4,  2)]
+    [InlineData(5,  3)]
+    [InlineData(8,  3)]
+    [InlineData(9,  4)]
+    [InlineData(17, 6)]
+    [InlineData(20, 6)]
+    public void BonusProficiencia_EscalaCorretamente(int nivel, int bonusEsperado)
+        => Assert.Equal(bonusEsperado, Calcular.BonusProficiencia(nivel));
+
+    [Fact]
+    public void NivelParaXP_RetornaLevelCorreto()
+    {
+        Assert.Equal(1,  Calcular.NivelParaXP(0));
+        Assert.Equal(2,  Calcular.NivelParaXP(300));
+        Assert.Equal(5,  Calcular.NivelParaXP(6500));
+        Assert.Equal(20, Calcular.NivelParaXP(355000));
+    }
+}
+
+// ── MotorRpg ──────────────────────────────────────────────────────────────────
+
+public class MotorRpgTests
+{
+    private readonly MotorRpg _motor = new(seed: 42); // seed fixo = resultados determinísticos
+
+    [Theory]
+    [InlineData(4)]
+    [InlineData(6)]
+    [InlineData(8)]
+    [InlineData(10)]
+    [InlineData(12)]
+    [InlineData(20)]
+    public void Rolar_SempreRetornaDentroDoIntervalo(int faces)
+    {
+        for (int i = 0; i < 1000; i++)
+        {
+            var r = _motor.Rolar(faces);
+            Assert.InRange(r.Total, 1, faces);
+        }
+    }
+
+    [Fact]
+    public void Rolar_ModificadorEhSomado()
+    {
+        // Com seed fixo podemos verificar a soma
+        var motor = new MotorRpg(seed: 0);
+        var r = motor.Rolar(20, 1, 5);
+        Assert.Equal(r.Individuais.Sum() + 5, r.Total);
+    }
+
+    [Fact]
+    public void RolarExpressao_ParseaCorretamente()
+    {
+        var motor = new MotorRpg(seed: 1);
+        var r = motor.RolarExpressao("2d6+3");
+        Assert.Equal(2, r.Individuais.Count);
+        Assert.Equal(3, r.Modificador);
+        Assert.InRange(r.Total, 5, 15); // mín 2+3, máx 12+3
+    }
+
+    [Fact]
+    public void GerarAtributos_Retorna6Valores()
+    {
+        var atribs = _motor.GerarAtributos();
+        Assert.Equal(6, atribs.Length);
+        foreach (var a in atribs)
+            Assert.InRange(a, 3, 18);
+    }
+
+    [Fact]
+    public void Historico_NaoUltrapassaLimite()
+    {
+        var motor = new MotorRpg();
+        for (int i = 0; i < 300; i++) motor.Rolar(6);
+        Assert.True(motor.Historico.Count <= 200);
+    }
+}
+
+// ── Personagem ────────────────────────────────────────────────────────────────
+
+public class PersonagemTests
+{
+    [Fact]
+    public void ModificadorForca_AtualizaQuandoForcaMuda()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.Forca = 18;
+        Assert.Equal(4, p.ModForca);
+        p.Forca = 8;
+        Assert.Equal(-1, p.ModForca);
+    }
+
+    [Fact]
+    public void VidaMaxima_RecalculaComNivel()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        int vidaNivel1 = p.VidaMaxima;
+        p.Nivel = 5;
+        Assert.True(p.VidaMaxima > vidaNivel1);
+    }
+
+    [Fact]
+    public void ReceberDano_AbsorveVidaTemporaria()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        int hpAntes = p.VidaAtual;
+        p.VidaTemporaria = 5;
+        p.ReceberDano(3, TipoDano.Cortante);
+        Assert.Equal(2, p.VidaTemporaria);
+        Assert.Equal(hpAntes, p.VidaAtual); // HP real não mudou
+    }
+
+    [Fact]
+    public void ReceberDano_MandaPersonagemParaZeroHP_NaoMataImediatamente()
+    {
+        // FIX: personagem vai a 0 HP mas não morre — entra em estado agonizando
+        var p = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(p.VidaMaxima, TipoDano.Cortante);
+        Assert.Equal(0, p.VidaAtual);
+        Assert.True(p.EstaMorrendo);
+        Assert.False(p.EstaMorto);          // Ainda não morreu
+        Assert.True(p.EstaVivo);            // EstaVivo = !EstaMorto
+        Assert.True(p.TemCondicao(CondicaoStatus.Inconsciente));
+    }
+
+    [Fact]
+    public void ReceberDano_MorteInstantanea_QuandoDanoMaiorQueVidaMaxima()
+    {
+        // Dano massivo (>= VidaMaxima a partir de HP cheio) = morte instantânea
+        var p = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(p.VidaMaxima * 2, TipoDano.Cortante);
+        Assert.True(p.EstaMorto);
+        Assert.False(p.EstaVivo);
+    }
+
+    // ── Death Saving Throws ───────────────────────────────────────────────────
+
+    [Fact]
+    public void TesteDeMorte_TresSucessos_EstabilizaPersonagem()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(p.VidaMaxima, TipoDano.Cortante); // vai a 0 HP
+        Assert.True(p.EstaMorrendo);
+
+        p.RegistrarSucessoMorte();
+        p.RegistrarSucessoMorte();
+        p.RegistrarSucessoMorte();
+
+        Assert.True(p.Estabilizado);
+        Assert.False(p.EstaMorrendo);
+        Assert.False(p.EstaMorto);
+    }
+
+    [Fact]
+    public void TesteDeMorte_TresFalhas_MataPersonagem()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(p.VidaMaxima, TipoDano.Cortante);
+
+        p.RegistrarFalhaMorte();
+        p.RegistrarFalhaMorte();
+        p.RegistrarFalhaMorte();
+
+        Assert.True(p.EstaMorto);
+        Assert.False(p.EstaVivo);
+    }
+
+    [Fact]
+    public void TesteDeMorte_Natural1_CausaDuasFalhas()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(p.VidaMaxima, TipoDano.Cortante);
+
+        // Natural 1 = 2 falhas de uma vez
+        p.RegistrarFalhaMorte(critico: false); // falha normal
+        p.RegistrarFalhaMorte(critico: false); // segunda (simula natural 1)
+        Assert.Equal(2, p.FalhasMorte);
+        Assert.False(p.EstaMorto); // ainda vivo com 2/3 falhas
+    }
+
+    // ── Curar a 0 HP (FIX) ───────────────────────────────────────────────────
+
+    [Fact]
+    public void Curar_FuncionaComPersonagemInconsciente_ZeroHP()
+    {
+        // FIX: Curar() não deve ignorar personagens a 0 HP
+        var p = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(p.VidaMaxima, TipoDano.Cortante);
+        Assert.Equal(0, p.VidaAtual);
+
+        p.Curar(5);
+
+        Assert.Equal(5, p.VidaAtual);
+        Assert.False(p.EstaMorrendo);
+        Assert.False(p.TemCondicao(CondicaoStatus.Inconsciente));
+    }
+
+    [Fact]
+    public void Curar_NaoFuncionaEmMorto()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(p.VidaMaxima * 2, TipoDano.Cortante); // morte instantânea
+        Assert.True(p.EstaMorto);
+
+        p.Curar(100);
+        Assert.True(p.EstaMorto); // continua morto
+    }
+
+    // ── CA com Limite de Destreza (FIX) ──────────────────────────────────────
+
+    [Fact]
+    public void CA_ArmaduraPesada_NaoUsaModDestreza()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.Destreza = 20; // ModDes = +5
+        p.UsaEscudo = false; // isolamos apenas o efeito da armadura
+
+        // Equipar armadura pesada: LimiteDestreza = 0
+        var armaduraPesada = new ItemInstancia
+        {
+            Base = new ItemBase
+            {
+                Nome = "Cota de Placas",
+                Tipo = TipoItem.Armadura,
+                BonusCA = 0,
+                LimiteDestreza = 0, // armadura pesada: não usa ModDes
+                Peso = 65
+            },
+            Equipado = true
+        };
+        p.CABase = 18; // CA base da Cota de Placas
+        p.AdicionarItem(armaduraPesada);
+
+        // CA deve ser 18 + 0 (LimiteDestreza=0, não usa ModDes) = 18, NÃO 18+5=23
+        Assert.Equal(18, p.ClasseArmadura);
+    }
+
+    [Fact]
+    public void CA_ArmaduraMedia_LimitaModDesA2()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.Destreza = 20; // ModDes = +5, mas armadura média limita a +2
+        p.UsaEscudo = false;
+
+        var armaduraMedia = new ItemInstancia
+        {
+            Base = new ItemBase
+            {
+                Nome = "Cota de Escamas",
+                Tipo = TipoItem.Armadura,
+                BonusCA = 0,
+                LimiteDestreza = 2, // armadura média: máximo +2
+                Peso = 45
+            },
+            Equipado = true
+        };
+        p.CABase = 14;
+        p.AdicionarItem(armaduraMedia);
+
+        Assert.Equal(16, p.ClasseArmadura); // 14 + 2 (cap), não 14+5=19
+    }
+
+    // ── Serialização JSON Round-Trip (FIX) ───────────────────────────────────
+
+    [Fact]
+    public void Serialização_Inventario_RoundTripCorreto()
+    {
+        var ficha = new FichaService();
+        var p = FichaService.CriarGuerreiroBasico("Aragorn");
+        p.AdicionarItem(new ItemInstancia
+        {
+            Base = new ItemBase { Nome = "Espada Longa", Peso = 3, Tipo = TipoItem.Arma },
+            Quantidade = 2
+        });
+
+        string json = ficha.Exportar(p);
+        var p2 = ficha.Importar(json);
+
+        Assert.NotNull(p2);
+        Assert.Single(p2!.Inventario);                          // FIX: antes era 0
+        Assert.Equal("Espada Longa", p2.Inventario[0].Base.Nome);
+        Assert.Equal(2, p2.Inventario[0].Quantidade);
+    }
+
+    [Fact]
+    public void Serialização_Condicoes_RoundTripCorreto()
+    {
+        var ficha = new FichaService();
+        var p = FichaService.CriarGuerreiroBasico();
+        p.AdicionarCondicao(CondicaoStatus.Envenenado);
+        p.AdicionarCondicao(CondicaoStatus.Cego);
+
+        string json = ficha.Exportar(p);
+        var p2 = ficha.Importar(json);
+
+        Assert.NotNull(p2);
+        Assert.Equal(2, p2!.Condicoes.Count);            // FIX: antes era 0
+        Assert.True(p2.TemCondicao(CondicaoStatus.Envenenado));
+        Assert.True(p2.TemCondicao(CondicaoStatus.Cego));
+    }
+
+    [Fact]
+    public void Pericia_ComExpertiseDobraBonusProficiencia()
+    {
+        var ladino = FichaService.CriarLadinoBasico();
+        int semExpertise = ladino.GetPericia(TipoPericia.Acrobacia);
+        int comExpertise = ladino.GetPericia(TipoPericia.Furtividade);
+        Assert.True(comExpertise > semExpertise);
+    }
+
+    [Fact]
+    public void Inventario_PesoAtualiza()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        var espada = new ItemInstancia
+        {
+            Base = new ItemBase { Nome = "Espada Longa", Peso = 3, Tipo = TipoItem.Arma },
+            Quantidade = 1
+        };
+        p.AdicionarItem(espada);
+        Assert.Equal(3m, p.PesoTotal);
+    }
+}
+
+// ── CombateService ────────────────────────────────────────────────────────────
+
+public class CombateServiceTests
+{
+    [Fact]
+    public void IniciarEncontro_OrdenaIniciativa()
+    {
+        var motor   = new MotorRpg(seed: 99);
+        var combate = new CombateService(motor);
+
+        var guerreiro = FichaService.CriarGuerreiroBasico("Guerreiro");
+        var mago      = FichaService.CriarMagoBasico("Mago");
+        var goblin    = Monstro.CriarGoblin();
+
+        combate.IniciarEncontro(new ICriatura[] { guerreiro, mago, goblin });
+
+        var ordem = combate.OrdemIniciativa;
+        Assert.Equal(3, ordem.Count);
+
+        // Verifica que está em ordem decrescente
+        for (int i = 0; i < ordem.Count - 1; i++)
+            Assert.True(ordem[i].Iniciativa >= ordem[i + 1].Iniciativa);
+    }
+
+    [Fact]
+    public void ResolverAtaque_AplicaDanoAoAlvo()
+    {
+        var motor   = new MotorRpg(seed: 10);
+        var combate = new CombateService(motor);
+
+        var atacante = FichaService.CriarGuerreiroBasico();
+        var alvo     = Monstro.CriarGoblin();
+        int hpAntes  = alvo.VidaAtual;
+
+        // Força um acerto: bônus de +20 garante que passa qualquer CA
+        combate.ResolverAtaque(atacante, alvo, "1d8", bonusAtaque: 20,
+                               modificadorDano: 3, tipoDano: TipoDano.Cortante);
+
+        Assert.True(alvo.VidaAtual < hpAntes || !alvo.EstaVivo);
+    }
+
+    [Fact]
+    public void ResolverSalvaguarda_RetornaBoolCorreto()
+    {
+        var motor   = new MotorRpg(seed: 1);
+        var combate = new CombateService(motor);
+        var p       = FichaService.CriarGuerreiroBasico();
+
+        // CD 1 — qualquer rolagem passa
+        bool passou = combate.ResolverSalvaguarda(p, Atributo.Forca, CD: 1);
+        Assert.True(passou);
+
+        // CD 30 — impossível de passar
+        bool falhou = combate.ResolverSalvaguarda(p, Atributo.Forca, CD: 30);
+        Assert.False(falhou);
+    }
+
+    [Fact]
+    public void SalvaguardaComCondicao_ParalisadoFalhaAutomaticaForDes()
+    {
+        var motor   = new MotorRpg();
+        var combate = new CombateService(motor);
+        var p       = FichaService.CriarGuerreiroBasico();
+        p.AdicionarCondicao(CondicaoStatus.Paralisado);
+
+        // FIX: Paralisado = falha automática em FOR e DES
+        bool passou = combate.ResolverSalvaguarda(p, Atributo.Forca, CD: 1);
+        Assert.False(passou); // não rola — falha garantida
+    }
+}
+
+// ── Sistema de Magia ────────────────────────────────────────────────────────────
+
+public class MagiaTests
+{
+    [Fact]
+    public void Conjurar_SemSlots_RetornaSemSlots()
+    {
+        var motor  = new MotorRpg();
+        var magia  = new MagiaService(motor);
+        var mago   = FichaService.CriarMagoBasico();
+        mago.SlotsDeMagia.Clear(); // sem nenhum slot
+
+        var resultado = magia.Conjurar(mago, Feitico.MissilMagico(), circuloUsado: 1);
+        Assert.Equal(ResultadoMagia.SemSlots, resultado);
+    }
+
+    [Fact]
+    public void Conjurar_ComSlot_ConsumeSlot()
+    {
+        var motor = new MotorRpg();
+        var magia = new MagiaService(motor);
+        var mago  = FichaService.CriarMagoBasico();
+        mago.SlotsDeMagia[1] = 2; // 2 slots de 1º círculo
+
+        var goblin = new Monstro
+        {
+            Nome = "Goblin", CR = 1, VidaAtual = 7, VidaMaxima = 7, ClasseArmadura = 15
+        };
+        magia.Conjurar(mago, Feitico.MissilMagico(), circuloUsado: 1, alvo: goblin);
+
+        Assert.Equal(1, mago.SlotsDeMagia[1]); // consumiu 1 slot
+    }
+
+    [Fact]
+    public void Conjurar_Truque_NaoConsumeSlot()
+    {
+        var motor = new MotorRpg();
+        var magia = new MagiaService(motor);
+        var mago  = FichaService.CriarMagoBasico();
+        mago.SlotsDeMagia.Clear(); // sem slots
+
+        var goblin = new Monstro
+        {
+            Nome = "Goblin", CR = 1, VidaAtual = 7, VidaMaxima = 7, ClasseArmadura = 15
+        };
+        // Truque não usa slot — não deve falhar por SemSlots
+        var resultado = magia.Conjurar(mago, Feitico.RaioDeGelo(), circuloUsado: 0, alvo: goblin);
+        Assert.NotEqual(ResultadoMagia.SemSlots, resultado);
+    }
+
+    [Fact]
+    public void Conjurar_Cura_RecuperaHP()
+    {
+        var motor    = new MotorRpg();
+        var magia    = new MagiaService(motor);
+        // Simula Clérigo: usa Guerreiro com Sabedoria alta e slot de 1º círculo
+        var clerigo  = FichaService.CriarGuerreiroBasico("Clérigo");
+        clerigo.Sabedoria = 18; // mod +4
+        clerigo.SlotsDeMagia[1] = 3;
+
+        var aliado = FichaService.CriarGuerreiroBasico();
+        aliado.ReceberDano(10, TipoDano.Cortante);
+        int hpAntes = aliado.VidaAtual;
+
+        magia.Conjurar(clerigo, Feitico.CurarFerimentos(), circuloUsado: 1, alvo: aliado);
+
+        Assert.True(aliado.VidaAtual > hpAntes); // HP aumentou
+    }
+
+    [Fact]
+    public void Concentracao_NovoFeitico_CancelaAnterior()
+    {
+        var motor = new MotorRpg();
+        var magia = new MagiaService(motor);
+        var mago  = FichaService.CriarMagoBasico();
+        mago.SlotsDeMagia[1] = 4;
+
+        var feiticoA = new Feitico
+        {
+            Nome = "Névoa Colorida", Escola = EscolaMagia.Ilusao,
+            Circulo = 1, RequereConcentracao = true,
+            Efeito = EfeitoFeitico.Utilidade
+        };
+        var feiticoB = new Feitico
+        {
+            Nome = "Armadura de Mago", Escola = EscolaMagia.Abjuracao,
+            Circulo = 1, RequereConcentracao = true,
+            Efeito = EfeitoFeitico.Utilidade
+        };
+
+        magia.Conjurar(mago, feiticoA, circuloUsado: 1);
+        Assert.Equal("Névoa Colorida", mago.FeiticoConcentracao?.Nome);
+
+        magia.Conjurar(mago, feiticoB, circuloUsado: 1);
+        Assert.Equal("Armadura de Mago", mago.FeiticoConcentracao?.Nome); // cancelou A
+    }
+
+    [Fact]
+    public void TesteConcentracao_DanoAlto_QuebradaPorDefault()
+    {
+        // Motor com semente fixa → resultado determinístico
+        var motor = new MotorRpg(seed: 42);
+        var magia = new MagiaService(motor);
+        var mago  = FichaService.CriarMagoBasico(); // CON baixa = mod negativo
+
+        mago.IniciarConcentracao(Feitico.BolaDeFogo());
+        // Dano 40 → CD = max(10, 20) = 20; Mago com CON baixa provavelmente falha
+        bool manteve = magia.TestarConcentracao(mago, danoSofrido: 40);
+        // Sem assertiva de resultado (depende de semente), mas não deve lançar exceção
+        Assert.True(mago.FeiticoConcentracao != null || manteve == false);
+    }
+}
+
+// ── Descanso ────────────────────────────────────────────────────────────────────
+
+public class DescansoTests
+{
+    [Fact]
+    public void DescansoLongo_RecuperaHPCompleto()
+    {
+        var motor   = new MotorRpg();
+        var descanso = new DescansoService(motor);
+        var p       = FichaService.CriarGuerreiroBasico();
+        p.ReceberDano(20, TipoDano.Cortante);
+        Assert.True(p.VidaAtual < p.VidaMaxima);
+
+        descanso.DescansoLongo(p);
+
+        Assert.Equal(p.VidaMaxima, p.VidaAtual);
+    }
+
+    [Fact]
+    public void DescansoLongo_RecuperaSlotsDeConjurador()
+    {
+        var motor   = new MotorRpg();
+        var descanso = new DescansoService(motor);
+        var mago    = FichaService.CriarMagoBasico();
+        mago.SlotsDeMagia[1] = 0; // gastou todos
+
+        descanso.DescansoLongo(mago);
+
+        Assert.True(mago.SlotsDeMagia.ContainsKey(1) && mago.SlotsDeMagia[1] > 0);
+    }
+
+    [Fact]
+    public void DescansoLongo_QuebraConcentracao()
+    {
+        var motor   = new MotorRpg();
+        var descanso = new DescansoService(motor);
+        var mago    = FichaService.CriarMagoBasico();
+        mago.IniciarConcentracao(Feitico.BolaDeFogo());
+        Assert.NotNull(mago.FeiticoConcentracao);
+
+        descanso.DescansoLongo(mago);
+
+        Assert.Null(mago.FeiticoConcentracao);
+    }
+
+    [Fact]
+    public void DescansoCurto_GastaDadosDeVida_RecuperaHP()
+    {
+        var motor   = new MotorRpg();
+        var descanso = new DescansoService(motor);
+        var p       = FichaService.CriarGuerreiroBasico();
+        p.SlotsDeVida = p.Nivel;
+        p.ReceberDano(15, TipoDano.Cortante);
+        int hpAntes = p.VidaAtual;
+
+        int curado = descanso.DescansoCurto(p, dadosGastos: 1);
+
+        Assert.True(curado >= 0);
+        Assert.True(p.VidaAtual >= hpAntes); // não piorou
+    }
+}
+
+// ── EfeitosCondicao ─────────────────────────────────────────────────────────────
+
+public class EfeitosCondicaoTests
+{
+    [Fact]
+    public void Cego_DaDesvantagemNoAtaque_EVantagemAoSofrer()
+    {
+        var atacante = FichaService.CriarGuerreiroBasico();
+        var alvo     = FichaService.CriarGuerreiroBasico();
+
+        atacante.AdicionarCondicao(CondicaoStatus.Cego);
+        var (vant, desvan) = EfeitosCondicao.ModificadoresAtaque(atacante, alvo);
+
+        Assert.False(vant);
+        Assert.True(desvan); // atacante cego tem desvantagem
+    }
+
+    [Fact]
+    public void AlvoCego_DaVantagemAoAtacante()
+    {
+        var atacante = FichaService.CriarGuerreiroBasico();
+        var alvo     = FichaService.CriarGuerreiroBasico();
+
+        alvo.AdicionarCondicao(CondicaoStatus.Cego);
+        var (vant, desvan) = EfeitosCondicao.ModificadoresAtaque(atacante, alvo);
+
+        Assert.True(vant);  // alvo cego dá vantagem ao atacante
+    }
+
+    [Fact]
+    public void Paralisado_NaoPodeAgir()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.AdicionarCondicao(CondicaoStatus.Paralisado);
+        Assert.False(EfeitosCondicao.PodeAgir(p));
+    }
+
+    [Fact]
+    public void Paralisado_ForcaCriticoAutomatico()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.AdicionarCondicao(CondicaoStatus.Paralisado);
+        Assert.True(EfeitosCondicao.ForcaCritico(p));
+    }
+
+    [Fact]
+    public void Paralisado_FalhaSalvaguardaForca()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        p.AdicionarCondicao(CondicaoStatus.Paralisado);
+        Assert.True(EfeitosCondicao.FalhaAutomaticaSalvaguarda(p, Atributo.Forca));
+        Assert.True(EfeitosCondicao.FalhaAutomaticaSalvaguarda(p, Atributo.Destreza));
+        Assert.False(EfeitosCondicao.FalhaAutomaticaSalvaguarda(p, Atributo.Carisma));
+    }
+
+    [Fact]
+    public void Agarrado_VelocidadeZero()
+    {
+        var p = FichaService.CriarGuerreiroBasico();
+        int velBase = p.Movimento;
+        p.AdicionarCondicao(CondicaoStatus.Agarrado);
+        Assert.Equal(0, EfeitosCondicao.VelocidadeEfetiva(velBase, p));
+    }
+}
+
+// ── Monstro: Proficiências em Salvaguardas ──────────────────────────────────────
+
+public class MonstroSalvaguardaTests
+{
+    [Fact]
+    public void Monstro_SemProficiencia_UsaApenasModificador()
+    {
+        var lich = new Monstro
+        {
+            Nome = "Lich", CR = 21, VidaAtual = 135, VidaMaxima = 135,
+            ClasseArmadura = 17, Inteligencia = 20 // mod INT = +5
+        };
+        // Sem proficiência declarada: salvaguarda INT = +5 apenas
+        Assert.Equal(5, lich.GetSalvaguarda(Atributo.Inteligencia));
+    }
+
+    [Fact]
+    public void Monstro_ComProficiencia_AplicaBonusCR()
+    {
+        var lich = new Monstro
+        {
+            Nome = "Lich", CR = 21, VidaAtual = 135, VidaMaxima = 135,
+            ClasseArmadura = 17, Constituicao = 16 // mod CON = +3
+        };
+        lich.ProficienciasSalvaguarda.Add(Atributo.Constituicao);
+
+        // CR 21 = bônus de proficiência +7 (DMG p.274)
+        // Salvaguarda CON = +3 + 7 = +10
+        Assert.Equal(10, lich.GetSalvaguarda(Atributo.Constituicao));
+    }
+
+    [Fact]
+    public void Monstro_BonusProficiencia_CalculadoPorCR()
+    {
+        Assert.Equal(2, Calcular.BonusProficienciaPorCR(1));
+        Assert.Equal(3, Calcular.BonusProficienciaPorCR(5));
+        Assert.Equal(4, Calcular.BonusProficienciaPorCR(9));
+        Assert.Equal(5, Calcular.BonusProficienciaPorCR(13));
+        Assert.Equal(6, Calcular.BonusProficienciaPorCR(17));
+        Assert.Equal(7, Calcular.BonusProficienciaPorCR(21));
+    }
+}

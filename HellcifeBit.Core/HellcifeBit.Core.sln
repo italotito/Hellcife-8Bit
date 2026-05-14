@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Hellcifebit.Core", "Hellcifebit.Core.csproj", "{143BAD51-3334-70A4-236C-37DD36001AF2}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{143BAD51-3334-70A4-236C-37DD36001AF2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{143BAD51-3334-70A4-236C-37DD36001AF2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{143BAD51-3334-70A4-236C-37DD36001AF2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{143BAD51-3334-70A4-236C-37DD36001AF2}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2AA48D81-08C6-4A02-85FC-F906CC9D4B63}
+	EndGlobalSection
+EndGlobal

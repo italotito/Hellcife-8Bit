@@ -1,0 +1,104 @@
+using DungeonVTT.Core.Enums;
+
+namespace DungeonVTT.Core.Models;
+
+/// <summary>
+/// Template de um feitiço. Personagens referenciam instâncias desta classe
+/// em FeiticosConhecidos / FeiticosPreparados.
+/// </summary>
+public class Feitico
+{
+    public Guid Id { get; init; } = Guid.NewGuid();
+    public required string Nome { get; set; }
+    public string Descricao { get; set; } = string.Empty;
+    public EscolaMagia Escola { get; set; }
+
+    /// <summary>0 = truque (cantrip), 1-9 = feitiço com slot.</summary>
+    public int Circulo { get; set; }
+    public bool EhTruque => Circulo == 0;
+
+    // ── Conjuração ────────────────────────────────────────────────────────────
+
+    public TipoAcao TipoAcao { get; set; } = TipoAcao.Principal;
+    public bool RequereConcentracao { get; set; }
+    public string Duracao { get; set; } = "Instantânea";
+    public string Alcance { get; set; } = "9m";
+
+    public bool ComponenteVerbal { get; set; } = true;
+    public bool ComponenteSomatico { get; set; } = true;
+    public string? ComponenteMaterial { get; set; }
+
+    // ── Efeito ────────────────────────────────────────────────────────────────
+
+    public EfeitoFeitico Efeito { get; set; }
+
+    /// <summary>Expressão de dados base: "8d6", "1d8", "1d4" etc.</summary>
+    public string? DadoEfeito { get; set; }
+
+    public TipoDano? TipoDanoFeitico { get; set; }
+
+    /// <summary>Atributo para salvaguarda do alvo. Null = rolagem de ataque.</summary>
+    public Atributo? AtributoSalvaguarda { get; set; }
+
+    /// <summary>Condição aplicada em falha na salvaguarda (ou sem salvaguarda).</summary>
+    public CondicaoStatus? CondicaoAplicada { get; set; }
+
+    /// <summary>Dado extra por círculo de upcast acima do mínimo.</summary>
+    public string? DadoUpcast { get; set; }
+
+    /// <summary>Modificador do atributo do conjurador somado ao efeito (ex: SAB para Clérigo).</summary>
+    public Atributo? AtributoConjurador { get; set; }
+
+    // ── Feitiços Prontos ──────────────────────────────────────────────────────
+
+    /// <summary>Curar Ferimentos — 1º círculo, cura 1d8 + mod SAB, toque.</summary>
+    public static Feitico CurarFerimentos() => new()
+    {
+        Nome = "Curar Ferimentos",
+        Descricao = "Toca uma criatura e recupera 1d8 + modificador de conjuração de HP.",
+        Escola = EscolaMagia.Evocacao,
+        Circulo = 1, Alcance = "Toque",
+        Efeito = EfeitoFeitico.Cura,
+        DadoEfeito = "1d8", DadoUpcast = "1d8",
+        AtributoConjurador = Atributo.Sabedoria
+    };
+
+    /// <summary>Míssil Mágico — 1º círculo, 3 dardos de 1d4+1 força, acerto automático.</summary>
+    public static Feitico MissilMagico() => new()
+    {
+        Nome = "Míssil Mágico",
+        Descricao = "3 dardos de força que acertam automaticamente (1d4+1 cada). +1 dardo por upcast.",
+        Escola = EscolaMagia.Evocacao,
+        Circulo = 1, Alcance = "27m",
+        Efeito = EfeitoFeitico.Dano,
+        DadoEfeito = "1d4", TipoDanoFeitico = TipoDano.Forca,
+        AtributoSalvaguarda = null,  // sem salvaguarda — acerto garantido
+        DadoUpcast = "1d4"           // +1 dardo por nível acima do 1º
+    };
+
+    /// <summary>Bola de Fogo — 3º círculo, 8d6 fogo, salvaguarda DES ou metade.</summary>
+    public static Feitico BolaDeFogo() => new()
+    {
+        Nome = "Bola de Fogo",
+        Descricao = "Explosão de 6m. DEX salva ou sofre 8d6 de dano de fogo (metade se passar).",
+        Escola = EscolaMagia.Evocacao,
+        Circulo = 3, Alcance = "45m",
+        Efeito = EfeitoFeitico.Dano,
+        DadoEfeito = "8d6", TipoDanoFeitico = TipoDano.Fogo,
+        AtributoSalvaguarda = Atributo.Destreza,
+        DadoUpcast = "1d6",
+        ComponenteMaterial = "bola de guano de morcego e enxofre"
+    };
+
+    /// <summary>Raio de Gelo — truque, 1d8 gelo, sem salvaguarda (rolagem de ataque).</summary>
+    public static Feitico RaioDeGelo() => new()
+    {
+        Nome = "Raio de Gelo",
+        Descricao = "Truque: raio de frio que causa 1d8 de dano de gelo.",
+        Escola = EscolaMagia.Evocacao,
+        Circulo = 0, Alcance = "18m",
+        Efeito = EfeitoFeitico.Dano,
+        DadoEfeito = "1d8", TipoDanoFeitico = TipoDano.Gelo,
+        AtributoSalvaguarda = null
+    };
+}
