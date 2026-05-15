@@ -8,13 +8,16 @@
 /* ── Variáveis ────────────────────────────────────── */
 :root {
     --bg-color:        #0d0d0d;
-    --texto-verde:     #07ff10c0;
+    --texto-verde:     #07ff0f65;
+    --texto-verdeclaro: #39ff14;    
     --texto-vermelho:  #ff0000;
     --texto-rosa:      #ff007f;
     --texto-branco:    #ffffff;
+    --texto-laranja:   #ffaa34;
     --texto-cinza:     #555555;
     --texto-amarelo:   #ffd700;
     --texto-ciano:     #00ffff;
+    --texto-azul:       #0051ffe0;
     --texto-magenta:   #ff00ff;
     --texto-roxo:      #930effd3;
     --painel-bg:       rgba(13, 13, 13, 0.85);
@@ -462,15 +465,15 @@ footer {
 }
 
 /* Cores de glow por classe */
-.sprite-guerreiro { --sprite-glow: var(--texto-verde); }
-.sprite-mago      { --sprite-glow: var(--texto-magenta); }
+.sprite-guerreiro { --sprite-glow: var(--texto-vermelho); }
+.sprite-mago      { --sprite-glow: var(--texto-azul)    ; }
 .sprite-ladino    { --sprite-glow: var(--texto-amarelo); }
-.sprite-druida    { --sprite-glow: #39ff14; }
-.sprite-clerigo   { --sprite-glow: #fff8dc; }
-.sprite-paladino  { --sprite-glow: var(--texto-amarelo); }
-.sprite-bardo     { --sprite-glow: var(--texto-ciano); }
-.sprite-monge     { --sprite-glow: #ff8c00; }
-.sprite-ranger    { --sprite-glow: #7cfc00; }
+.sprite-druida    { --sprite-glow: var(--texto-verdeclaro); }
+.sprite-clerigo   { --sprite-glow: var(--texto-amarelo); }
+.sprite-paladino  { --sprite-glow: var(--texto-laranja); }
+.sprite-bardo     { --sprite-glow: var(--texto-magenta); }
+.sprite-monge     { --sprite-glow: var(--texto-ciano); }
+.sprite-ranger    { --sprite-glow: var(--texto-verde); }
 .sprite-feiticeiro{ --sprite-glow: var(--texto-roxo); }
 
 /* Responsivo */
@@ -537,7 +540,7 @@ footer {
 .sprite-danificado { animation: shake 0.4s ease-out; }
 
 .glitch-text { animation: glitch 4s infinite; }
-/* Alias para compatibilidade com HTML original */
+/* Apelido para compatibilidade com HTML original */
 .glitch { animation: glitch 4s infinite; }
 
 /* ── Utilitários ──────────────────────────────────── */

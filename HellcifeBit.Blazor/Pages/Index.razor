@@ -60,6 +60,11 @@ else if (Estado.Tela == TelaAtiva.Resultado)
     <!-- ═══════ TELA RESULTADO ═══════ -->
     <Resultado />
 }
+else if (Estado.Tela == TelaAtiva.Historia)
+{
+    <!-- ═══════ TELA HISTÓRIA ═══════ -->
+    <Historia />
+}
 
 @code {
     protected override void OnInitialized() => Estado.OnChange += StateHasChanged;

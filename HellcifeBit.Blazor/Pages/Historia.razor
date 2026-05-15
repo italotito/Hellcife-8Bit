@@ -1,0 +1,89 @@
+@inject EstadoJogo Estado
+@implements IDisposable
+
+<div style="max-width:700px;margin:0 auto;">
+    
+    @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual != null)
+    {
+        var mapa = Estado.CampanhaAtual.MapaAtual;
+        var estagio = mapa.EstagioAtual;
+
+        <h1 style="color:var(--texto-vermelho);font-size:1.2rem;text-align:center;margin-bottom:10px;">
+            ▶ @mapa.Nome.ToUpper()
+        </h1>
+        
+        <h2 style="color:var(--texto-amarelo);font-size:1rem;text-align:center;margin-bottom:30px;">
+            @estagio.Nome.ToUpper()
+        </h2>
+
+        <div style="background-image: url('@estagio.ImagemFundo'); background-size: cover; background-position: center; border: 2px solid var(--texto-vermelho); padding: 30px; margin-bottom: 20px; position: relative; box-shadow: inset 0 0 50px #000;">
+            <div style="background:rgba(13, 13, 13, 0.85);border:2px solid var(--texto-cinza);padding:20px;text-align:left; position: relative; z-index: 1;">
+                <p style="color:var(--texto-branco);font-size:0.75rem;line-height:2;">
+                    @estagio.Descricao
+                </p>
+            </div>
+        </div>
+
+        @if (estagio.Npcs.Any())
+        {
+            <div style="margin-bottom:30px;text-align:left;">
+                <h3 style="color:var(--texto-ciano);font-size:0.7rem;margin-bottom:15px;">▶ ENCONTROS</h3>
+                
+                @foreach (var npc in estagio.Npcs)
+                {
+                    <div style="background:rgba(0,255,255,0.05);border-left:4px solid var(--texto-ciano);padding:15px;margin-bottom:15px;">
+                        <h4 style="color:var(--texto-ciano);font-size:0.8rem;margin:0 0 5px 0;">@npc.Nome</h4>
+                        <p style="color:var(--texto-cinza);font-size:0.6rem;margin:0 0 10px 0;">@npc.Descricao</p>
+                        <p style="color:var(--texto-branco);font-size:0.7rem;font-style:italic;">"@npc.Dialogo"</p>
+                        
+                        @if (npc.AjudaDisponivel)
+                        {
+                            <button class="neon-button" style="margin-top:10px;padding:8px 15px;font-size:0.6rem;"
+                                    @onclick="() => FalarComNpc(npc)">
+                                [ RECEBER AJUDA ]
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        <div style="text-align:center;">
+            <button class="neon-button danger" style="padding:15px 30px;"
+                    @onclick="() => Estado.IniciarEncontro()">
+                [ AVANÇAR PARA O COMBATE ]
+            </button>
+        </div>
+    }
+    else
+    {
+        <h1 style="color:var(--texto-verde);font-size:1.2rem;text-align:center;">
+            🏆 CAMPANHA CONCLUÍDA!
+        </h1>
+        <div style="text-align:center;margin-top:30px;">
+            <button class="neon-button" @onclick="() => Estado.IrPara(TelaAtiva.Menu)">
+                [ VOLTAR AO MENU ]
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
+    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+
+    private void FalarComNpc(DungeonVTT.Core.Models.Npc npc)
+    {
+        npc.AjudaDisponivel = false;
+        
+        // Aplica descanso curto/cura no jogador
+        if (Estado.Jogador1 != null)
+        {
+            Estado.FazerDescansoCurto(Estado.Jogador1);
+        }
+        if (Estado.Jogador2 != null)
+        {
+            Estado.FazerDescansoCurto(Estado.Jogador2);
+        }
+    }
+}

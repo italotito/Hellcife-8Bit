@@ -1437,8 +1437,8 @@ t:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\HellcifeBit.Blazor.dll
 t:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\refint\HellcifeBit.Blazor.dll
 t:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\HellcifeBit.Blazor.pdb
 t:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\ref\HellcifeBit.Blazor.dll
-T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\th13rgir2n-yf1jl3qjgz.gz
-T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\hk9vrud1fk-re7peor7qk.gz
-T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8aw0izfu6-wd6kg4a67n.gz
-T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\ohk25n6ohz-oasr3jybu0.gz
-T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8jvmm355k-hfo87wwqx0.gz
+T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\th13rgir2n-lpex99hlev.gz
+T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\hk9vrud1fk-p14eipwuly.gz
+T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8aw0izfu6-uqs5bajcy9.gz
+T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\ohk25n6ohz-wj5r6g132h.gz
+T:\estudos\code\C#\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8jvmm355k-bs8uyo0kc7.gz

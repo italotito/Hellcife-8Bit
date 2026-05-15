@@ -14,12 +14,16 @@
             🏆 VITÓRIA!
         </h1>
         <p style="color:#aaa;font-size:0.7rem;margin:20px 0;">
-            Os heróis sobreviveram ao Mangue Invertido.<br />
-            A cidade respira por mais uma noite.
+            Vocês limparam a área, mas o Mangue Invertido continua a se espalhar.
         </p>
-        <button class="neon-button" @onclick="DescansoLongo">
-            🌅 DESCANSO LONGO
-        </button>
+        <div style="margin-top:30px;">
+            <button class="neon-button magic" @onclick="DescansoLongo">
+                🌅 DESCANSO LONGO (RECUPERA TUDO)
+            </button>
+            <button class="neon-button" style="margin-top:15px;" @onclick="AvancarCampanha">
+                ▶ AVANÇAR PARA A PRÓXIMA ÁREA
+            </button>
+        </div>
     }
     else
     {
@@ -32,6 +36,14 @@
             O Mangue devorou tudo.<br />
             Nenhum galo vai cantar esta manhã.
         </p>
+        <div style="margin-top:30px;">
+            <button class="neon-button" @onclick="JogarNovamente">
+                [ TENTAR NOVAMENTE ]
+            </button>
+            <button class="neon-button danger" @onclick="VoltarMenu">
+                [ MENU PRINCIPAL ]
+            </button>
+        </div>
     }
 
     <hr class="divisor" />
@@ -40,24 +52,19 @@
         <p>📜 Dados lançados: @Estado.Motor.Historico.Count</p>
         <p>⚔ Rodadas de combate: @Estado.Combate.Rodada</p>
     </div>
-
-    <div style="margin-top:30px;">
-        <button class="neon-button" @onclick="JogarNovamente">
-            [ JOGAR NOVAMENTE ]
-        </button>
-        <button class="neon-button danger" @onclick="VoltarMenu">
-            [ MENU PRINCIPAL ]
-        </button>
-    </div>
 </div>
 
 @code {
     private void DescansoLongo()
     {
         Estado.FazerDescansoLongo();
-        Estado.IrPara(TelaAtiva.Selecao);
     }
 
-    private void JogarNovamente() => Estado.IrPara(TelaAtiva.Selecao);
+    private void AvancarCampanha()
+    {
+        Estado.AvancarEstagio();
+    }
+
+    private void JogarNovamente() => Estado.IniciarCampanha();
     private void VoltarMenu()     => Estado.IrPara(TelaAtiva.Menu);
 }

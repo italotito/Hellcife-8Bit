@@ -36,6 +36,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tYmF0ZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
+[T:/estudos/code/C\#/HellcifeBit.Blazor/Pages/Historia.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSGlzdG9yaWEucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [T:/estudos/code/C\#/HellcifeBit.Blazor/Pages/Index.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXgucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 

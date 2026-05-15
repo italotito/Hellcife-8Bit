@@ -10,7 +10,11 @@
         var _cardClass = _selecionado == opcao.Classe ? "card-selecao selecionado" : "card-selecao";
         <div class="@_cardClass"
              @onclick="() => Selecionar(opcao.Classe)">
-            <span class="emoji">@opcao.Emoji</span>
+            <img src="img/sprites/@(opcao.Classe.ToString().ToLower())_nivel4.png" 
+                 style="width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px; image-rendering: pixelated;" 
+                 class="sprite-@(opcao.Classe.ToString().ToLower())"
+                 onerror="if (!this.dataset.fallback) { this.dataset.fallback = 'true'; this.src = 'img/sprites/@(opcao.Classe.ToString().ToLower()).png'; } else { this.style.display='none'; this.nextElementSibling.style.display='block'; }" />
+            <span class="emoji" style="display:none;">@opcao.Emoji</span>
             <div class="classe">@opcao.Nome</div>
             <div style="color:var(--texto-amarelo);font-size:0.6rem;margin-bottom:8px;">
                 @opcao.Subtitulo
@@ -79,6 +83,16 @@
             "Sorrateiro e ágil. Especialista em perícias."),
         new(ClassePersonagem.Druida, "🌿", "DRUIDA", "SAB / CON",
             "Guardião da natureza. Magia e Forma Selvagem."),
+        new(ClassePersonagem.Clerigo, "✝", "CLÉRIGO", "SAB / CAR",
+            "Curandeiro divino e combatente com armadura pesada."),
+        new(ClassePersonagem.Paladino, "⚔", "PALADINO", "FOR / CAR",
+            "Guerreiro sagrado. Cura e destrói com o poder divino."),
+        new(ClassePersonagem.Bardo, "🎵", "BARDO", "CAR / DES",
+            "Magia e inspiração musical. Versátil e carismático."),
+        new(ClassePersonagem.Monge, "👊", "MONGE", "DES / SAB",
+            "Mestre das artes marciais. Combate ágil e desarmado."),
+        new(ClassePersonagem.Ranger, "🏹", "RANGER", "DES / SAB",
+            "Explorador selvagem. Combate à distância e sobrevivência."),
     ];
 
     private void Selecionar(ClassePersonagem classe)
@@ -90,7 +104,7 @@
     private void IniciarCombate()
     {
         if (_selecionado == null) return;
-        Estado.IniciarEncontro();
+        Estado.IniciarCampanha();
     }
 
     private void VoltarMenu() => Estado.IrPara(TelaAtiva.Menu);

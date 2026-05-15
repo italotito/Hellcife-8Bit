@@ -27,6 +27,9 @@ public class EstadoJogo
     // ── Estado da Tela ────────────────────────────────────────────────────────
     public TelaAtiva Tela { get; private set; } = TelaAtiva.Menu;
 
+    // ── Campanha ──────────────────────────────────────────────────────────────
+    public Campanha? CampanhaAtual { get; private set; }
+
     // ── Log de Combate ────────────────────────────────────────────────────────
     public List<EntradaLog> LogCombate { get; } = new();
 
@@ -52,7 +55,7 @@ public class EstadoJogo
         NotificarMudanca();
     }
 
-    // ── Setup do Encontro ─────────────────────────────────────────────────────
+    // ── Setup do Encontro e Campanha ──────────────────────────────────────────
 
     public void DefinirJogador1(ClassePersonagem classe) =>
         Jogador1 = CriarPersonagem(classe, "Jogador 1");
@@ -60,14 +63,56 @@ public class EstadoJogo
     public void DefinirJogador2(ClassePersonagem classe) =>
         Jogador2 = CriarPersonagem(classe, "Jogador 2");
 
-    public void AdicionarInimigo(Monstro m) => Inimigos.Add(m);
+    public void IniciarCampanha()
+    {
+        CampanhaAtual = CampanhaService.CriarCampanhaHellcife();
+        Tela = TelaAtiva.Historia; // Mostrar a lore do mapa/estágio antes de lutar
+        NotificarMudanca();
+    }
+
+    public void AvancarEstagio()
+    {
+        if (CampanhaAtual?.MapaAtual == null) return;
+        
+        CampanhaAtual.MapaAtual.AvancarEstagio();
+        
+        if (CampanhaAtual.MapaAtual.MapaConcluido)
+        {
+            CampanhaAtual.AvancarMapa();
+        }
+        
+        if (CampanhaAtual.MapaAtual != null)
+        {
+            Tela = TelaAtiva.Historia; // Vai para a história do novo estágio
+        }
+        else
+        {
+            Tela = TelaAtiva.Menu; // Fim da campanha
+        }
+        NotificarMudanca();
+    }
 
     public void IniciarEncontro()
     {
         LogCombate.Clear();
         Inimigos.Clear();
-        Inimigos.Add(Monstro.CriarGoblin());
-        Inimigos.Add(Monstro.CriarEsqueleto());
+
+        if (CampanhaAtual?.MapaAtual?.EstagioAtual != null)
+        {
+            // Clona os inimigos para que não altere a definição base
+            var inimigosBase = CampanhaAtual.MapaAtual.EstagioAtual.Inimigos;
+            foreach (var m in inimigosBase)
+            {
+                var clone = System.Text.Json.JsonSerializer.Deserialize<Monstro>(System.Text.Json.JsonSerializer.Serialize(m));
+                if (clone != null) Inimigos.Add(clone);
+            }
+        }
+        else
+        {
+            // Fallback
+            Inimigos.Add(Monstro.CriarGoblin());
+            Inimigos.Add(Monstro.CriarEsqueleto());
+        }
 
         var participantes = new List<ICriatura>();
         if (Jogador1 != null) participantes.Add(Jogador1);
@@ -111,6 +156,17 @@ public class EstadoJogo
         NotificarMudanca();
     }
 
+    public void FazerDescansoCurto(Personagem pc)
+    {
+        // Simplificação: recupera 25% da vida ao falar com NPC/entre estágios
+        if (pc.EstaVivo)
+        {
+            pc.VidaAtual = Math.Min(pc.VidaMaxima, pc.VidaAtual + (pc.VidaMaxima / 4));
+            AdicionarLog($"[NPC Ajuda] {pc.Nome} recuperou fôlego.");
+            NotificarMudanca();
+        }
+    }
+
     public void FazerDescansoLongo()
     {
         if (Jogador1?.EstaVivo == true) Descanso.DescansoLongo(Jogador1);
@@ -145,12 +201,17 @@ public class EstadoJogo
         ClassePersonagem.Mago      => FichaService.CriarMagoBasico(nome),
         ClassePersonagem.Ladino    => FichaService.CriarLadinoBasico(nome),
         ClassePersonagem.Druida    => FichaService.CriarDruidaBasico(nome),
+        ClassePersonagem.Clerigo   => FichaService.CriarClerigoBasico(nome),
+        ClassePersonagem.Paladino  => FichaService.CriarPaladinoBasico(nome),
+        ClassePersonagem.Bardo     => FichaService.CriarBardoBasico(nome),
+        ClassePersonagem.Monge     => FichaService.CriarMongeBasico(nome),
+        ClassePersonagem.Ranger    => FichaService.CriarRangerBasico(nome),
         _ => FichaService.CriarGuerreiroBasico(nome)
     };
 }
 
 // ── Value Objects ─────────────────────────────────────────────────────────────
 
-public enum TelaAtiva { Menu, Selecao, Combate, Resultado }
+public enum TelaAtiva { Menu, Selecao, Historia, Combate, Resultado }
 
 public record EntradaLog(string Mensagem, DateTime Timestamp);

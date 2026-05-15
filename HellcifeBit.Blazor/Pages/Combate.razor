@@ -13,29 +13,36 @@
             : "AGUARDANDO...")
     </p>
 
+    @{
+        var bgMap = Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.ImagemFundo;
+        var bgStyle = !string.IsNullOrEmpty(bgMap) ? $"background-image: url('{bgMap}'); background-size: cover; background-position: center;" : "";
+    }
+    
     <!-- Arena: Heróis vs Inimigos -->
-    <div class="arena-grid">
+    <div style="@bgStyle border: 2px solid var(--texto-vermelho); padding: 20px; box-shadow: inset 0 0 50px #000; border-radius: 8px; margin-bottom: 20px;">
+        <div class="arena-grid" style="background: rgba(13,13,13,0.85); padding: 15px; border-radius: 8px; border: 1px solid var(--texto-cinza);">
 
-        <!-- Heróis -->
-        <div style="overflow:visible;">
-            <div class="painel-header" style="text-align:center;">HERÓIS</div>
-            @if (Estado.Jogador1 != null)
-            {
-                <FichaPersonagemCard Pc="Estado.Jogador1" />
-            }
-        </div>
-
-        <div class="arena-vs">VS</div>
-
-        <!-- Inimigos -->
-        <div>
-            <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
-                INIMIGOS
+            <!-- Heróis -->
+            <div style="overflow:visible;">
+                <div class="painel-header" style="text-align:center;">HERÓIS</div>
+                @if (Estado.Jogador1 != null)
+                {
+                    <FichaPersonagemCard Pc="Estado.Jogador1" />
+                }
             </div>
-            @foreach (var m in Estado.Inimigos)
-            {
-                <FichaMonstroCard Monstro="m" />
-            }
+
+            <div class="arena-vs">VS</div>
+
+            <!-- Inimigos -->
+            <div>
+                <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
+                    INIMIGOS
+                </div>
+                @foreach (var m in Estado.Inimigos)
+                {
+                    <FichaMonstroCard Monstro="m" />
+                }
+            </div>
         </div>
     </div>
 
@@ -60,59 +67,79 @@
             }
             else
             {
-                <!-- Ataque Principal -->
-                <button class="neon-button" disabled="@(alvoAtual == null)"
-                        @onclick="() => AtacarComEspada(pcAtual, alvoAtual!)">
-                    ⚔ ATACAR
-                </button>
+                <!-- Ataque Básico (Arma/Desarmado) -->
+                @if (pcAtual.Classe == ClassePersonagem.Guerreiro || pcAtual.Classe == ClassePersonagem.Paladino || pcAtual.Classe == ClassePersonagem.Clerigo)
+                {
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => Atacar(pcAtual, alvoAtual!, Atributo.Forca, TipoDano.Cortante, false)">
+                        ⚔ ATACAR
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Ladino || pcAtual.Classe == ClassePersonagem.Ranger)
+                {
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Perfurante, false)">
+                        🏹 ATACAR (DES)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Monge)
+                {
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Concussao, true)">
+                        👊 ATAQUE DESARMADO
+                    </button>
+                }
 
-                <!-- Conjurar — Mago -->
+                // Magias / Habilidades Especiais
+                int _slotsN1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
+                int _slotsN3 = pcAtual.SlotsDeMagia.ContainsKey(3) ? pcAtual.SlotsDeMagia[3] : 0;
+
                 @if (pcAtual.Classe == ClassePersonagem.Mago && alvoAtual != null)
                 {
-                    int _s1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
-                    int _s3 = pcAtual.SlotsDeMagia.ContainsKey(3) ? pcAtual.SlotsDeMagia[3] : 0;
-
-                    @if (_s1 > 0)
+                    @if (_slotsN1 > 0)
                     {
                         <button class="neon-button magic" @onclick="() => ConjurarMissil(pcAtual, alvoAtual!)">
-                            ✨ MÍSSIL MÁGICO (@_s1 slots)
+                            ✨ MÍSSIL MÁGICO (@_slotsN1 slots)
                         </button>
-                        @if (_s3 > 0)
+                        @if (_slotsN3 > 0)
                         {
                             <button class="neon-button magic" @onclick="() => ConjurarBola(pcAtual, alvoAtual!)">
-                                🔥 BOLA DE FOGO (@_s3 slots)
+                                🔥 BOLA DE FOGO (@_slotsN3 slots)
                             </button>
                         }
                     }
-                    <button class="neon-button magic" @onclick="() => ConjurarTruque(pcAtual, alvoAtual!)">
+                    <button class="neon-button magic" @onclick="() => ConjurarRaioGelo(pcAtual, alvoAtual!)">
                         ❄ RAIO DE GELO
                     </button>
-
-                    @if (_s1 > 0 &&
-                         Estado.Jogador1 != null && Estado.Jogador1 != pcAtual &&
-                         Estado.Jogador1.VidaAtual < Estado.Jogador1.VidaMaxima)
+                }
+                
+                @if (pcAtual.Classe == ClassePersonagem.Druida && alvoAtual != null)
+                {
+                    <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;"
+                            @onclick="() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo())">
+                        🌑 RAIO DE LUA
+                    </button>
+                    @if (_slotsN1 > 0)
                     {
-                        <button class="neon-button" style="color:var(--texto-verde);border-color:var(--texto-verde);"
-                                @onclick="() => CurarAliado(pcAtual, Estado.Jogador1!)">
-                            💚 CURAR ALIADO
+                        <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;"
+                                @onclick="() => CurarAliado(pcAtual, pcAtual)">
+                            🍃 CURA DA NATUREZA (@_slotsN1 slots)
                         </button>
                     }
                 }
 
-                <!-- Conjurar — Druida -->
-                @if (pcAtual.Classe == ClassePersonagem.Druida && alvoAtual != null)
+                @if ((pcAtual.Classe == ClassePersonagem.Clerigo || pcAtual.Classe == ClassePersonagem.Bardo) && alvoAtual != null)
                 {
-                    int _sd1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
-
-                    <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;box-shadow:0 0 8px #39ff14;"
-                            @onclick="() => ConjurarTruque(pcAtual, alvoAtual!)">
-                        🌑 RAIO DE LUA
+                    <button class="neon-button magic" @onclick="() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo())">
+                        @(pcAtual.Classe == ClassePersonagem.Clerigo ? "✨ CHAMA SAGRADA" : "🎵 ZOMBARIA VICIOSA")
                     </button>
-                    @if (_sd1 > 0)
+
+                    @if (_slotsN1 > 0)
                     {
-                        <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;box-shadow:0 0 8px #39ff14;"
-                                @onclick="() => CurarAliado(pcAtual, pcAtual)">
-                            🍃 CURA DA NATUREZA (@_sd1 slots)
+                        var _aliadoFerido = Estado.Jogador1?.VidaAtual < Estado.Jogador1?.VidaMaxima ? Estado.Jogador1 : pcAtual;
+                        <button class="neon-button" style="color:var(--texto-verde);border-color:var(--texto-verde);"
+                                @onclick="() => CurarAliado(pcAtual, _aliadoFerido!)">
+                            💚 CURAR FERIMENTOS (@_slotsN1 slots)
                         </button>
                     }
                 }
@@ -150,18 +177,20 @@
 
     // ── Ações do Jogador ──────────────────────────────────────────────────────
 
-    private void AtacarComEspada(Personagem pc, ICriatura alvo)
+    private void Atacar(Personagem pc, ICriatura alvo, Atributo atributoChave, TipoDano tipoDano, bool desarmado)
     {
+        int modAtributo = atributoChave == Atributo.Destreza ? pc.ModDestreza : pc.ModForca;
+        string dadoDano = desarmado ? "1d4" : "1d8"; // Simplificação: d4 desarmado, d8 arma
+
         Estado.ExecutarAtaque(pc, alvo,
-            dado: "1d8",
-            bonus: pc.ModForca + pc.BonusProficiencia,
-            modDano: pc.ModForca,
-            tipo: TipoDano.Cortante);
+            dado: dadoDano,
+            bonus: modAtributo + pc.BonusProficiencia,
+            modDano: modAtributo,
+            tipo: tipoDano);
     }
 
     private void ConjurarMissil(Personagem pc, ICriatura alvo)
     {
-        // Míssil Mágico: 3 dardos de 1d4+1 (simples)
         Estado.ConjurarFeitico(pc, Feitico.MissilMagico(), circulo: 1, alvo: alvo);
     }
 
@@ -170,9 +199,32 @@
         Estado.ConjurarFeitico(pc, Feitico.BolaDeFogo(), circulo: 3, alvo: alvo);
     }
 
-    private void ConjurarTruque(Personagem pc, ICriatura alvo)
+    private void ConjurarRaioGelo(Personagem pc, ICriatura alvo)
     {
         Estado.ConjurarFeitico(pc, Feitico.RaioDeGelo(), circulo: 0, alvo: alvo);
+    }
+
+    private void ConjurarTruque(Personagem pc, ICriatura alvo, Feitico truqueBase)
+    {
+        // Usa o truqueBase passado, mas muda o nome dependendo da classe para flavor visual/texto.
+        // O RaioDeGelo já causa 1d8, serve como base de dano para Chama Sagrada e Zombaria.
+        var truque = new Feitico
+        {
+            Nome = pc.Classe == ClassePersonagem.Clerigo ? "Chama Sagrada" :
+                   pc.Classe == ClassePersonagem.Bardo   ? "Zombaria Viciosa" :
+                   pc.Classe == ClassePersonagem.Druida  ? "Raio de Lua" : truqueBase.Nome,
+            Descricao = truqueBase.Descricao,
+            Escola = truqueBase.Escola,
+            Circulo = 0,
+            Alcance = truqueBase.Alcance,
+            Efeito = truqueBase.Efeito,
+            DadoEfeito = truqueBase.DadoEfeito,
+            TipoDanoFeitico = pc.Classe == ClassePersonagem.Clerigo ? TipoDano.Radiante :
+                              pc.Classe == ClassePersonagem.Bardo   ? TipoDano.Psiquico :
+                              pc.Classe == ClassePersonagem.Druida  ? TipoDano.Radiante : truqueBase.TipoDanoFeitico,
+            AtributoSalvaguarda = truqueBase.AtributoSalvaguarda
+        };
+        Estado.ConjurarFeitico(pc, truque, circulo: 0, alvo: alvo);
     }
 
     private void CurarAliado(Personagem pc, Personagem aliado)
