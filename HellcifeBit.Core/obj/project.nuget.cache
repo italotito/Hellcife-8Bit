@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "CpzgrVsY6eI=",
+  "dgSpecHash": "LXGD3lPOjXc=",
   "success": true,
-  "projectFilePath": "T:\\estudos\\code\\C#\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
+  "projectFilePath": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\italo\\.nuget\\packages\\microsoft.codecoverage\\17.9.0\\microsoft.codecoverage.17.9.0.nupkg.sha512",
     "C:\\Users\\italo\\.nuget\\packages\\microsoft.net.test.sdk\\17.9.0\\microsoft.net.test.sdk.17.9.0.nupkg.sha512",
