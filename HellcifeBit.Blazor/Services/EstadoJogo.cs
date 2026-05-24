@@ -45,6 +45,12 @@ public class EstadoJogo
         Combate.AoLogar  += msg => AdicionarLog(msg.Mensagem);
         Magia.AoLogar    += msg => AdicionarLog(msg);
         Descanso.AoLogar += msg => AdicionarLog(msg);
+        
+        Motor.AoRolar += rolagem => 
+        {
+            // Registra todas as rolagens de dados no log de combate
+            AdicionarLog($"🎲 {rolagem}");
+        };
     }
 
     // ── Navegação ─────────────────────────────────────────────────────────────
@@ -128,8 +134,17 @@ public class EstadoJogo
 
     public void ExecutarAtaque(ICriatura atacante, ICriatura alvo, string dado, int bonus, int modDano, TipoDano tipo)
     {
-        Combate.ResolverAtaque(atacante, alvo, dado, bonus, modDano, tipo);
-        FinalizarAcao();
+        var resultado = Combate.ResolverAtaque(atacante, alvo, dado, bonus, modDano, tipo);
+        
+        // Se errou o ataque (Erro ou ErroCritico) e ainda está em combate, passa a vez automaticamente.
+        if (Combate.EmCombate && (resultado == ResultadoAtaque.Erro || resultado == ResultadoAtaque.ErroCritico))
+        {
+            FinalizarTurno();
+        }
+        else
+        {
+            FinalizarAcao();
+        }
     }
 
     public ResultadoMagia ConjurarFeitico(Personagem conjurador, Feitico feitico, int circulo, ICriatura? alvo = null)
@@ -177,7 +192,7 @@ public class EstadoJogo
 
     // ── Log ───────────────────────────────────────────────────────────────────
 
-    private void AdicionarLog(string mensagem)
+    public void AdicionarLog(string mensagem)
     {
         LogCombate.Add(new EntradaLog(mensagem, DateTime.Now));
         if (LogCombate.Count > 200) LogCombate.RemoveAt(0);
@@ -206,6 +221,7 @@ public class EstadoJogo
         ClassePersonagem.Bardo     => FichaService.CriarBardoBasico(nome),
         ClassePersonagem.Monge     => FichaService.CriarMongeBasico(nome),
         ClassePersonagem.Ranger    => FichaService.CriarRangerBasico(nome),
+        ClassePersonagem.Feiticeiro=> FichaService.CriarFeiticeiroBasico(nome),
         _ => FichaService.CriarGuerreiroBasico(nome)
     };
 }

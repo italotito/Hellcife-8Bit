@@ -1,52 +1,59 @@
 @inject EstadoJogo Estado
 @implements IDisposable
 
-<div style="max-width:700px;margin:0 auto;">
+<div style="max-width:1200px;margin:0 auto;">
     
     @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual != null)
     {
         var mapa = Estado.CampanhaAtual.MapaAtual;
         var estagio = mapa.EstagioAtual;
 
-        <h1 style="color:var(--texto-vermelho);font-size:1.2rem;text-align:center;margin-bottom:10px;">
-            ▶ @mapa.Nome.ToUpper()
-        </h1>
-        
-        <h2 style="color:var(--texto-amarelo);font-size:1rem;text-align:center;margin-bottom:30px;">
+        <h2 style="color:var(--texto-amarelo);font-size:1.2rem;text-align:center;margin-bottom:15px; font-weight: bold;">
             @estagio.Nome.ToUpper()
         </h2>
 
-        <div style="background-image: url('@estagio.ImagemFundo'); background-size: cover; background-position: center; border: 2px solid var(--texto-vermelho); padding: 30px; margin-bottom: 20px; position: relative; box-shadow: inset 0 0 50px #000;">
-            <div style="background:rgba(13, 13, 13, 0.85);border:2px solid var(--texto-cinza);padding:20px;text-align:left; position: relative; z-index: 1;">
-                <p style="color:var(--texto-branco);font-size:0.75rem;line-height:2;">
+        <!-- Imagem do Mapa -->
+        <!-- Imagem do Mapa -->
+        <div style="width: 100%; margin-bottom: 25px; display: flex; justify-content: center; background: #000; border: 2px solid var(--texto-vermelho); box-shadow: 0 0 15px rgba(255,0,0,0.3); border-radius: 4px; overflow: hidden;">
+            <img src="@estagio.ImagemFundo" style="max-width: 100%; max-height: 75vh; height: auto; image-rendering: pixelated; display: block;" />
+        </div>
+
+        <div style="max-width: 900px; margin: 0 auto 30px auto; display: flex; gap: 30px; flex-wrap: wrap; align-items: stretch; justify-content: center;">
+            <!-- Descrição -->
+            <div style="flex: 1 1 350px; background:rgba(13, 13, 13, 0.85);border:1px solid var(--texto-cinza);padding:20px;">
+                <h3 style="color:var(--texto-amarelo);font-size:0.8rem;margin-bottom:15px; text-align: center;">▶ HISTÓRIA</h3>
+                <p style="color:var(--texto-branco);font-size:0.8rem;line-height:1.8; margin: 0; text-align: center;">
                     @estagio.Descricao
                 </p>
             </div>
-        </div>
 
-        @if (estagio.Npcs.Any())
-        {
-            <div style="margin-bottom:30px;text-align:left;">
-                <h3 style="color:var(--texto-ciano);font-size:0.7rem;margin-bottom:15px;">▶ ENCONTROS</h3>
-                
-                @foreach (var npc in estagio.Npcs)
-                {
-                    <div style="background:rgba(0,255,255,0.05);border-left:4px solid var(--texto-ciano);padding:15px;margin-bottom:15px;">
-                        <h4 style="color:var(--texto-ciano);font-size:0.8rem;margin:0 0 5px 0;">@npc.Nome</h4>
-                        <p style="color:var(--texto-cinza);font-size:0.6rem;margin:0 0 10px 0;">@npc.Descricao</p>
-                        <p style="color:var(--texto-branco);font-size:0.7rem;font-style:italic;">"@npc.Dialogo"</p>
-                        
-                        @if (npc.AjudaDisponivel)
+            <!-- Encontros (NPCs) -->
+            @if (estagio.Npcs.Any())
+            {
+                <div style="flex: 1 1 350px; display: flex; flex-direction: column;">
+                    <h3 style="color:var(--texto-ciano);font-size:0.8rem;margin-bottom:15px; text-align: center;">▶ ENCONTROS</h3>
+                    
+                    <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1;">
+                        @foreach (var npc in estagio.Npcs)
                         {
-                            <button class="neon-button" style="margin-top:10px;padding:8px 15px;font-size:0.6rem;"
-                                    @onclick="() => FalarComNpc(npc)">
-                                [ RECEBER AJUDA ]
-                            </button>
+                            <div style="background:rgba(0,255,255,0.05);border-left:4px solid var(--texto-ciano);padding:12px; border-radius: 0 4px 4px 0; height: 100%;">
+                                <h4 style="color:var(--texto-ciano);font-size:0.75rem;margin:0 0 5px 0;">@npc.Nome</h4>
+                                <p style="color:var(--texto-cinza);font-size:0.6rem;margin:0 0 8px 0;">@npc.Descricao</p>
+                                <p style="color:var(--texto-branco);font-size:0.65rem;font-style:italic; line-height:1.4;">"@npc.Dialogo"</p>
+                                
+                                @if (npc.AjudaDisponivel)
+                                {
+                                    <button class="neon-button" style="margin-top:10px;padding:5px 10px;font-size:0.55rem;"
+                                            @onclick="() => FalarComNpc(npc)">
+                                        [ RECEBER AJUDA ]
+                                    </button>
+                                }
+                            </div>
                         }
                     </div>
-                }
-            </div>
-        }
+                </div>
+            }
+        </div>
 
         <div style="text-align:center;">
             <button class="neon-button danger" style="padding:15px 30px;"

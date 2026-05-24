@@ -86,7 +86,7 @@ public class FichaService
         p.VidaAtual = p.VidaMaxima;
         p.SlotsDeVida = p.Nivel;
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
 
     public static Personagem CriarMagoBasico(string nome = "Mago")
@@ -125,7 +125,7 @@ public class FichaService
         for (int i = 0; i < slots.Length; i++)
             if (slots[i] > 0) p.SlotsDeMagia[i + 1] = slots[i];
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
 
     public static Personagem CriarLadinoBasico(string nome = "Ladino")
@@ -163,7 +163,7 @@ public class FichaService
         p.VidaAtual = p.VidaMaxima;
         p.SlotsDeVida = p.Nivel;
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
 
     public static Personagem CriarDruidaBasico(string nome = "Druida")
@@ -172,7 +172,7 @@ public class FichaService
         {
             Nome          = nome,
             Classe        = ClassePersonagem.Druida,
-            Raca          = Raca.Elfo,
+            Raca          = Raca.MeioElfo,
             Alinhamento   = Alinhamento.NeutralBom,
             Nivel         = 1,
             Forca         = 10,
@@ -202,7 +202,7 @@ public class FichaService
         for (int i = 0; i < slots.Length; i++)
             if (slots[i] > 0) p.SlotsDeMagia[i + 1] = slots[i];
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
     public static Personagem CriarClerigoBasico(string nome = "Clérigo")
     {
@@ -210,7 +210,7 @@ public class FichaService
         {
             Nome          = nome,
             Classe        = ClassePersonagem.Clerigo,
-            Raca          = Raca.Anao,
+            Raca          = Raca.Humano,
             Alinhamento   = Alinhamento.LegalBom,
             Nivel         = 1,
             Forca         = 14,
@@ -240,7 +240,7 @@ public class FichaService
         for (int i = 0; i < slots.Length; i++)
             if (slots[i] > 0) p.SlotsDeMagia[i + 1] = slots[i];
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
 
     public static Personagem CriarPaladinoBasico(string nome = "Paladino")
@@ -276,7 +276,7 @@ public class FichaService
         p.SlotsDeVida = p.Nivel;
         // Paladinos não ganham slots no nível 1
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
 
     public static Personagem CriarBardoBasico(string nome = "Bardo")
@@ -285,13 +285,13 @@ public class FichaService
         {
             Nome          = nome,
             Classe        = ClassePersonagem.Bardo,
-            Raca          = Raca.MeioOrc,
+            Raca          = Raca.Humano,
             Alinhamento   = Alinhamento.CaoticoBom,
             Nivel         = 1,
-            Forca         = 10,
-            Destreza      = 15,
-            Constituicao  = 13,
-            Inteligencia  = 12,
+            Forca         = 9,
+            Destreza      = 9,
+            Constituicao  = 12,
+            Inteligencia  = 10,
             Sabedoria     = 10,
             Carisma       = 16,
             DadoDeVida    = 8,
@@ -314,7 +314,7 @@ public class FichaService
         for (int i = 0; i < slots.Length; i++)
             if (slots[i] > 0) p.SlotsDeMagia[i + 1] = slots[i];
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
 
     public static Personagem CriarMongeBasico(string nome = "Monge")
@@ -348,7 +348,7 @@ public class FichaService
         p.VidaAtual = p.VidaMaxima;
         p.SlotsDeVida = p.Nivel;
 
-        return p;
+        return AdicionarItensIniciais(p);
     }
 
     public static Personagem CriarRangerBasico(string nome = "Ranger")
@@ -360,11 +360,11 @@ public class FichaService
             Raca          = Raca.Elfo,
             Alinhamento   = Alinhamento.CaoticoBom,
             Nivel         = 1,
-            Forca         = 12,
+            Forca         = 10,
             Destreza      = 16,
             Constituicao  = 14,
-            Inteligencia  = 10,
-            Sabedoria     = 15,
+            Inteligencia  = 6,
+            Sabedoria     = 16,
             Carisma       = 10,
             DadoDeVida    = 10,
             CABase        = 14, // Brunea
@@ -384,6 +384,51 @@ public class FichaService
         p.SlotsDeVida = p.Nivel;
         // Ranger não ganha slots de magia no nível 1
 
+        return AdicionarItensIniciais(p);
+    }
+
+    public static Personagem CriarFeiticeiroBasico(string nome = "Feiticeiro")
+    {
+        var p = new Personagem
+        {
+            Nome          = nome,
+            Classe        = ClassePersonagem.Feiticeiro,
+            Raca          = Raca.Tiefling,
+            Alinhamento   = Alinhamento.CaoticoBom,
+            Nivel         = 1,
+            Forca         = 9,
+            Destreza      = 14,
+            Constituicao  = 14,
+            Inteligencia  = 16,
+            Sabedoria     = 12,
+            Carisma       = 16,
+            DadoDeVida    = 6,
+            CABase        = 12, // Sem armadura
+            Movimento     = 30,
+        };
+
+        p.ProficienciasSalvaguarda.Add(Atributo.Constituicao);
+        p.ProficienciasSalvaguarda.Add(Atributo.Carisma);
+
+        p.Proficiencias.Add(TipoPericia.Arcanismo);
+        p.Proficiencias.Add(TipoPericia.Enganacao);
+        p.Proficiencias.Add(TipoPericia.Intimidacao);
+        p.Proficiencias.Add(TipoPericia.Persuasao);
+
+        p.VidaAtual = p.VidaMaxima;
+        p.SlotsDeVida = p.Nivel;
+
+        var slots = Calcular.SlotsDeConjurador(1);
+        for (int i = 0; i < slots.Length; i++)
+            if (slots[i] > 0) p.SlotsDeMagia[i + 1] = slots[i];
+
+        return AdicionarItensIniciais(p);
+    }
+
+    private static Personagem AdicionarItensIniciais(Personagem p)
+    {
+        p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarArmaInicial(p.Classe), Equipado = true });
+        p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarPocaoCura(), Quantidade = 2 });
         return p;
     }
 }

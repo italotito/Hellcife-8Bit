@@ -18,10 +18,11 @@ public enum Raca
 {
     Humano,
     Elfo,
+    MeioElfo,
     Anao,
     Halfling,
     Gnomo,
-    MeioOrc,
+    Orc,
     Tiefling,
     Draconato
 }
@@ -85,7 +86,9 @@ public enum CondicaoStatus
     Paralisado,
     Petrificado,
     Surdo,
-    Inconsciente
+    Inconsciente,
+    Sangrando,
+    Imobilizado
 }
 
 public enum TipoPericia

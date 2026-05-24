@@ -1,4 +1,4 @@
-@inject EstadoJogo Estado
+﻿@inject EstadoJogo Estado
 
 <h2 style="color:var(--texto-ciano);font-size:0.8rem;margin-top:30px;">
     ▶ ESCOLHA SEU PERSONAGEM
@@ -10,11 +10,11 @@
         var _cardClass = _selecionado == opcao.Classe ? "card-selecao selecionado" : "card-selecao";
         <div class="@_cardClass"
              @onclick="() => Selecionar(opcao.Classe)">
-            <img src="img/sprites/@(opcao.Classe.ToString().ToLower())_nivel4.png" 
-                 style="width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px; image-rendering: pixelated;" 
+            <img src="img/sprites/@(opcao.ImagemArquivo)?v=5" 
+                 style="width: 100%; max-width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px; image-rendering: pixelated;" 
                  class="sprite-@(opcao.Classe.ToString().ToLower())"
-                 onerror="if (!this.dataset.fallback) { this.dataset.fallback = 'true'; this.src = 'img/sprites/@(opcao.Classe.ToString().ToLower()).png'; } else { this.style.display='none'; this.nextElementSibling.style.display='block'; }" />
-            <span class="emoji" style="display:none;">@opcao.Emoji</span>
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <span class="emoji" style="display:none; font-size: 3rem; margin-bottom: 12px;">@opcao.Emoji</span>
             <div class="classe">@opcao.Nome</div>
             <div style="color:var(--texto-amarelo);font-size:0.6rem;margin-bottom:8px;">
                 @opcao.Subtitulo
@@ -40,9 +40,9 @@
         <div class="sprite-container sprite-@_nomeClasse"
              style="display:inline-flex;flex-direction:column;align-items:center;">
             <img class="sprite-preview"
-                 src="img/sprites/@(_nomeClasse).png"
+                 src="img/sprites/@(_opcaoAtual.ImagemArquivo)?v=5"
                  alt="@_classeAtual"
-                 onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
             <span style="display:none;font-size:4rem;animation:sprite-idle 1.5s ease-in-out infinite;">
                 @_opcaoAtual.Emoji
             </span>
@@ -75,24 +75,16 @@
 
     private readonly List<OpcaoPersonagem> _opcoes =
     [
-        new(ClassePersonagem.Guerreiro, "🛡", "GUERREIRO", "FOR / CON",
-            "Combate corpo a corpo. Alta vida e armadura pesada."),
-        new(ClassePersonagem.Mago, "🧙", "MAGO", "INT / SAB",
-            "Mísseis Mágicos e Bola de Fogo. Frágil mas letal."),
-        new(ClassePersonagem.Ladino, "🗡", "LADINO", "DES / INT",
-            "Sorrateiro e ágil. Especialista em perícias."),
-        new(ClassePersonagem.Druida, "🌿", "DRUIDA", "SAB / CON",
-            "Guardião da natureza. Magia e Forma Selvagem."),
-        new(ClassePersonagem.Clerigo, "✝", "CLÉRIGO", "SAB / CAR",
-            "Curandeiro divino e combatente com armadura pesada."),
-        new(ClassePersonagem.Paladino, "⚔", "PALADINO", "FOR / CAR",
-            "Guerreiro sagrado. Cura e destrói com o poder divino."),
-        new(ClassePersonagem.Bardo, "🎵", "BARDO", "CAR / DES",
-            "Magia e inspiração musical. Versátil e carismático."),
-        new(ClassePersonagem.Monge, "👊", "MONGE", "DES / SAB",
-            "Mestre das artes marciais. Combate ágil e desarmado."),
-        new(ClassePersonagem.Ranger, "🏹", "RANGER", "DES / SAB",
-            "Explorador selvagem. Combate à distância e sobrevivência."),
+        new(ClassePersonagem.Guerreiro, "🛡", "GUERREIRO", "FOR / CON", "Combate corpo a corpo. Alta vida e armadura pesada.", "guerreiro.png"),
+        new(ClassePersonagem.Mago, "🧙", "MAGO", "INT / SAB", "Mísseis Mágicos e Bola de Fogo. Frágil mas letal.", "mago.png"),
+        new(ClassePersonagem.Ladino, "🗡", "LADINO", "DES / INT", "Sorrateiro e ágil. Especialista em perícias.", "ladino.png"),
+        new(ClassePersonagem.Druida, "🌿", "DRUIDA", "SAB / CON", "Guardião da natureza. Magia e Forma Selvagem.", "druida.png"),
+        new(ClassePersonagem.Clerigo, "✝", "CLÉRIGO", "SAB / CAR", "Curandeiro divino e combatente com armadura pesada.", "Clerigo.png"),
+        new(ClassePersonagem.Paladino, "⚔", "PALADINO", "FOR / CAR", "Guerreiro sagrado. Cura e destrói com o poder divino.", "paladino.png"),
+        new(ClassePersonagem.Bardo, "🎵", "BARDO", "CAR / DES", "Magia e inspiração musical. Versátil e carismático.", "bardo.png"),
+        new(ClassePersonagem.Monge, "👊", "MONGE", "DES / SAB", "Mestre das artes marciais. Combate ágil e desarmado.", "monge.png"),
+        new(ClassePersonagem.Ranger, "🏹", "RANGER", "DES / SAB", "Explorador selvagem. Combate à distância e sobrevivência.", "ranger.png"),
+        new(ClassePersonagem.Feiticeiro, "✨", "FEITICEIRO", "CAR / CON", "Poder mágico inato. Magias flexíveis e metamagia.", "feiticeiro.png"),
     ];
 
     private void Selecionar(ClassePersonagem classe)
@@ -111,5 +103,5 @@
 
     private record OpcaoPersonagem(
         ClassePersonagem Classe, string Emoji,
-        string Nome, string Subtitulo, string Desc);
+        string Nome, string Subtitulo, string Desc, string ImagemArquivo);
 }

@@ -571,6 +571,17 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
     [JsonIgnore] public bool ReacaoUsada        { get; set; }
     [JsonIgnore] public int  MovimentoRestante  { get; set; }
 
+    // ── Habilidade Especial (Desbloqueia no Nível 3) ──────────────────────────
+
+    public int UsosHabilidadeEspecialMaxima => Nivel >= 3 ? 1 : 0;
+    
+    private int _usosHabilidadeEspecial = 0;
+    public int UsosHabilidadeEspecial
+    {
+        get => _usosHabilidadeEspecial;
+        set => SetField(ref _usosHabilidadeEspecial, Math.Clamp(value, 0, UsosHabilidadeEspecialMaxima));
+    }
+
     /// <summary>Reinicia toda a economia de ações no início do turno.</summary>
     public void IniciarTurno()
     {
@@ -578,6 +589,9 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
         AcaoBonusUsada     = false;
         ReacaoUsada        = false;
         MovimentoRestante  = EfeitosCondicao.VelocidadeEfetiva(Movimento, this);
+        
+        if (UsosHabilidadeEspecial > UsosHabilidadeEspecialMaxima)
+            UsosHabilidadeEspecial = UsosHabilidadeEspecialMaxima;
     }
 
     // ── INotifyPropertyChanged ────────────────────────────────────────────────

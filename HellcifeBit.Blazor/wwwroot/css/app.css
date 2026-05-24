@@ -292,10 +292,9 @@ footer {
         font-size: 1rem;
     }
 
-    .selecao-grid { gap: 12px; }
+    .selecao-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
     .card-selecao {
-        width: 160px;
         padding: 14px;
     }
 
@@ -316,7 +315,8 @@ footer {
     h1.titulo-principal { font-size: clamp(1.4rem, 10vw, 2.5rem); }
     h2.subtitulo { font-size: clamp(0.55rem, 4vw, 1rem); letter-spacing: 3px; }
 
-    .card-selecao { width: 140px; padding: 10px; font-size: 0.55rem; }
+    .selecao-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-selecao { padding: 10px; font-size: 0.55rem; }
     .card-selecao .emoji { font-size: 1.8rem; }
 
     .arena-grid { gap: 8px; }
@@ -355,19 +355,17 @@ footer {
 
 /* ── Tela de Seleção ──────────────────────────────── */
 .selecao-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
     margin: 30px auto;
-    max-width: 900px;
+    max-width: 1200px;
 }
 
 .card-selecao {
     background: var(--painel-bg);
     border: 2px solid var(--texto-verde);
-    padding: 20px;
-    width: 220px;
+    padding: 15px;
     cursor: pointer;
     transition: all 0.25s ease;
     text-align: center;
@@ -552,3 +550,26 @@ footer {
 .text-cinza    { color: var(--texto-cinza); }
 .mt-0 { margin-top: 0; }
 .mb-0 { margin-bottom: 0; }
+
+/* ── Animação Rolagem de Dados ────────────────────────── */
+@keyframes shake-roll {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); }
+    25% { transform: translate(-10px,-10px) rotate(-25deg) scale(1.1); }
+    50% { transform: translate(10px,-20px) rotate(25deg) scale(1.2); }
+    75% { transform: translate(-10px,-10px) rotate(-25deg) scale(1.1); }
+    100% { transform: translate(0,0) rotate(360deg) scale(1); }
+}
+
+.dado-animado {
+    display: inline-block;
+    animation: shake-roll 0.4s ease-in-out infinite;
+}
+
+.dado-idle {
+    display: inline-block;
+    transition: transform 0.2s;
+}
+
+.dado-idle:hover {
+    transform: scale(1.2) rotate(15deg);
+}

@@ -96,8 +96,8 @@ T:\estudos\code\C#\HellcifeBit.Core\obj\Debug\net8.0\refint\Hellcifebit.Core.dll
 T:\estudos\code\C#\HellcifeBit.Core\obj\Debug\net8.0\Hellcifebit.Core.pdb
 T:\estudos\code\C#\HellcifeBit.Core\obj\Debug\net8.0\Hellcifebit.Core.genruntimeconfig.cache
 T:\estudos\code\C#\HellcifeBit.Core\obj\Debug\net8.0\ref\Hellcifebit.Core.dll
-C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Debug\net8.0\testhost.exe
 C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Debug\net8.0\testhost.dll
+C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Debug\net8.0\testhost.exe
 C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Debug\net8.0\xunit.runner.visualstudio.testadapter.dll
 C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Debug\net8.0\xunit.runner.reporters.netcoreapp10.dll
 C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Debug\net8.0\xunit.runner.utility.netcoreapp10.dll

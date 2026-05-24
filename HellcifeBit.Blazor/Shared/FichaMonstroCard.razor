@@ -1,12 +1,28 @@
 @* Card de ficha do monstro *@
 
-<div class="ficha-card inimigo @(!Monstro.EstaVivo ? "morto" : "")" style="margin-bottom:8px;">
-    <div class="ficha-nome" style="color:var(--texto-vermelho);">
-        @Monstro.Nome
-        <span class="status-badge @(Monstro.EstaVivo ? "status-ok" : "status-morto")">
-            @(Monstro.EstaVivo ? "✅ VIVO" : "☠ MORTO")
-        </span>
-    </div>
+@{
+    var _fichaClass = !Monstro.EstaVivo ? "ficha-card inimigo morto" : "ficha-card inimigo";
+}
+
+<div class="ficha-hero-wrapper" style="margin-bottom:8px;">
+    
+    @if (!string.IsNullOrEmpty(Monstro.ImagemArquivo))
+    {
+        <div class="sprite-flutuante">
+            <img class="sprite-hero-img"
+                 style="filter: drop-shadow(0 0 8px var(--texto-vermelho)) drop-shadow(0 0 16px var(--texto-vermelho)) drop-shadow(0 8px 12px rgba(0,0,0,0.95));"
+                 src="img/@(Monstro.ImagemArquivo)" 
+                 alt="@Monstro.Nome" />
+        </div>
+    }
+
+    <div class="@_fichaClass">
+        <div class="ficha-nome" style="color:var(--texto-vermelho); display: flex; align-items: center; justify-content: space-between;">
+            @Monstro.Nome
+            <span class="status-badge @(Monstro.EstaVivo ? "status-ok" : "status-morto")">
+                @(Monstro.EstaVivo ? "✅ VIVO" : "☠ MORTO")
+            </span>
+        </div>
 
     <BarraHP Atual="Monstro.VidaAtual" Maximo="Monstro.VidaMaxima" Nome="HP" />
 
@@ -22,6 +38,7 @@
         {
             <text>&nbsp;| <span style="color:#aaffaa;">IMUN: @string.Join(",", Monstro.Imunidades)</span></text>
         }
+    </div>
     </div>
 </div>
 

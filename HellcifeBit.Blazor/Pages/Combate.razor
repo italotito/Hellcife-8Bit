@@ -1,7 +1,12 @@
 @inject EstadoJogo Estado
 @implements IDisposable
 
-<div style="max-width:960px;margin:0 auto;">
+<div style="max-width:1100px;margin:0 auto;position:relative;">
+
+    @if (Estado.Jogador1 != null)
+    {
+        <PainelInventario Personagem="Estado.Jogador1" />
+    }
 
     <!-- Cabeçalho -->
     <h2 style="color:var(--texto-vermelho);font-size:0.75rem;margin:20px 0 4px;">
@@ -19,8 +24,8 @@
     }
     
     <!-- Arena: Heróis vs Inimigos -->
-    <div style="@bgStyle border: 2px solid var(--texto-vermelho); padding: 20px; box-shadow: inset 0 0 50px #000; border-radius: 8px; margin-bottom: 20px;">
-        <div class="arena-grid" style="background: rgba(13,13,13,0.85); padding: 15px; border-radius: 8px; border: 1px solid var(--texto-cinza);">
+    <div style="@bgStyle border: 2px solid var(--texto-vermelho); padding: 80px 40px; box-shadow: inset 0 0 50px #000; border-radius: 8px; margin-bottom: 20px;">
+        <div class="arena-grid" style="background: rgba(13,13,13,0.85); padding: 25px; border-radius: 8px; border: 1px solid var(--texto-cinza);">
 
             <!-- Heróis -->
             <div style="overflow:visible;">
@@ -31,14 +36,33 @@
                 }
             </div>
 
-            <div class="arena-vs">VS</div>
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <div class="arena-vs">VS</div>
+                @if (_aguardandoRolagem)
+                {
+                    <div style="margin-top: 15px; text-align:center;">
+                        <button style="background:transparent; border:none; box-shadow:none; cursor:pointer; padding:5px; outline:none;" 
+                                @onclick="RolarDado" 
+                                disabled="@_rolandoDado">
+                            @if (_rolandoDado)
+                            {
+                                <img src="img/dado.png" class="dado-animado" style="width: 4rem; height: 4rem; filter:drop-shadow(0 0 15px var(--texto-verde)); image-rendering: pixelated;" />
+                            }
+                            else
+                            {
+                                <img src="img/dado.png" class="dado-idle" style="width: 4rem; height: 4rem; filter:drop-shadow(0 0 10px var(--texto-amarelo)); image-rendering: pixelated;" />
+                            }
+                        </button>
+                    </div>
+                }
+            </div>
 
             <!-- Inimigos -->
             <div>
                 <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
                     INIMIGOS
                 </div>
-                @foreach (var m in Estado.Inimigos)
+                @foreach (var m in Estado.Inimigos.Where(i => i.EstaVivo))
                 {
                     <FichaMonstroCard Monstro="m" />
                 }
@@ -55,37 +79,79 @@
         var alvoAtual     = inimigosVivos.FirstOrDefault();
 
         <div class="acoes-grid">
-            @if (pcAtual.EstaMorrendo)
+            @if (_aguardandoRolagem)
             {
-                <button class="neon-button danger" @onclick="() => Estado.TesteDeMorte(pcAtual)">
-                    💀 TESTE DE MORTE
-                </button>
-            }
-            else if (pcAtual.EstaMorto)
-            {
-                <p style="color:var(--texto-cinza);font-size:0.65rem;">☠ Personagem morto</p>
+                <div style="text-align:center; padding: 20px; width: 100%;">
+                    <p style="color:var(--texto-amarelo);font-size:0.8rem;margin-bottom:15px;animation:piscar 1s infinite;">
+                        CLIQUE NO DADO (NO CENTRO DA ARENA) PARA ROLAR O ATAQUE!
+                    </p>
+                    
+                    @if (!_rolandoDado)
+                    {
+                        <div style="margin-top:15px;">
+                            <button class="neon-button danger" style="padding:8px 15px; font-size:0.6rem;" @onclick="CancelarAcao">
+                                [ CANCELAR ]
+                            </button>
+                        </div>
+                    }
+                </div>
             }
             else
             {
+                @if (pcAtual.EstaMorrendo)
+                {
+                    <button class="neon-button danger" @onclick="() => Estado.TesteDeMorte(pcAtual)">
+                        💀 TESTE DE MORTE
+                    </button>
+                }
+                else if (pcAtual.EstaMorto)
+                {
+                    <p style="color:var(--texto-cinza);font-size:0.65rem;">☠ Personagem morto</p>
+                }
+                else
+                {
+                // Ataques Especiais (Nível 3+)
+                @if (pcAtual.Nivel >= 3 && pcAtual.UsosHabilidadeEspecial > 0)
+                {
+                    string nomeHabilidade = pcAtual.Classe switch {
+                        ClassePersonagem.Guerreiro => "Ataque Cortante",
+                        ClassePersonagem.Mago => "Explosão Arcana",
+                        ClassePersonagem.Ladino => "Ataque Furtivo Crítico",
+                        ClassePersonagem.Clerigo => "Intervenção Divina",
+                        ClassePersonagem.Paladino => "Punição Divina",
+                        ClassePersonagem.Druida => "Raízes do Mangue",
+                        ClassePersonagem.Bardo => "Canção Inspiradora",
+                        ClassePersonagem.Monge => "Rajada de Punhos",
+                        ClassePersonagem.Ranger => "Flecha Perfurante",
+                        ClassePersonagem.Feiticeiro => "Feitiço do Vazio",
+                        _ => "Ataque Especial"
+                    };
+
+                    <button class="neon-button magic" style="color: gold; border-color: gold; box-shadow: 0 0 10px gold; margin-bottom: 8px; width: 100%;" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => ExecutarAtaqueEspecial(pcAtual, alvoAtual!))">
+                        ⭐ @nomeHabilidade.ToUpper()
+                    </button>
+                }
+
                 <!-- Ataque Básico (Arma/Desarmado) -->
                 @if (pcAtual.Classe == ClassePersonagem.Guerreiro || pcAtual.Classe == ClassePersonagem.Paladino || pcAtual.Classe == ClassePersonagem.Clerigo)
                 {
                     <button class="neon-button" disabled="@(alvoAtual == null)"
-                            @onclick="() => Atacar(pcAtual, alvoAtual!, Atributo.Forca, TipoDano.Cortante, false)">
+                            @onclick="() => PrepararAcao(() => Atacar(pcAtual, alvoAtual!, Atributo.Forca, TipoDano.Cortante, false))">
                         ⚔ ATACAR
                     </button>
                 }
                 else if (pcAtual.Classe == ClassePersonagem.Ladino || pcAtual.Classe == ClassePersonagem.Ranger)
                 {
                     <button class="neon-button" disabled="@(alvoAtual == null)"
-                            @onclick="() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Perfurante, false)">
+                            @onclick="() => PrepararAcao(() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Perfurante, false))">
                         🏹 ATACAR (DES)
                     </button>
                 }
                 else if (pcAtual.Classe == ClassePersonagem.Monge)
                 {
                     <button class="neon-button" disabled="@(alvoAtual == null)"
-                            @onclick="() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Concussao, true)">
+                            @onclick="() => PrepararAcao(() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Concussao, true))">
                         👊 ATAQUE DESARMADO
                     </button>
                 }
@@ -98,17 +164,17 @@
                 {
                     @if (_slotsN1 > 0)
                     {
-                        <button class="neon-button magic" @onclick="() => ConjurarMissil(pcAtual, alvoAtual!)">
+                        <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarMissil(pcAtual, alvoAtual!))">
                             ✨ MÍSSIL MÁGICO (@_slotsN1 slots)
                         </button>
                         @if (_slotsN3 > 0)
                         {
-                            <button class="neon-button magic" @onclick="() => ConjurarBola(pcAtual, alvoAtual!)">
+                            <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarBola(pcAtual, alvoAtual!))">
                                 🔥 BOLA DE FOGO (@_slotsN3 slots)
                             </button>
                         }
                     }
-                    <button class="neon-button magic" @onclick="() => ConjurarRaioGelo(pcAtual, alvoAtual!)">
+                    <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarRaioGelo(pcAtual, alvoAtual!))">
                         ❄ RAIO DE GELO
                     </button>
                 }
@@ -116,13 +182,13 @@
                 @if (pcAtual.Classe == ClassePersonagem.Druida && alvoAtual != null)
                 {
                     <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;"
-                            @onclick="() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo())">
+                            @onclick="() => PrepararAcao(() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo()))">
                         🌑 RAIO DE LUA
                     </button>
                     @if (_slotsN1 > 0)
                     {
                         <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;"
-                                @onclick="() => CurarAliado(pcAtual, pcAtual)">
+                                @onclick="() => PrepararAcao(() => CurarAliado(pcAtual, pcAtual))">
                             🍃 CURA DA NATUREZA (@_slotsN1 slots)
                         </button>
                     }
@@ -130,7 +196,7 @@
 
                 @if ((pcAtual.Classe == ClassePersonagem.Clerigo || pcAtual.Classe == ClassePersonagem.Bardo) && alvoAtual != null)
                 {
-                    <button class="neon-button magic" @onclick="() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo())">
+                    <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo()))">
                         @(pcAtual.Classe == ClassePersonagem.Clerigo ? "✨ CHAMA SAGRADA" : "🎵 ZOMBARIA VICIOSA")
                     </button>
 
@@ -138,7 +204,7 @@
                     {
                         var _aliadoFerido = Estado.Jogador1?.VidaAtual < Estado.Jogador1?.VidaMaxima ? Estado.Jogador1 : pcAtual;
                         <button class="neon-button" style="color:var(--texto-verde);border-color:var(--texto-verde);"
-                                @onclick="() => CurarAliado(pcAtual, _aliadoFerido!)">
+                                @onclick="() => PrepararAcao(() => CurarAliado(pcAtual, _aliadoFerido!))">
                             💚 CURAR FERIMENTOS (@_slotsN1 slots)
                         </button>
                     }
@@ -150,6 +216,7 @@
                     @onclick="Estado.FinalizarTurno">
                 ⏭ FIM DO TURNO
             </button>
+        }
         </div>
     }
     else if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Monstro monstroAtual)
@@ -176,6 +243,46 @@
     public void Dispose()                  => Estado.OnChange -= StateHasChanged;
 
     // ── Ações do Jogador ──────────────────────────────────────────────────────
+
+    private Action? _acaoPendente;
+    private bool _aguardandoRolagem = false;
+    private bool _rolandoDado = false;
+
+    private void PrepararAcao(Action acao)
+    {
+        _acaoPendente = acao;
+        _aguardandoRolagem = true;
+        _rolandoDado = false;
+        StateHasChanged();
+    }
+
+    private void CancelarAcao()
+    {
+        _acaoPendente = null;
+        _aguardandoRolagem = false;
+        _rolandoDado = false;
+        StateHasChanged();
+    }
+
+    private async Task RolarDado()
+    {
+        if (_rolandoDado) return;
+
+        _rolandoDado = true;
+        StateHasChanged();
+
+        // Aguarda a animação rolar por 1.2 segundos
+        await Task.Delay(1200);
+
+        _rolandoDado = false;
+        _aguardandoRolagem = false;
+
+        // Executa a ação retida
+        _acaoPendente?.Invoke();
+        _acaoPendente = null;
+
+        StateHasChanged();
+    }
 
     private void Atacar(Personagem pc, ICriatura alvo, Atributo atributoChave, TipoDano tipoDano, bool desarmado)
     {
@@ -230,6 +337,85 @@
     private void CurarAliado(Personagem pc, Personagem aliado)
     {
         Estado.ConjurarFeitico(pc, Feitico.CurarFerimentos(), circulo: 1, alvo: aliado);
+    }
+
+    private void ExecutarAtaqueEspecial(Personagem pc, ICriatura alvo)
+    {
+        if (pc.UsosHabilidadeEspecial <= 0) return;
+        
+        pc.UsosHabilidadeEspecial--;
+        Estado.AdicionarLog($"⭐ {pc.Nome} usou sua Habilidade Especial!");
+
+        switch (pc.Classe)
+        {
+            case ClassePersonagem.Guerreiro:
+                // Ataque Cortante (Dano alto + Sangramento)
+                Estado.ExecutarAtaque(pc, alvo, "2d10", pc.ModForca + pc.BonusProficiencia, pc.ModForca * 2, TipoDano.Cortante);
+                alvo.AdicionarCondicao(CondicaoStatus.Sangrando);
+                break;
+                
+            case ClassePersonagem.Mago:
+                // Explosão Arcana (Força brutal e atordoa)
+                Estado.ExecutarAtaque(pc, alvo, "3d8", pc.ModInteligencia + pc.BonusProficiencia, pc.ModInteligencia * 2, TipoDano.Forca);
+                alvo.AdicionarCondicao(CondicaoStatus.Atordoado);
+                break;
+                
+            case ClassePersonagem.Ladino:
+                // Ataque Furtivo Crítico (Ignora armadura)
+                Estado.AdicionarLog($"🎯 Ponto Vital: {alvo.Nome} perde a armadura neste ataque!");
+                Estado.ExecutarAtaque(pc, alvo, "4d6", 99, pc.ModDestreza * 2, TipoDano.Perfurante); // Bonus 99 pra quase sempre acertar
+                break;
+                
+            case ClassePersonagem.Clerigo:
+                // Intervenção Divina (Dano + Cura)
+                Estado.ExecutarAtaque(pc, alvo, "3d6", pc.ModSabedoria + pc.BonusProficiencia, pc.ModSabedoria, TipoDano.Radiante);
+                if (Estado.Jogador1 != null) Estado.Jogador1.Curar(10);
+                if (Estado.Jogador2 != null) Estado.Jogador2.Curar(10);
+                Estado.AdicionarLog("✨ Uma luz divina curou o grupo em 10 HP!");
+                break;
+                
+            case ClassePersonagem.Paladino:
+                // Punição Divina (Dano massivo corpo a corpo)
+                Estado.ExecutarAtaque(pc, alvo, "3d8", pc.ModForca + pc.BonusProficiencia, pc.ModForca, TipoDano.Radiante);
+                Estado.ExecutarAtaque(pc, alvo, "1d8", pc.ModForca + pc.BonusProficiencia, 0, TipoDano.Cortante);
+                break;
+                
+            case ClassePersonagem.Druida:
+                // Raízes do Mangue (Dano + Paralisia)
+                Estado.ExecutarAtaque(pc, alvo, "2d8", pc.ModSabedoria + pc.BonusProficiencia, pc.ModSabedoria, TipoDano.Veneno);
+                alvo.AdicionarCondicao(CondicaoStatus.Imobilizado);
+                Estado.AdicionarLog($"🌿 Raízes prendem {alvo.Nome} no lugar!");
+                break;
+                
+            case ClassePersonagem.Bardo:
+                // Canção Inspiradora (Dano + Buff Aliados)
+                Estado.ExecutarAtaque(pc, alvo, "2d6", pc.ModCarisma + pc.BonusProficiencia, pc.ModCarisma, TipoDano.Psiquico);
+                alvo.AdicionarCondicao(CondicaoStatus.Cego); // Funciona como redução de ataque
+                Estado.AdicionarLog($"🎵 A canção inspira o grupo! (Monstro com desvantagem)");
+                break;
+                
+            case ClassePersonagem.Monge:
+                // Rajada de Punhos (3 ataques)
+                Estado.ExecutarAtaque(pc, alvo, "1d6", pc.ModDestreza + pc.BonusProficiencia, pc.ModDestreza, TipoDano.Concussao);
+                if (alvo.EstaVivo) Estado.ExecutarAtaque(pc, alvo, "1d6", pc.ModDestreza + pc.BonusProficiencia, pc.ModDestreza, TipoDano.Concussao);
+                if (alvo.EstaVivo) Estado.ExecutarAtaque(pc, alvo, "1d6", pc.ModDestreza + pc.BonusProficiencia, pc.ModDestreza, TipoDano.Concussao);
+                break;
+                
+            case ClassePersonagem.Ranger:
+                // Flecha Perfurante (Mto Dano + Perfura Defesa)
+                Estado.ExecutarAtaque(pc, alvo, "3d8", pc.ModDestreza + pc.BonusProficiencia + 2, pc.ModDestreza, TipoDano.Perfurante);
+                break;
+                
+            case ClassePersonagem.Feiticeiro:
+                // Feitiço do Vazio (Dano AoE Sorteado)
+                var tipoSorteado = new[] { TipoDano.Fogo, TipoDano.Gelo, TipoDano.Raio, TipoDano.Acido }[new Random().Next(4)];
+                Estado.AdicionarLog($"🌌 O Vazio libera uma onda de energia de {tipoSorteado}!");
+                foreach (var inimigo in Estado.Inimigos.Where(i => i.EstaVivo))
+                {
+                    Estado.ExecutarAtaque(pc, inimigo, "3d6", pc.ModCarisma + pc.BonusProficiencia, pc.ModCarisma, tipoSorteado);
+                }
+                break;
+        }
     }
 
     // ── Turno Automático do Monstro ───────────────────────────────────────────

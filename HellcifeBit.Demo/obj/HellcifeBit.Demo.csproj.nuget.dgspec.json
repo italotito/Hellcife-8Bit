@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "T:\\estudos\\code\\C#\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj": {}
+    "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj": {}
   },
   "projects": {
-    "T:\\estudos\\code\\C#\\HellcifeBit.Core\\Hellcifebit.Core.csproj": {
+    "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "T:\\estudos\\code\\C#\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
+        "projectUniqueName": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
         "projectName": "Hellcifebit.Core",
-        "projectPath": "T:\\estudos\\code\\C#\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
+        "projectPath": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
         "packagesPath": "C:\\Users\\italo\\.nuget\\packages\\",
-        "outputPath": "T:\\estudos\\code\\C#\\HellcifeBit.Core\\obj\\",
+        "outputPath": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -54,10 +54,6 @@
               "target": "Package",
               "version": "[17.9.0, )"
             },
-            "System.Text.Json": {
-              "target": "Package",
-              "version": "[8.0.0, )"
-            },
             "xunit": {
               "target": "Package",
               "version": "[2.7.0, )"
@@ -89,14 +85,14 @@
         }
       }
     },
-    "T:\\estudos\\code\\C#\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj": {
+    "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "T:\\estudos\\code\\C#\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj",
+        "projectUniqueName": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj",
         "projectName": "HellcifeBit.Demo",
-        "projectPath": "T:\\estudos\\code\\C#\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj",
+        "projectPath": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Demo\\HellcifeBit.Demo.csproj",
         "packagesPath": "C:\\Users\\italo\\.nuget\\packages\\",
-        "outputPath": "T:\\estudos\\code\\C#\\HellcifeBit.Demo\\obj\\",
+        "outputPath": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Demo\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -117,8 +113,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "T:\\estudos\\code\\C#\\HellcifeBit.Core\\Hellcifebit.Core.csproj": {
-                "projectPath": "T:\\estudos\\code\\C#\\HellcifeBit.Core\\Hellcifebit.Core.csproj"
+              "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj": {
+                "projectPath": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj"
               }
             }
           }
