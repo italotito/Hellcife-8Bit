@@ -72,6 +72,7 @@ public class CampanhaService
             Nome = "Área 4: Avenida Recife",
             Descricao = "O estágio do Chefe! Da avenida alagada surge uma aberração monstruosa que se fundiu ao mangue.",
             ImagemFundo = "/img/mapas/Mapa_AvenidaRecife_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/AvenidaRecife-Boss.mp4",
             Npcs = new List<Npc>(),
             Inimigos = new List<Monstro>
             {
@@ -100,7 +101,7 @@ public class CampanhaService
         return inimigos;
     }
 
-    private static Monstro CriarGabiruDoCanal() => Monstro.CriarGabiruDoCanal();
+    private static Monstro CriarGabiruDoCanal() => Monstro.CriarGabiruAlado();
     private static Monstro CriarLaranjinha() => Monstro.CriarLaranjinha();
     private static Monstro CriarMiniBossPirinho() => Monstro.CriarMiniBossPirinho();
     private static Monstro CriarNoiaDoXie() => Monstro.CriarNoiaDoXie();
@@ -108,5 +109,5 @@ public class CampanhaService
     private static Monstro CriarMoradorZumbi2() => Monstro.CriarMoradorZumbi2();
     private static Monstro CriarPneuAmaldicoado() => Monstro.CriarPneuAmaldicoado();
     private static Monstro CriarMotorAmaldicoado() => Monstro.CriarMotorAmaldicoado();
-    private static Monstro CriarMonstroMutanteTentaculoso() => Monstro.CriarMonstroMutanteTentaculoso();
+    private static Monstro CriarMonstroMutanteTentaculoso() => Monstro.CriarMutanteTentaculoso();
 }

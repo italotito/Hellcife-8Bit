@@ -1,4 +1,4 @@
-﻿@inject EstadoJogo Estado
+@inject EstadoJogo Estado
 
 <h2 style="color:var(--texto-ciano);font-size:0.8rem;margin-top:30px;">
     ▶ ESCOLHA SEU PERSONAGEM
@@ -10,7 +10,7 @@
         var _cardClass = _selecionado == opcao.Classe ? "card-selecao selecionado" : "card-selecao";
         <div class="@_cardClass"
              @onclick="() => Selecionar(opcao.Classe)">
-            <img src="img/sprites/@(opcao.ImagemArquivo)?v=5" 
+            <img src="img/sprites/@(opcao.ImagemArquivo)?v=6" 
                  style="width: 100%; max-width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px; image-rendering: pixelated;" 
                  class="sprite-@(opcao.Classe.ToString().ToLower())"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
@@ -40,7 +40,7 @@
         <div class="sprite-container sprite-@_nomeClasse"
              style="display:inline-flex;flex-direction:column;align-items:center;">
             <img class="sprite-preview"
-                 src="img/sprites/@(_opcaoAtual.ImagemArquivo)?v=5"
+                 src="img/sprites/@(_opcaoAtual.ImagemArquivo)?v=6"
                  alt="@_classeAtual"
                  onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
             <span style="display:none;font-size:4rem;animation:sprite-idle 1.5s ease-in-out infinite;">

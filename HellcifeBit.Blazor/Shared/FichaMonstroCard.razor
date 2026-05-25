@@ -2,15 +2,18 @@
 
 @{
     var _fichaClass = !Monstro.EstaVivo ? "ficha-card inimigo morto" : "ficha-card inimigo";
+    bool _isBoss = Monstro.CR >= 4;
+    string _bossWrapperStyle = _isBoss ? "margin-bottom:8px; padding-top: 150px;" : "margin-bottom:8px;";
+    string _bossImgStyle = _isBoss ? "width: 160px; height: 160px;" : "";
 }
 
-<div class="ficha-hero-wrapper" style="margin-bottom:8px;">
+<div class="ficha-hero-wrapper" style="@_bossWrapperStyle">
     
     @if (!string.IsNullOrEmpty(Monstro.ImagemArquivo))
     {
         <div class="sprite-flutuante">
             <img class="sprite-hero-img"
-                 style="filter: drop-shadow(0 0 8px var(--texto-vermelho)) drop-shadow(0 0 16px var(--texto-vermelho)) drop-shadow(0 8px 12px rgba(0,0,0,0.95));"
+                 style="filter: drop-shadow(0 0 8px var(--texto-vermelho)) drop-shadow(0 0 16px var(--texto-vermelho)) drop-shadow(0 8px 12px rgba(0,0,0,0.95)); @_bossImgStyle"
                  src="img/@(Monstro.ImagemArquivo)" 
                  alt="@Monstro.Nome" />
         </div>

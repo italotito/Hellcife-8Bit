@@ -254,6 +254,14 @@ public class CombateService
         }
 
         int danoTotal = danoBase + modificadorDano;
+        
+        // INTEGRAÇÃO: Vulnerabilidade a dano Radiante e Arcano para Aberrações
+        if (alvo is Monstro m && m.Tipo == "Aberração" && (tipoDano == TipoDano.Radiante || tipoDano == TipoDano.Arcano))
+        {
+            danoTotal *= 2;
+            Logar($"💥 VULNERABILIDADE! O dano ({tipoDano}) foi dobrado na Aberração!");
+        }
+
         danoTotal = Math.Max(0, danoTotal); // dano mínimo é 0
 
         alvo.ReceberDano(danoTotal, tipoDano);

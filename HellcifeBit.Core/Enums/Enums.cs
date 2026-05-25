@@ -54,7 +54,8 @@ public enum TipoDano
     Radiante,
     Psiquico,
     Trovao,
-    Forca
+    Forca,
+    Arcano
 }
 
 public enum TipoItem

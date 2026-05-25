@@ -160,22 +160,22 @@ public class Monstro : ICriatura, ITemAtributos
         }
     };
 
-    public static Monstro CriarGabiruDoCanal() => new()
+    public static Monstro CriarRatoDoCanal() => new()
     {
-        Nome = "Gabirus do Canal",
+        Nome = "Rato do Canal",
         Tipo = "Besta",
-        ImagemArquivo = "sprites/Monstros/GabirudoCanal.png",
+        ImagemArquivo = "sprites/Monstros/RatodoCanal.png",
         VidaMaxima = 10, VidaAtual = 10, CR = 1,
         ClasseArmadura = 10, DadosDeVida = "1d8",
         Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
     };
 
 
-    public static Monstro CriarGabiruDoCanal() => new()
+    public static Monstro CriarGabiruAlado() => new()
     {
-        Nome = "Gabirus do Canal Alado",
+        Nome = "Gabirus Alado",
         Tipo = "Besta",
-        ImagemArquivo = "sprites/Monstros/GabirudoCanal.png",
+        ImagemArquivo = "sprites/Monstros/GabiruAlado.png",
         VidaMaxima = 18, VidaAtual = 18, CR = 1,
         ClasseArmadura = 8, DadosDeVida = "1d8",
         Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
@@ -184,7 +184,7 @@ public class Monstro : ICriatura, ITemAtributos
     public static Monstro CriarLaranjinha() => new()
     {
         Nome = "Laranjinha",
-        Tipo = "Humanoide",
+        Tipo = "Humano",
         ImagemArquivo = "sprites/Monstros/Laranjinha.png",
         VidaMaxima = 25, VidaAtual = 25, CR = 3,
         ClasseArmadura = 10, DadosDeVida = "2d8",
@@ -260,13 +260,23 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { new AcaoMonstro { Nome = "Fumaça Tóxica", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Fogo, BonusAtaque = 3 } }
     };
 
-    public static Monstro CriarMonstroMutanteTentaculoso() => new()
+    public static Monstro CriarCarangueijoInvertido() => new()
     {
-        Nome = "Monstro Mutante Tentaculoso",
+        Nome = "Carangueijo Invertido",
+        Tipo = "Aquatico",
+        ImagemArquivo = "sprites/Monstros/CarangueijoInvertido.png",
+        VidaMaxima = 50, VidaAtual = 50, CR = 4,
+        ClasseArmadura = 20, DadosDeVida = "6d10",
+        Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } }
+    };
+
+    public static Monstro CriarMutanteTentaculoso() => new()
+    {
+        Nome = "Mutante Tentaculoso",
         Tipo = "Aberração",
-        ImagemArquivo = "sprites/Monstros/MonstroMutanteTentaculoso.png",
+        ImagemArquivo = "sprites/Monstros/MonstroTentaculoso.png",
         VidaMaxima = 150, VidaAtual = 150, CR = 6,
-        ClasseArmadura = 15, DadosDeVida = "10d10",
+        ClasseArmadura = 14, DadosDeVida = "10d10",
         Acoes = new() { 
             new AcaoMonstro { Nome = "Tentáculos Abissais", DadoDano = "1d15", ModificadorDano = 3, TipoDano = TipoDano.Acido, BonusAtaque = 6 },
             new AcaoMonstro { Nome = "Aperto Sufocante", DadoDano = "1d20", ModificadorDano = 0, TipoDano = TipoDano.Concussao, BonusAtaque = 5, Descricao = "Efeito: Asfixia o jogador temporariamente." }

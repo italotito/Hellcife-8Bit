@@ -439,6 +439,7 @@ footer {
 .sprite-hero-img {
     width: 96px;
     height: 96px;
+    object-fit: contain;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     animation: sprite-idle 2s ease-in-out infinite;
