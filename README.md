@@ -47,4 +47,4 @@ Bem-vindo ao **Hellcife 8-Bit**, um RPG de sobrevivência cheio de mistérios, l
 - **Log de Combate:** Sincronizado para atualizar a interface durante a rodada de ataque. Ele agora mostra explicitamente quando um jogador ou monstro causa/recebe dano e os acertos/falhas nas rolagens de ataque, atualizando dinamicamente a UI sem perdas de evento!
 
 ---
-*Desenvolvido no IPSEP, 2026. Atualizado pela Antigravity AI.*
+*Desenvolvido no IPSEP, 2026.*
