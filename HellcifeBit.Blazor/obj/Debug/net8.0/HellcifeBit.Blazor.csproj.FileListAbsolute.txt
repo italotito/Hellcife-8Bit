@@ -1438,8 +1438,8 @@ C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.
 C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\refint\HellcifeBit.Blazor.dll
 C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\HellcifeBit.Blazor.pdb
 C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\ref\HellcifeBit.Blazor.dll
-C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\th13rgir2n-816otbd5pj.gz
-C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\hk9vrud1fk-kqajvvssrt.gz
-C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8aw0izfu6-10d6m50rz7.gz
-C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\ohk25n6ohz-iwsympajvv.gz
-C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8jvmm355k-f9trls8s7m.gz
+C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\th13rgir2n-elsdtu4ltz.gz
+C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\hk9vrud1fk-71xdp5z7sq.gz
+C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8aw0izfu6-56ifly1xi7.gz
+C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\ohk25n6ohz-o1nc3e6xjg.gz
+C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8jvmm355k-cwli4k2eir.gz

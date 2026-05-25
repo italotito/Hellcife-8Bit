@@ -48,6 +48,43 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
         set => SetField(ref _xp, value);
     }
 
+    /// <summary>
+    /// Adiciona XP e processa Level Up. Retorna quantos níveis foram ganhos.
+    /// </summary>
+    public int GanharXP(int quantidade)
+    {
+        int niveisGanhos = 0;
+        XP += quantidade;
+
+        while (Nivel < 5 && XP >= XPParaProximoNivel(Nivel))
+        {
+            int hpAntigo = VidaMaxima;
+            Nivel++;
+            niveisGanhos++;
+            int hpGanho = VidaMaxima - hpAntigo;
+            
+            VidaAtual += hpGanho; // Adiciona o HP extra ganhado
+
+            // Restaura slots de magia ao subir de nível
+            if (Classe == ClassePersonagem.Mago || Classe == ClassePersonagem.Feiticeiro || Classe == ClassePersonagem.Clerigo)
+            {
+                SlotsDeMagia[1] = Nivel + 1; // Simplificado para Hellcife
+                if (Nivel >= 3) SlotsDeMagia[3] = Nivel - 1;
+            }
+        }
+
+        return niveisGanhos;
+    }
+
+    private int XPParaProximoNivel(int nivelAtual) => nivelAtual switch
+    {
+        1 => 100,
+        2 => 300,
+        3 => 600,
+        4 => 1000,
+        _ => 999999
+    };
+
     // ── Os 6 Atributos Base ───────────────────────────────────────────────────
     // Cada setter notifica também o modificador calculado.
 

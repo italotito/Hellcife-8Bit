@@ -13,6 +13,18 @@ public class Monstro : ICriatura, ITemAtributos
     public required string Nome { get; set; }
     public string Tipo { get; set; } = "Monstro";    // ex: "Morto-Vivo", "Besta"
     public int CR { get; set; }                        // Challenge Rating
+    public int XP => CalcularXpPorCR();
+    
+    private int CalcularXpPorCR() => CR switch
+    {
+        0 => 10,
+        1 => 50,
+        2 => 100,
+        3 => 200,
+        4 => 400,
+        5 => 600,
+        _ => 800
+    };
     public string ImagemArquivo { get; set; } = string.Empty;
 
     // ── Atributos ─────────────────────────────────────────────────────────────

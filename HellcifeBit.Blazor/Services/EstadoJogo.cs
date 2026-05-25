@@ -33,6 +33,9 @@ public class EstadoJogo
     // ── Log de Combate ────────────────────────────────────────────────────────
     public List<EntradaLog> LogCombate { get; } = new();
 
+    public int UltimoXPGanho { get; private set; }
+    public bool HouveLevelUp { get; private set; }
+
     // ── Notificação de mudança para re-render do Blazor ───────────────────────
     public event Action? OnChange;
 
@@ -165,10 +168,37 @@ public class EstadoJogo
         try { Combate.FinalizarTurno(); }
         catch (InvalidOperationException) { }
 
-        if (!Combate.EmCombate)
+        ProcessarFimDeCombate();
+        NotificarMudanca();
+    }
+
+    private void ProcessarFimDeCombate()
+    {
+        if (!Combate.EmCombate && Tela != TelaAtiva.Resultado)
+        {
             Tela = TelaAtiva.Resultado;
 
-        NotificarMudanca();
+            bool vitoria = Jogador1?.EstaVivo == true || Jogador2?.EstaVivo == true;
+            if (vitoria)
+            {
+                UltimoXPGanho = Inimigos.Where(m => !m.EstaVivo).Sum(m => m.XP);
+                HouveLevelUp = false;
+
+                if (UltimoXPGanho > 0)
+                {
+                    if (Jogador1?.EstaVivo == true) 
+                    {
+                        int n1 = Jogador1.GanharXP(UltimoXPGanho);
+                        if (n1 > 0) HouveLevelUp = true;
+                    }
+                    if (Jogador2?.EstaVivo == true) 
+                    {
+                        int n2 = Jogador2.GanharXP(UltimoXPGanho);
+                        if (n2 > 0) HouveLevelUp = true;
+                    }
+                }
+            }
+        }
     }
 
     public void FazerDescansoCurto(Personagem pc)
@@ -203,8 +233,7 @@ public class EstadoJogo
 
     private void FinalizarAcao()
     {
-        if (!Combate.EmCombate)
-            Tela = TelaAtiva.Resultado;
+        ProcessarFimDeCombate();
         NotificarMudanca();
     }
 

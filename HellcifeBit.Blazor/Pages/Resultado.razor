@@ -16,6 +16,24 @@
         <p style="color:#aaa;font-size:0.7rem;margin:20px 0;">
             Vocês limparam a área, mas o Mangue Invertido continua a se espalhar.
         </p>
+
+        @if (Estado.UltimoXPGanho > 0)
+        {
+            <div style="margin: 20px 0; padding: 15px; border: 2px dashed var(--texto-amarelo); background: rgba(0,0,0,0.5);">
+                <p style="color:var(--texto-amarelo); font-size: 1.2rem; margin:0;">
+                    + @Estado.UltimoXPGanho XP OBTIDO!
+                </p>
+                @if (Estado.HouveLevelUp)
+                {
+                    <h2 style="color:var(--texto-verde); font-size: 2rem; margin-top: 10px; animation:piscar 0.5s infinite; text-shadow:0 0 15px var(--texto-verde);">
+                        🎉 LEVEL UP!
+                    </h2>
+                    <p style="color:white; font-size: 0.8rem; margin:0;">
+                        HP Restaurado e novos poderes desbloqueados!
+                    </p>
+                }
+            </div>
+        }
         <div style="margin-top:30px;">
             <button class="neon-button magic" @onclick="DescansoLongo">
                 🌅 DESCANSO LONGO (RECUPERA TUDO)
