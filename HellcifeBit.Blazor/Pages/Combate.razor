@@ -10,7 +10,7 @@
 
     <!-- Cabeçalho -->
     <h2 style="color:var(--texto-vermelho);font-size:0.75rem;margin:20px 0 4px;">
-        ⚔ ARENA DO MANGUE — RODADA @Estado.Combate.Rodada
+        ️⚔️ ARENA DO MANGUE — RODADA @Estado.Combate.Rodada
     </h2>
     <p style="font-size:0.55rem;color:var(--texto-cinza);margin:0 0 16px;">
         @(Estado.Combate.CriaturaDaVez != null
@@ -101,7 +101,7 @@
                 @if (pcAtual.EstaMorrendo)
                 {
                     <button class="neon-button danger" @onclick="() => Estado.TesteDeMorte(pcAtual)">
-                        💀 TESTE DE MORTE
+                        🧟 TESTE DE MORTE
                     </button>
                 }
                 else if (pcAtual.EstaMorto)
@@ -138,7 +138,7 @@
                 {
                     <button class="neon-button" disabled="@(alvoAtual == null)"
                             @onclick="() => PrepararAcao(() => Atacar(pcAtual, alvoAtual!, Atributo.Forca, TipoDano.Cortante, false))">
-                        ⚔ ATACAR
+                        ️⚔️️ ATACAR
                     </button>
                 }
                 else if (pcAtual.Classe == ClassePersonagem.Ladino || pcAtual.Classe == ClassePersonagem.Ranger)
@@ -160,12 +160,12 @@
                 int _slotsN1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
                 int _slotsN3 = pcAtual.SlotsDeMagia.ContainsKey(3) ? pcAtual.SlotsDeMagia[3] : 0;
 
-                @if (pcAtual.Classe == ClassePersonagem.Mago && alvoAtual != null)
+                @if ((pcAtual.Classe == ClassePersonagem.Mago || pcAtual.Classe == ClassePersonagem.Feiticeiro) && alvoAtual != null)
                 {
                     @if (_slotsN1 > 0)
                     {
                         <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarMissil(pcAtual, alvoAtual!))">
-                            ✨ MÍSSIL MÁGICO (@_slotsN1 slots)
+                            ☄️ MÍSSIL ARCANO (@_slotsN1 slots)
                         </button>
                         @if (_slotsN3 > 0)
                         {
@@ -174,8 +174,8 @@
                             </button>
                         }
                     }
-                    <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarRaioGelo(pcAtual, alvoAtual!))">
-                        ❄ RAIO DE GELO
+                    <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo()))">
+                        @(pcAtual.Classe == ClassePersonagem.Mago ? "🔥 RAIO DE FOGO" : "❄ RAIO DE GELO")
                     </button>
                 }
                 
@@ -183,7 +183,7 @@
                 {
                     <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;"
                             @onclick="() => PrepararAcao(() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo()))">
-                        🌑 RAIO DE LUA
+                        🪾 VINHAS ESPINHOSAS
                     </button>
                     @if (_slotsN1 > 0)
                     {
@@ -305,30 +305,25 @@
     {
         Estado.ConjurarFeitico(pc, Feitico.BolaDeFogo(), circulo: 3, alvo: alvo);
     }
-
-    private void ConjurarRaioGelo(Personagem pc, ICriatura alvo)
-    {
-        Estado.ConjurarFeitico(pc, Feitico.RaioDeGelo(), circulo: 0, alvo: alvo);
-    }
-
     private void ConjurarTruque(Personagem pc, ICriatura alvo, Feitico truqueBase)
     {
-        // Usa o truqueBase passado, mas muda o nome dependendo da classe para flavor visual/texto.
-        // O RaioDeGelo já causa 1d8, serve como base de dano para Chama Sagrada e Zombaria.
         var truque = new Feitico
         {
             Nome = pc.Classe == ClassePersonagem.Clerigo ? "Chama Sagrada" :
                    pc.Classe == ClassePersonagem.Bardo   ? "Zombaria Viciosa" :
-                   pc.Classe == ClassePersonagem.Druida  ? "Raio de Lua" : truqueBase.Nome,
+                   pc.Classe == ClassePersonagem.Druida  ? "Vinhas Espinhosas" : 
+                   pc.Classe == ClassePersonagem.Feiticeiro ? "Esfera de Energia" : 
+                   pc.Classe == ClassePersonagem.Mago ? "Raio de Gelo" : truqueBase.Nome,
             Descricao = truqueBase.Descricao,
             Escola = truqueBase.Escola,
-            Circulo = 0,
-            Alcance = truqueBase.Alcance,
+            Circulo = truqueBase.Circulo,
             Efeito = truqueBase.Efeito,
             DadoEfeito = truqueBase.DadoEfeito,
             TipoDanoFeitico = pc.Classe == ClassePersonagem.Clerigo ? TipoDano.Radiante :
                               pc.Classe == ClassePersonagem.Bardo   ? TipoDano.Psiquico :
-                              pc.Classe == ClassePersonagem.Druida  ? TipoDano.Radiante : truqueBase.TipoDanoFeitico,
+                              pc.Classe == ClassePersonagem.Druida  ? TipoDano.Radiante : 
+                              pc.Classe == ClassePersonagem.Feiticeiro ? TipoDano.Fogo : 
+                              pc.Classe == ClassePersonagem.Mago ? TipoDano.Gelo : truqueBase.TipoDanoFeitico,
             AtributoSalvaguarda = truqueBase.AtributoSalvaguarda
         };
         Estado.ConjurarFeitico(pc, truque, circulo: 0, alvo: alvo);
@@ -409,7 +404,7 @@
             case ClassePersonagem.Feiticeiro:
                 // Feitiço do Vazio (Dano AoE Sorteado)
                 var tipoSorteado = new[] { TipoDano.Fogo, TipoDano.Gelo, TipoDano.Raio, TipoDano.Acido }[new Random().Next(4)];
-                Estado.AdicionarLog($"🌌 O Vazio libera uma onda de energia de {tipoSorteado}!");
+                Estado.AdicionarLog($"☄️ ESFERA DE ENERGIA - O Feiticeiro lança uma esfera de energia {tipoSorteado}!");
                 foreach (var inimigo in Estado.Inimigos.Where(i => i.EstaVivo))
                 {
                     Estado.ExecutarAtaque(pc, inimigo, "3d6", pc.ModCarisma + pc.BonusProficiencia, pc.ModCarisma, tipoSorteado);

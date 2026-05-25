@@ -1,6 +1,6 @@
 // HellcifeBit.Demo — Simulação de combate completa
 // Thorin (Guerreiro) + Gandalf (Mago) vs Grak (Goblin) + Kragg (Esqueleto)
-// dotnet run --project t:\estudos\code\C#\HellcifeBit.Demo
+
 
 using DungeonVTT.Core.Enums;
 using DungeonVTT.Core.Interfaces;
@@ -8,7 +8,7 @@ using DungeonVTT.Core.Models;
 using DungeonVTT.Core.Services;
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
-Console.Title = "⚔ HellcifeBit VTT — Demo de Combate";
+Console.Title = "️⚔️ HellcifeBit VTT — Demo de Combate";
 
 // ── Serviços ──────────────────────────────────────────────────────────────────
 var motor    = new MotorRpg();
@@ -147,11 +147,11 @@ static void TurnoPersonagem(Personagem pc,
 
         var alvo = inimigos[0];
 
-        // Prioridade 2: Míssil Mágico (slot 1) — 3 dardos de 1d4+1
+        // Prioridade 2: MÍSSIL ARCANO (slot 1) — 3 dardos de 1d4+1
         if (gandalf.SlotsDeMagia.TryGetValue(1, out int slots) && slots > 0)
         {
             gandalf.SlotsDeMagia[1]--;
-            LogMsg($"✨ Gandalf conjura Míssil Mágico (círculo 1)! Slots restantes: {gandalf.SlotsDeMagia[1]}");
+            LogMsg($"✨ Gandalf conjura MÍSSIL ARCANO (círculo 1)! Slots restantes: {gandalf.SlotsDeMagia[1]}");
             int totalDano = 0;
             for (int i = 1; i <= 3; i++)
             {
@@ -309,7 +309,7 @@ static void DesenharTitulo()
   ██║  ██║███████╗███████╗███████╗╚██████╗██║██║     ███████╗██████╔╝██║   ██║   
   ╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝ ╚═════╝╚═╝╚═╝     ╚══════╝╚═════╝ ╚═╝   ╚═╝   
 
-              ⚔  Virtual Tabletop RPG — D&D 5e Engine Demo  ⚔
+              ️⚔️  Virtual Tabletop RPG — D&D 5e Engine Demo  ️⚔️
     ");
     Console.ResetColor();
     Console.WriteLine("  ┌── ENCONTRO: Taverna das Sombras (Dificuldade: Média) ────────────┐");

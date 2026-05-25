@@ -27,6 +27,7 @@ public class CampanhaService
             Nome = "Área 1: Oficina do Marquinhos",
             Descricao = "Você encontra Marquinhos Mecânico e Magão tentando sobreviver aos motores e pneus Amaldiçoados.",
             ImagemFundo = "/img/mapas/Mapa_Oficina_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/Borracharia-Monstros.mp4",
             Npcs = new List<Npc>
             {
                 new Npc { Nome = "Marquinhos Mecânico", Descricao = "Mecânico desesperado.", Dialogo = "Socorro, Magão me ajuda aqui!! Sai daí, Têca!! E cadê Siro pelo amor de Deus???"},
@@ -39,8 +40,9 @@ public class CampanhaService
         var estagio2 = new Estagio
         {
             Nome = "Área 2: Praça do Boqueirão",
-            Descricao = "A aventura continua nos bairros residenciais do Ipsep. O que antes eram ruas tranquilas, agora são labirintos onde os carros de som transmitem interferências enlouquecedoras.",
+            Descricao = "A aventura continua nos bairros residenciais do Ipsep. O que antes eram ruas tranquilas, agora são labirintos onde os carros de som transmitem interferências enlouquecedoras Os Laranjinhas tentam manter a ordem mas está tudo confuso.",
             ImagemFundo = "/img/mapas/Mapa_Boqueirao_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/Boqueirao-Monstros.mp4",
             Npcs = new List<Npc>
             {
                 new Npc { Nome = "Psica", Descricao = "Psica observando a loucura como se nada acontecesse.", Dialogo = "Eita miséria... isso tá pior do que eu pensava. Oh tamanho daquele Gabiru ali!" }

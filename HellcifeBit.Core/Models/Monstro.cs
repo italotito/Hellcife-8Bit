@@ -170,6 +170,17 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
     };
 
+
+    public static Monstro CriarGabiruDoCanal() => new()
+    {
+        Nome = "Gabirus do Canal Alado",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/GabirudoCanal.png",
+        VidaMaxima = 18, VidaAtual = 18, CR = 1,
+        ClasseArmadura = 8, DadosDeVida = "1d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+    };    
+
     public static Monstro CriarLaranjinha() => new()
     {
         Nome = "Laranjinha",
@@ -234,7 +245,7 @@ public class Monstro : ICriatura, ITemAtributos
         Nome = "Pneu Amaldiçoado",
         Tipo = "Constructo",
         ImagemArquivo = "sprites/Monstros/PneuAmaldicoado.png",
-        VidaMaxima = 20, VidaAtual = 20, CR = 1,
+        VidaMaxima = 15, VidaAtual = 15, CR = 1,
         ClasseArmadura = 12, DadosDeVida = "2d8",
         Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } }
     };
@@ -244,7 +255,7 @@ public class Monstro : ICriatura, ITemAtributos
         Nome = "Motor Assombrado",
         Tipo = "Constructo",
         ImagemArquivo = "sprites/Monstros/MotorAmaldicoado.png",
-        VidaMaxima = 25, VidaAtual = 25, CR = 1,
+        VidaMaxima = 15, VidaAtual = 15, CR = 1,
         ClasseArmadura = 14, DadosDeVida = "3d8",
         Acoes = new() { new AcaoMonstro { Nome = "Fumaça Tóxica", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Fogo, BonusAtaque = 3 } }
     };

@@ -63,10 +63,10 @@ public class Feitico
         AtributoConjurador = Atributo.Sabedoria
     };
 
-    /// <summary>Míssil Mágico — 1º círculo, 3 dardos de 1d4+1 força, acerto automático.</summary>
+    /// <summary>MÍSSIL ARCANO — 1º círculo, 3 dardos de 1d4+1 força, acerto automático.</summary>
     public static Feitico MissilMagico() => new()
     {
-        Nome = "Míssil Mágico",
+        Nome = "Míssil Arcano",
         Descricao = "3 dardos de força que acertam automaticamente (1d4+1 cada). +1 dardo por upcast.",
         Escola = EscolaMagia.Evocacao,
         Circulo = 1, Alcance = "27m",

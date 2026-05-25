@@ -43,7 +43,7 @@ public class ItemBase
         {
             case ClassePersonagem.Guerreiro:
                 nomeArma = "Espada Nível 1";
-                imagemArma = "../Armas/Espada-nivel-1.png";
+                imagemArma = "../Armas/EspadaGuerreiro-nivel-1.png";
                 break;
             case ClassePersonagem.Mago:
                 nomeArma = "Cajado Nível 1";
@@ -59,7 +59,7 @@ public class ItemBase
                 break;
             case ClassePersonagem.Paladino:
                 nomeArma = "Espada Nível 1";
-                imagemArma = "../Armas/Espada-nivel-1.png";
+                imagemArma = "../Armas/EspadaPaladino-nivel-1.png";
                 break;
             case ClassePersonagem.Druida:
                 nomeArma = "Cajado Druida Nível 1";

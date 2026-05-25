@@ -41,10 +41,9 @@ public class Estagio
     public string Nome { get; set; } = string.Empty;
     public string Descricao { get; set; } = string.Empty;
     public string ImagemFundo { get; set; } = string.Empty;
+    public string? VideoCutscene { get; set; }
     public List<Monstro> Inimigos { get; set; } = new();
     public List<Npc> Npcs { get; set; } = new();
-    
-    // NPCs que oferecem ajuda ou diálogos antes/depois da batalha
 }
 
 public class Npc

@@ -402,7 +402,7 @@ public class FichaService
             Inteligencia  = 16,
             Sabedoria     = 12,
             Carisma       = 16,
-            DadoDeVida    = 6,
+            DadoDeVida    = 13, // 13 + 2 (ModCon) = 15 HP inicial
             CABase        = 12, // Sem armadura
             Movimento     = 30,
         };

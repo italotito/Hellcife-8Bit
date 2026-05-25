@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HellcifeBit.Blazor")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dfee5712acf8e272df4452a6f2c9dac6700d55d5")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+eda853be07877ef5b445c09ecb943f6598e4ddab")]
 [assembly: System.Reflection.AssemblyProductAttribute("HellcifeBit.Blazor")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HellcifeBit.Blazor")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

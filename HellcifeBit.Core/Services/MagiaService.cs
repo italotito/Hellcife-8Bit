@@ -91,6 +91,17 @@ public class MagiaService
 
         int bonusMod = feitico.AtributoConjurador.HasValue
             ? conjurador.GetModificador(feitico.AtributoConjurador.Value) : 0;
+            
+        // Bônus do Tomo Arcano para o Feiticeiro
+        if (conjurador.Classe == ClassePersonagem.Feiticeiro)
+        {
+            bool temTomo = conjurador.Inventario.Any(i => i.Equipado && i.Base.Nome.Contains("Tomo"));
+            if (temTomo)
+            {
+                bonusMod += 2;
+            }
+        }
+            
         dano += bonusMod;
 
         // Salvaguarda: alvo pode reduzir o dano à metade
