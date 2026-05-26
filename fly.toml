@@ -1,0 +1,22 @@
+app = "hellcife-8bit-online"
+primary_region = "gru" # gru = São Paulo (Melhor latência para o Brasil)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  ASPNETCORE_ENVIRONMENT = "Production"
+  ConnectionStrings__DefaultConnection = "Data Source=/data/hellcife.db"
+  Jwt__Key = "SECRETO_DO_PROJETO_HELLCIFE_MUDAR_DEPOIS_SE_PRECISAR"
+
+[mounts]
+  source = "hellcife_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ["app"]
