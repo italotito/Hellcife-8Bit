@@ -160,3 +160,12 @@ public enum ResultadoMagia
     SalvaguardaPassou,  // alvo resistiu (dano pela metade ainda aplicado)
     Erro
 }
+
+/// <summary>Status de uma sala online multiplayer.</summary>
+public enum StatusSala
+{
+    Aguardando,   // Esperando jogadores
+    Pronta,       // Todos prontos
+    EmJogo,       // Campanha em andamento
+    Finalizada    // Campanha concluída
+}

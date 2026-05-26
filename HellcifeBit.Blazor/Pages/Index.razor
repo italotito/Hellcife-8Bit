@@ -23,6 +23,12 @@
                     @onclick="IniciarJogo">
                 [ ENTRAR NO MANGUE ]
             </button>
+            <br />
+            <button class="neon-button magic"
+                    style="margin-top:15px;font-size:0.8rem;padding:12px 24px;"
+                    @onclick="IrParaLogin">
+                🌐 CAMPANHA ONLINE
+            </button>
         </section>
 
         <hr class="divisor" />
@@ -65,10 +71,23 @@ else if (Estado.Tela == TelaAtiva.Historia)
     <!-- ═══════ TELA HISTÓRIA ═══════ -->
     <Historia />
 }
+else if (Estado.Tela == TelaAtiva.Login)
+{
+    <Login />
+}
+else if (Estado.Tela == TelaAtiva.Registro)
+{
+    <Registro />
+}
+else if (Estado.Tela == TelaAtiva.Lobby)
+{
+    <Lobby />
+}
 
 @code {
     protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
     public void Dispose()                  => Estado.OnChange -= StateHasChanged;
 
     private void IniciarJogo() => Estado.IrPara(TelaAtiva.Selecao);
+    private void IrParaLogin() => Estado.IrPara(TelaAtiva.Login);
 }

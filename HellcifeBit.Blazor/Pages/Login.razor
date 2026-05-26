@@ -1,0 +1,61 @@
+@inject AuthClientService Auth
+@inject EstadoJogo Estado
+
+<div class="painel" style="max-width: 400px; margin: 50px auto; text-align: center;">
+    <h2 style="color:var(--texto-verde); font-size:1rem; margin-bottom: 20px;">ENTRAR</h2>
+    
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div style="color:var(--texto-vermelho); margin-bottom: 15px; font-size: 0.7rem;">@errorMessage</div>
+    }
+
+    <div style="margin-bottom: 15px;">
+        <input @bind="req.EmailOuApelido" placeholder="Email ou Apelido" class="neon-input" style="width:100%; padding: 10px; background: transparent; border: 1px solid var(--texto-verde); color: white; font-family: 'Press Start 2P', monospace; font-size: 0.6rem;" />
+    </div>
+    <div style="margin-bottom: 20px;">
+        <input @bind="req.Senha" type="password" placeholder="Senha" class="neon-input" style="width:100%; padding: 10px; background: transparent; border: 1px solid var(--texto-verde); color: white; font-family: 'Press Start 2P', monospace; font-size: 0.6rem;" />
+    </div>
+
+    <button class="neon-button" style="width: 100%;" @onclick="EfetuarLogin" disabled="@isLoading">
+        @if (isLoading) { <span>[ CARREGANDO... ]</span> } else { <span>[ LOGIN ]</span> }
+    </button>
+    
+    <div style="margin-top: 20px; font-size: 0.6rem;">
+        <p style="color:var(--texto-cinza);">Não tem conta?</p>
+        <button class="neon-button magic" style="padding: 5px 10px; font-size: 0.55rem;" @onclick="IrParaRegistro">
+            [ REGISTRAR ]
+        </button>
+    </div>
+    <div style="margin-top: 20px;">
+        <button class="neon-button danger" style="padding: 5px 10px; font-size: 0.55rem;" @onclick="Voltar">
+            [ VOLTAR ]
+        </button>
+    </div>
+</div>
+
+@code {
+    private DungeonVTT.Core.Models.LoginRequest req = new();
+    private bool isLoading = false;
+    private string errorMessage = "";
+
+    private async Task EfetuarLogin()
+    {
+        isLoading = true;
+        errorMessage = "";
+        
+        var res = await Auth.LoginAsync(req);
+        if (res != null)
+        {
+            Estado.IrPara(TelaAtiva.Lobby);
+        }
+        else
+        {
+            errorMessage = "Credenciais inválidas. Tente novamente.";
+        }
+        
+        isLoading = false;
+    }
+
+    private void IrParaRegistro() => Estado.IrPara(TelaAtiva.Registro);
+    private void Voltar() => Estado.IrPara(TelaAtiva.Menu);
+}

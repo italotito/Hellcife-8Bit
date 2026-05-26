@@ -1,7 +1,9 @@
 @inject EstadoJogo Estado
+@inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 
 @{
-    bool vitoria = Estado.Jogador1?.EstaVivo == true;
+    bool vitoria = Estado.Jogadores.Any(j => j.EstaVivo);
+    bool souHost = !Estado.ModoOnline || Multiplayer.SalaAtual?.HostConnectionId == Multiplayer.MeuConnectionId;
 }
 
 <div style="max-width:700px;margin:60px auto;text-align:center;">
@@ -35,12 +37,19 @@
             </div>
         }
         <div style="margin-top:30px;">
-            <button class="neon-button magic" @onclick="DescansoLongo">
-                🌅 DESCANSO LONGO (RECUPERA TUDO)
-            </button>
-            <button class="neon-button" style="margin-top:15px;" @onclick="AvancarCampanha">
-                ▶ AVANÇAR PARA A PRÓXIMA ÁREA
-            </button>
+            @if (souHost)
+            {
+                <button class="neon-button magic" @onclick="DescansoLongo">
+                    🌅 DESCANSO LONGO E CONTINUAR
+                </button>
+                <button class="neon-button" style="margin-top:15px;" @onclick="AvancarCampanha">
+                    ▶ AVANÇAR SEM DESCANSAR
+                </button>
+            }
+            else
+            {
+                <p style="color:var(--texto-cinza); font-size:0.8rem;">AGUARDANDO A DECISÃO DO MESTRE/HOST...</p>
+            }
         </div>
     }
     else
@@ -55,12 +64,21 @@
             Nenhum galo vai cantar esta manhã.
         </p>
         <div style="margin-top:30px;">
-            <button class="neon-button" @onclick="JogarNovamente">
-                [ TENTAR NOVAMENTE ]
-            </button>
-            <button class="neon-button danger" @onclick="VoltarMenu">
-                [ MENU PRINCIPAL ]
-            </button>
+            @if (souHost)
+            {
+                <button class="neon-button" @onclick="JogarNovamente">
+                    [ TENTAR NOVAMENTE ]
+                </button>
+                <button class="neon-button danger" @onclick="VoltarMenu">
+                    [ MENU PRINCIPAL ]
+                </button>
+            }
+            else
+            {
+                <button class="neon-button danger" @onclick="VoltarMenu">
+                    [ SAIR DA SALA ]
+                </button>
+            }
         </div>
     }
 

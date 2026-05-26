@@ -1,11 +1,16 @@
 @inject EstadoJogo Estado
+@inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 @implements IDisposable
 
 <div style="max-width:1100px;margin:0 auto;position:relative;">
 
-    @if (Estado.Jogador1 != null)
+    @if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcVez)
     {
-        <PainelInventario Personagem="Estado.Jogador1" />
+        bool podeVerInventario = !Estado.ModoOnline || pcVez.Nome == meuApelido;
+        if (podeVerInventario)
+        {
+            <PainelInventario Personagem="pcVez" />
+        }
     }
 
     <!-- Cabeçalho -->
@@ -30,10 +35,13 @@
             <!-- Heróis -->
             <div style="overflow:visible;">
                 <div class="painel-header" style="text-align:center;">HERÓIS</div>
-                @if (Estado.Jogador1 != null)
-                {
-                    <FichaPersonagemCard Pc="Estado.Jogador1" />
-                }
+                <div class="painel-header" style="text-align:center;">HERÓIS</div>
+                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+                    @foreach (var pc in Estado.Jogadores)
+                    {
+                        <FichaPersonagemCard Pc="pc" />
+                    }
+                </div>
             </div>
 
             <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
@@ -58,10 +66,14 @@
     <!-- Ações do Jogador -->
     @if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcAtual)
     {
-        var inimigosVivos = Estado.Inimigos.Where(m => m.EstaVivo).ToList();
-        var alvoAtual     = inimigosVivos.FirstOrDefault();
+        bool tenhoControle = !Estado.ModoOnline || pcAtual.Nome == meuApelido;
 
-        <div class="acoes-grid">
+        if (tenhoControle)
+        {
+            var inimigosVivos = Estado.Inimigos.Where(m => m.EstaVivo).ToList();
+            var alvoAtual     = inimigosVivos.FirstOrDefault();
+            
+            <div class="acoes-grid">
             @if (_aguardandoRolagem)
             {
                 <div style="text-align:center; padding: 20px; width: 100%;">
@@ -269,22 +281,38 @@
 
             <!-- Finalizar Turno -->
             <button class="neon-button" style="color:var(--texto-cinza);border-color:var(--texto-cinza);"
-                    @onclick="Estado.FinalizarTurno">
+                    @onclick="FinalizarTurnoLocal">
                 ⏭ FIM DO TURNO
             </button>
         }
         </div>
+        }
+        else
+        {
+            <div style="text-align:center; padding: 20px; color: var(--texto-amarelo); font-size: 0.8rem; animation:piscar 2s infinite;">
+                AGUARDANDO A VEZ DE @pcAtual.Nome.ToUpper()...
+            </div>
+        }
     }
     else if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Monstro monstroAtual)
     {
+        bool souHost = !Estado.ModoOnline || (Multiplayer.SalaAtual?.Jogadores.FirstOrDefault(j => j.ConnectionId == Multiplayer.MeuConnectionId)?.IsHost == true);
+
         <!-- Turno do monstro: auto-ataca -->
         <div style="text-align:center;padding:12px;">
             <p style="color:var(--texto-vermelho);font-size:0.65rem;animation:piscar .8s infinite;">
                 💀 TURNO DO INIMIGO: @monstroAtual.Nome
             </p>
-            <button class="neon-button danger" @onclick="() => ExecutarTurnoMonstro(monstroAtual)">
-                [ RESOLVER TURNO INIMIGO ]
-            </button>
+            @if (souHost)
+            {
+                <button class="neon-button danger" @onclick="() => ExecutarTurnoMonstro(monstroAtual)">
+                    [ RESOLVER TURNO INIMIGO ]
+                </button>
+            }
+            else
+            {
+                <p style="color:var(--texto-cinza);font-size:0.5rem; margin-top:10px;">O MESTRE / HOST ESTÁ RESOLVENDO O TURNO...</p>
+            }
         </div>
     }
 
@@ -295,8 +323,16 @@
 </div>
 
 @code {
-    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
-    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+    @inject HellcifeBit.Blazor.Services.AuthClientService Auth
+    private string meuApelido = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Estado.OnChange += StateHasChanged;
+        meuApelido = await Auth.GetApelidoAsync() ?? "";
+    }
+    
+    public void Dispose() => Estado.OnChange -= StateHasChanged;
 
     // ── Ações do Jogador ──────────────────────────────────────────────────────
 
@@ -538,8 +574,7 @@
 
     private void ExecutarTurnoMonstro(Monstro m)
     {
-        var alvos = new[] { Estado.Jogador1, Estado.Jogador2 }
-            .Where(p => p?.EstaVivo == true).ToList();
+        var alvos = Estado.Jogadores.Where(p => p.EstaVivo).ToList();
         
         if (alvos.Count == 0 || m.Acoes.Count == 0)
         {
@@ -567,8 +602,7 @@
         for (int i = 0; i < numAtaques; i++)
         {
             // Verifica se ainda há alvos vivos antes de cada ataque extra
-            var alvosRestantes = new[] { Estado.Jogador1, Estado.Jogador2 }
-                .Where(p => p?.EstaVivo == true).ToList();
+            var alvosRestantes = Estado.Jogadores.Where(p => p.EstaVivo).ToList();
             if (alvosRestantes.Count == 0) break;
 
             var alvoAtual = alvosRestantes[new Random().Next(alvosRestantes.Count)]!;
@@ -577,7 +611,16 @@
             Estado.ExecutarAtaque(m, alvoAtual, acao.DadoDano, acao.BonusAtaque, acao.ModificadorDano, acao.TipoDano);
         }
 
+        FinalizarTurnoLocal();
+    }
+
+    private void FinalizarTurnoLocal()
+    {
         Estado.FinalizarTurno();
+        if (Estado.ModoOnline)
+        {
+            // Multiplayer.EnviarAcaoJogoAsync(...) could be used to sync combat end
+        }
     }
 }
 

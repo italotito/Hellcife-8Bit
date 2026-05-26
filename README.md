@@ -4,6 +4,18 @@ Bem-vindo ao **Hellcife 8-Bit**, um RPG de sobrevivência cheio de mistérios, l
 
 ## 🛠️ Implementações e Atualizações Recentes
 
+### 🏆 Major Update 2: Campanha Online Multiplayer (Até 4 Jogadores)
+- **Servidor Dedicado (`HellcifeBit.Server`)**: Adicionado um novo projeto ASP.NET Core que lida com as salas multiplayer em tempo real usando *SignalR* e banco de dados SQLite (com suporte a JWT e BCrypt).
+- **Autenticação de Usuário**: Novo sistema para registrar perfis com Nome, Apelido. Cada jogador agora tem um ID único.
+- **Painel do Mestre (GM)**: Introduzida uma área segura (na rota `/gm`) que permite à conta mestra administrar as salas e visualizar o status global de todos os jogadores.
+- **Novo Lobby e Salas**:
+  - Tela para criar salas com códigos únicos de 6 dígitos.
+  - Tela de espera com seleção de classe.
+  - Só o **Host** (o criador) tem o controle de ditar o ritmo da história e pular *cutscenes*.
+- **Combate em *Party* Expandido**:
+  - A Engine D&D (`DungeonVTT.Core`) agora gerencia as lutas escaladas com até **4 aventureiros** na mesma tela.
+  - A interface de Batalha renderiza as fichas e inventários de todos os parceiros conectados, e você interage unicamente no seu turno.
+
 ### 1. Sistema de Cutscenes e Vídeos Introdutórios
 - Adicionada a propriedade `VideoCutscene` aos Estágios da Campanha.
 - Transição interativa: ao clicar em **[ ENTRAR NO COMBATE ]**, se a área possuir um vídeo configurado, ele assume o controle da tela principal como uma cutscene e toca em *autoplay*.

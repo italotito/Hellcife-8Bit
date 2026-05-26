@@ -18,8 +18,10 @@ public class EstadoJogo
     public DescansoService Descanso { get; }
 
     // ── Personagens do Grupo ──────────────────────────────────────────────────
-    public Personagem? Jogador1 { get; private set; }
-    public Personagem? Jogador2 { get; private set; }
+    public List<Personagem> Jogadores { get; private set; } = new();
+    public Personagem? Jogador1 => Jogadores.ElementAtOrDefault(0);
+    public Personagem? Jogador2 => Jogadores.ElementAtOrDefault(1);
+    public bool ModoOnline { get; set; }
 
     // ── Inimigos ──────────────────────────────────────────────────────────────
     public List<Monstro> Inimigos { get; private set; } = new();
@@ -66,11 +68,16 @@ public class EstadoJogo
 
     // ── Setup do Encontro e Campanha ──────────────────────────────────────────
 
-    public void DefinirJogador1(ClassePersonagem classe) =>
-        Jogador1 = CriarPersonagem(classe, "Jogador 1");
+    public void DefinirJogador1(ClassePersonagem classe)
+    {
+        Jogadores.Clear();
+        Jogadores.Add(CriarPersonagem(classe, "Jogador 1"));
+    }
 
-    public void DefinirJogador2(ClassePersonagem classe) =>
-        Jogador2 = CriarPersonagem(classe, "Jogador 2");
+    public void DefinirJogador2(ClassePersonagem classe)
+    {
+        if (Jogadores.Count >= 1) Jogadores.Add(CriarPersonagem(classe, "Jogador 2"));
+    }
 
     public void IniciarCampanha()
     {
@@ -124,8 +131,7 @@ public class EstadoJogo
         }
 
         var participantes = new List<ICriatura>();
-        if (Jogador1 != null) participantes.Add(Jogador1);
-        if (Jogador2 != null) participantes.Add(Jogador2);
+        participantes.AddRange(Jogadores);
         participantes.AddRange(Inimigos);
 
         Combate.IniciarEncontro(participantes);
@@ -184,7 +190,7 @@ public class EstadoJogo
         {
             Tela = TelaAtiva.Resultado;
 
-            bool vitoria = Jogador1?.EstaVivo == true || Jogador2?.EstaVivo == true;
+            bool vitoria = Jogadores.Any(j => j.EstaVivo);
             if (vitoria)
             {
                 UltimoXPGanho = Inimigos.Where(m => !m.EstaVivo).Sum(m => m.XP);
@@ -192,15 +198,10 @@ public class EstadoJogo
 
                 if (UltimoXPGanho > 0)
                 {
-                    if (Jogador1?.EstaVivo == true) 
+                    foreach (var jogador in Jogadores.Where(j => j.EstaVivo))
                     {
-                        int n1 = Jogador1.GanharXP(UltimoXPGanho);
-                        if (n1 > 0) HouveLevelUp = true;
-                    }
-                    if (Jogador2?.EstaVivo == true) 
-                    {
-                        int n2 = Jogador2.GanharXP(UltimoXPGanho);
-                        if (n2 > 0) HouveLevelUp = true;
+                        int ganhos = jogador.GanharXP(UltimoXPGanho);
+                        if (ganhos > 0) HouveLevelUp = true;
                     }
                 }
             }
@@ -220,9 +221,25 @@ public class EstadoJogo
 
     public void FazerDescansoLongo()
     {
-        if (Jogador1?.EstaVivo == true) Descanso.DescansoLongo(Jogador1);
-        if (Jogador2?.EstaVivo == true) Descanso.DescansoLongo(Jogador2);
+        foreach (var jogador in Jogadores.Where(j => j.EstaVivo))
+        {
+            Descanso.DescansoLongo(jogador);
+        }
         AdicionarLog("🌅 O grupo descansou. HP e slots restaurados.");
+        NotificarMudanca();
+    }
+
+    public void IniciarCampanhaOnline(Campanha campanha)
+    {
+        ModoOnline = true;
+        CampanhaAtual = campanha;
+        Tela = TelaAtiva.Historia;
+        NotificarMudanca();
+    }
+
+    public void ProcessarSincronizacaoCombate(object estadoDto)
+    {
+        // TODO: Sincronizar o estado vindo do SignalR
         NotificarMudanca();
     }
 
@@ -263,6 +280,6 @@ public class EstadoJogo
 
 // ── Value Objects ─────────────────────────────────────────────────────────────
 
-public enum TelaAtiva { Menu, Selecao, Historia, Combate, Resultado }
+public enum TelaAtiva { Menu, Selecao, Historia, Combate, Resultado, Lobby, Login, Registro }
 
 public record EntradaLog(string Mensagem, DateTime Timestamp);

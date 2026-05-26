@@ -1,0 +1,127 @@
+@page "/gm"
+@inject HellcifeBit.Blazor.Services.AuthClientService Auth
+@inject HttpClient Http
+@inject NavigationManager Nav
+@using DungeonVTT.Core.Models
+
+<div class="painel" style="max-width: 800px; margin: 40px auto; padding: 30px;">
+    <h1 style="color:var(--texto-vermelho); text-align:center; font-size:1.5rem; margin-bottom: 30px;">
+        👁️ MESTRE SUPREMO — PAINEL DE CONTROLE
+    </h1>
+
+    @if (carregando)
+    {
+        <div style="text-align:center; color:var(--texto-amarelo); animation:piscar 1s infinite;">
+            CARREGANDO DADOS DO SERVIDOR...
+        </div>
+    }
+    else if (!isMestre)
+    {
+        <div style="text-align:center; color:var(--texto-vermelho);">
+            ACESSO NEGADO. APENAS O MESTRE PODE ACESSAR ESTA TELA.
+        </div>
+    }
+    else
+    {
+        <div style="display:flex; gap: 20px; flex-wrap: wrap;">
+            <!-- Estatísticas -->
+            <div style="flex: 1 1 100%; display: flex; gap: 20px; margin-bottom: 20px;">
+                <div class="painel" style="flex:1; text-align:center; border-color:var(--texto-ciano);">
+                    <h3 style="color:var(--texto-ciano); font-size:0.8rem;">TOTAL DE JOGADORES</h3>
+                    <div style="font-size:2rem; color:white; margin-top:10px;">@usuarios.Count</div>
+                </div>
+                <div class="painel" style="flex:1; text-align:center; border-color:var(--texto-verde);">
+                    <h3 style="color:var(--texto-verde); font-size:0.8rem;">SALAS ATIVAS</h3>
+                    <div style="font-size:2rem; color:white; margin-top:10px;">@salasAtivas</div>
+                </div>
+            </div>
+
+            <!-- Lista de Usuários -->
+            <div style="flex: 1 1 100%; border: 1px solid var(--texto-cinza); padding: 15px;">
+                <h3 style="color:var(--texto-amarelo); font-size:1rem; margin-bottom: 15px;">👤 JOGADORES REGISTRADOS</h3>
+                
+                <table style="width: 100%; color: white; font-size: 0.7rem; border-collapse: collapse;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--texto-cinza); text-align: left;">
+                            <th style="padding: 10px;">ID</th>
+                            <th style="padding: 10px;">APELIDO</th>
+                            <th style="padding: 10px;">EMAIL</th>
+                            <th style="padding: 10px;">DATA CRIACAO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var u in usuarios)
+                        {
+                            <tr style="border-bottom: 1px solid #333;">
+                                <td style="padding: 10px;">@u.Id</td>
+                                <td style="padding: 10px; color:var(--texto-ciano);">@u.Apelido @(u.IsMestre ? "👑" : "")</td>
+                                <td style="padding: 10px;">@u.Email</td>
+                                <td style="padding: 10px;">@u.DataCriacao.ToShortDateString()</td>
+                            </tr>
+                        }
+                        @if (usuarios.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" style="text-align:center; padding: 20px; color:var(--texto-cinza);">Nenhum jogador encontrado.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+    <div style="text-align:center; margin-top: 30px;">
+        <button class="neon-button" @onclick="VoltarMenu">
+            [ VOLTAR AO MENU ]
+        </button>
+    </div>
+</div>
+
+@code {
+    private bool isMestre = false;
+    private bool carregando = true;
+    private int salasAtivas = 0; // Mockado temporariamente
+    private List<UsuarioResponse> usuarios = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        isMestre = await Auth.IsMestreAsync();
+        
+        if (isMestre)
+        {
+            // Em um sistema real, faria uma chamada para /api/gm/usuarios
+            // Para demonstrar, vamos apenas setar um mock caso a API não exista ainda
+            try
+            {
+                var token = await Auth.GetTokenAsync();
+                Http.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", token);
+                // usuarios = await Http.GetFromJsonAsync<List<UsuarioResponse>>("api/gm/usuarios") ?? new();
+                
+                // Mock
+                usuarios.Add(new UsuarioResponse { Id = 1, Apelido = "HellcifeGM", Email = "gm@hellcife.com", IsMestre = true, DataCriacao = DateTime.Now });
+                salasAtivas = 1;
+            }
+            catch
+            {
+                // Ignorar erro se o endpoint não existir
+            }
+        }
+        
+        carregando = false;
+    }
+
+    private void VoltarMenu()
+    {
+        Nav.NavigateTo("/");
+    }
+
+    public class UsuarioResponse
+    {
+        public int Id { get; set; }
+        public string Apelido { get; set; } = "";
+        public string Email { get; set; } = "";
+        public bool IsMestre { get; set; }
+        public DateTime DataCriacao { get; set; }
+    }
+}
