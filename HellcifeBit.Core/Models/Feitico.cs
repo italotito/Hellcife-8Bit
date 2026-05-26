@@ -49,6 +49,13 @@ public class Feitico
     /// <summary>Modificador do atributo do conjurador somado ao efeito (ex: SAB para Clérigo).</summary>
     public Atributo? AtributoConjurador { get; set; }
 
+    /// <summary>
+    /// D&D 5e PHB: True se o feitiço usa uma ROLAGEM DE ATAQUE MÁGICO (spell attack roll).
+    /// Esses feitiços somam o mod do atributo de conjuração ao dano.
+    /// False para feitiços com salvaguarda (saving throw) — esses NÃO somam o mod ao dano.
+    /// </summary>
+    public bool UsaAtaqueMagico { get; set; } = false;
+
     // ── Feitiços Prontos ──────────────────────────────────────────────────────
 
     /// <summary>Curar Ferimentos — 1º círculo, cura 1d8 + mod SAB, toque.</summary>
@@ -90,15 +97,16 @@ public class Feitico
         ComponenteMaterial = "bola de guano de morcego e enxofre"
     };
 
-    /// <summary>Raio de Gelo — truque, 1d8 gelo, sem salvaguarda (rolagem de ataque).</summary>
+    /// <summary>Raio de Gelo — truque, 1d8 gelo, rolagem de ataque mágico.</summary>
     public static Feitico RaioDeGelo() => new()
     {
         Nome = "Raio de Gelo",
-        Descricao = "Truque: raio de frio que causa 1d8 de dano de gelo.",
+        Descricao = "Truque: raio de frio que causa 1d8 de dano de gelo. Rolagem de ataque mágico.",
         Escola = EscolaMagia.Evocacao,
         Circulo = 0, Alcance = "18m",
         Efeito = EfeitoFeitico.Dano,
         DadoEfeito = "1d8", TipoDanoFeitico = TipoDano.Gelo,
-        AtributoSalvaguarda = null
+        AtributoSalvaguarda = null,
+        UsaAtaqueMagico = true   // PHB: truques de dano são ataques mágicos — somam o mod ao dano
     };
 }

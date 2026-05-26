@@ -89,16 +89,21 @@ public class MagiaService
                 dano += _motor.RolarExpressao(feitico.DadoUpcast).Individuais.Sum();
         }
 
-        int bonusMod = feitico.AtributoConjurador.HasValue
-            ? conjurador.GetModificador(feitico.AtributoConjurador.Value) : 0;
-            
-        // Bônus do Tomo Arcano para o Feiticeiro
-        if (conjurador.Classe == ClassePersonagem.Feiticeiro)
+        // D&D 5e PHB: Feitiços com SALVAGUARDA não somam o modificador de atributo ao dano.
+        // Apenas feitiços com ROLAGEM DE ATAQUE MÁGICO (AtributoSalvaguarda == null e UsaAtaqueMagico == true)
+        // somam o modificador do atributo de conjuração.
+        int bonusMod = 0;
+        if (!feitico.AtributoSalvaguarda.HasValue && feitico.UsaAtaqueMagico)
         {
-            bool temTomo = conjurador.Inventario.Any(i => i.Equipado && i.Base.Nome.Contains("Tomo"));
-            if (temTomo)
+            // Ataque mágico: soma o mod do atributo de conjuração ao dano
+            bonusMod = feitico.AtributoConjurador.HasValue
+                ? conjurador.GetModificador(feitico.AtributoConjurador.Value) : 0;
+
+            // Bônus do Tomo Arcano para o Feiticeiro
+            if (conjurador.Classe == ClassePersonagem.Feiticeiro)
             {
-                bonusMod += 2;
+                bool temTomo = conjurador.Inventario.Any(i => i.Equipado && i.Base.Nome.Contains("Tomo"));
+                if (temTomo) bonusMod += 2;
             }
         }
             

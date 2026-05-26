@@ -135,9 +135,15 @@ public class EstadoJogo
 
     // ── Ações de Combate ──────────────────────────────────────────────────────
 
-    public void ExecutarAtaque(ICriatura atacante, ICriatura alvo, string dado, int bonus, int modDano, TipoDano tipo)
+    public void ExecutarAtaque(ICriatura atacante, ICriatura alvo, string dado, int bonus, int modDano, TipoDano tipo,
+        bool temVantagem = false, bool temDesvantagem = false)
     {
-        var resultado = Combate.ResolverAtaque(atacante, alvo, dado, bonus, modDano, tipo);
+        // D&D 5e PHB p.192: Ação Esquivar (Dodge) — ataques contra criaturas esquivando têm Desvantagem
+        bool alvoEsquivando = alvo is Personagem pcAlvo && pcAlvo.Esquivando;
+        if (alvoEsquivando) temDesvantagem = true;
+
+        var resultado = Combate.ResolverAtaque(atacante, alvo, dado, bonus, modDano, tipo,
+            temVantagem: temVantagem, temDesvantagem: temDesvantagem);
         
         // Se errou o ataque (Erro ou ErroCritico) e ainda está em combate, passa a vez automaticamente.
         if (Combate.EmCombate && (resultado == ResultadoAtaque.Erro || resultado == ResultadoAtaque.ErroCritico))

@@ -107,7 +107,7 @@
                 }
                 else
                 {
-                // Ataques Especiais (Nível 3+)
+                // ── Ataques Especiais (Nível 3+) ──────────────────────────────────
                 @if (pcAtual.Nivel >= 3 && pcAtual.UsosHabilidadeEspecial > 0)
                 {
                     string nomeHabilidade = pcAtual.Classe switch {
@@ -130,30 +130,89 @@
                     </button>
                 }
 
-                <!-- Ataque Básico (Arma/Desarmado) -->
-                @if (pcAtual.Classe == ClassePersonagem.Guerreiro || pcAtual.Classe == ClassePersonagem.Paladino || pcAtual.Classe == ClassePersonagem.Clerigo)
+                // ── Ataque Extra (D&D 5e nível 5: Guerreiro/Paladino/Ranger) ────
+                @if (pcAtual.TemAtaqueExtra)
                 {
+                    <div style="font-size:0.55rem; color:gold; margin-bottom:4px; text-align:center;">
+                        ⚡ ATAQUE EXTRA DISPONÍVEL (Nível @pcAtual.Nivel)
+                    </div>
+                }
+
+                // ── Ataque Principal com Arma ─────────────────────────────────
+                @if (pcAtual.Classe == ClassePersonagem.Guerreiro || pcAtual.Classe == ClassePersonagem.Paladino)
+                {
+                    // Guerreiro/Paladino: Espada Longa 1d8 Cortante (mod FOR), PHB p.149
                     <button class="neon-button" disabled="@(alvoAtual == null)"
-                            @onclick="() => PrepararAcao(() => Atacar(pcAtual, alvoAtual!, Atributo.Forca, TipoDano.Cortante, false))">
-                        ️⚔️️ ATACAR
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        ⚔️ ATACAR @(pcAtual.TemAtaqueExtra ? "(2 ATAQUES)" : "")
                     </button>
                 }
-                else if (pcAtual.Classe == ClassePersonagem.Ladino || pcAtual.Classe == ClassePersonagem.Ranger)
+                else if (pcAtual.Classe == ClassePersonagem.Clerigo)
                 {
+                    // Clérigo: Maça 1d6 Concussão (mod FOR), PHB p.149
                     <button class="neon-button" disabled="@(alvoAtual == null)"
-                            @onclick="() => PrepararAcao(() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Perfurante, false))">
-                        🏹 ATACAR (DES)
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🔨 ATACAR (MAÇA)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Druida)
+                {
+                    // Druida: Bordão 1d6 Concussão (mod FOR), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🪵 ATACAR (BORDÃO)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Ladino)
+                {
+                    // Ladino: Adaga/Rapieira 1d6 Perfurante (mod DES, finesse), PHB p.149
+                    // + Ataque Furtivo: 1d6 por cada 2 níveis (1d6 no nível 1, 2d6 no nível 3...)
+                    int dadosFurtivos = (pcAtual.Nivel + 1) / 2;
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🗡️ ATACAR (FURTIVO @dadosFurtivos d6)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Ranger)
+                {
+                    // Ranger: Arco Longo 1d8 Perfurante (mod DES), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🏹 ATIRAR @(pcAtual.TemAtaqueExtra ? "(2 TIROS)" : "")
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Bardo)
+                {
+                    // Bardo: Rapieira 1d8 Perfurante (mod DES, finesse), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🎭 ATACAR (RAPIEIRA)
                     </button>
                 }
                 else if (pcAtual.Classe == ClassePersonagem.Monge)
                 {
+                    // Monge: Ataque Desarmado 1d6 Concussão (mod DES), PHB p.76
                     <button class="neon-button" disabled="@(alvoAtual == null)"
-                            @onclick="() => PrepararAcao(() => Atacar(pcAtual, alvoAtual!, Atributo.Destreza, TipoDano.Concussao, true))">
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
                         👊 ATAQUE DESARMADO
                     </button>
                 }
 
-                // Magias / Habilidades Especiais
+                // ── Ação: ESQUIVAR (D&D 5e Dodge) ─────────────────────────────
+                @if (!pcAtual.Esquivando)
+                {
+                    <button class="neon-button" style="color:var(--texto-ciano);border-color:var(--texto-ciano);" 
+                            @onclick="() => Esquivar(pcAtual)"
+                            title="Ataques contra você têm Desvantagem até o seu próximo turno. Gasta sua Ação Principal.">
+                        🛡 ESQUIVAR
+                    </button>
+                }
+                else
+                {
+                    <p style="color:var(--texto-ciano); font-size:0.6rem; text-align:center;">🛡 ESQUIVANDO (até o próximo turno)</p>
+                }
+
+                // ── Magias / Habilidades Especiais ────────────────────────────
                 int _slotsN1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
                 int _slotsN3 = pcAtual.SlotsDeMagia.ContainsKey(3) ? pcAtual.SlotsDeMagia[3] : 0;
 
@@ -281,16 +340,69 @@
         StateHasChanged();
     }
 
-    private void Atacar(Personagem pc, ICriatura alvo, Atributo atributoChave, TipoDano tipoDano, bool desarmado)
+    // ── AtacarComArma — D&D 5e PHB p.149 ─────────────────────────────────────
+    // Armas por classe com dados corretos. Bônus de ataque: mod Atributo + Prof.
+    // Dano: dado da arma + mod Atributo (NÃO soma proficiência ao dano — PHB p.196)
+    private void AtacarComArma(Personagem pc, ICriatura alvo)
     {
-        int modAtributo = atributoChave == Atributo.Destreza ? pc.ModDestreza : pc.ModForca;
-        string dadoDano = desarmado ? "1d4" : "1d8"; // Simplificação: d4 desarmado, d8 arma
+        // ── Configuração da arma por classe (D&D 5e PHB p.149) ────────────────
+        (string dado, Atributo atrib, TipoDano tipo) = pc.Classe switch
+        {
+            ClassePersonagem.Guerreiro  => ("1d8", Atributo.Forca,    TipoDano.Cortante),   // Espada Longa
+            ClassePersonagem.Paladino   => ("1d8", Atributo.Forca,    TipoDano.Cortante),   // Espada Longa
+            ClassePersonagem.Clerigo    => ("1d6", Atributo.Forca,    TipoDano.Concussao),  // Maça
+            ClassePersonagem.Druida     => ("1d6", Atributo.Forca,    TipoDano.Concussao),  // Bordão
+            ClassePersonagem.Ladino     => ("1d6", Atributo.Destreza, TipoDano.Perfurante), // Adaga (finesse)
+            ClassePersonagem.Ranger     => ("1d8", Atributo.Destreza, TipoDano.Perfurante), // Arco Longo
+            ClassePersonagem.Bardo      => ("1d8", Atributo.Destreza, TipoDano.Perfurante), // Rapieira (finesse)
+            ClassePersonagem.Monge      => ("1d6", Atributo.Destreza, TipoDano.Concussao),  // Ataque Desarmado
+            _ => ("1d6", Atributo.Forca, TipoDano.Cortante)
+        };
 
-        Estado.ExecutarAtaque(pc, alvo,
-            dado: dadoDano,
-            bonus: modAtributo + pc.BonusProficiencia,
-            modDano: modAtributo,
-            tipo: tipoDano);
+        int modAtrib  = pc.GetModificador(atrib);
+        int bonus     = modAtrib + pc.BonusProficiencia; // bônus de ataque (PHB p.196)
+        int modDano   = modAtrib;                         // mod de atributo vai ao dano (PHB p.196)
+
+        // ── Ataque Furtivo do Ladino (PHB p.96) ──────────────────────────────
+        // Quando o Ladino ataca, adiciona Xd6 extras (X = nível / 2 arredondado pra cima)
+        // Obs: em regra precisa de vantagem ou aliado adjacente; simplificamos para sempre ativo
+        if (pc.Classe == ClassePersonagem.Ladino)
+        {
+            int dadosFurtivos = (pc.Nivel + 1) / 2;
+            string dadoFurtivo = $"{dadosFurtivos}d6";
+            Estado.AdicionarLog($"🗡️ Ataque Furtivo! +{dadosFurtivos}d6 de dano extra.");
+            // Primeiro ataque normal, depois adiciona dado furtivo via ModificadorDano extra
+            Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+            if (alvo.EstaVivo)
+                Estado.ExecutarAtaque(pc, alvo, dadoFurtivo, 99, 0, tipo); // acerto automático (furtivo já acertou)
+            return;
+        }
+
+        // ── Ataque Extra (D&D 5e Extra Attack — PHB p.72) ────────────────────
+        // Guerreiro, Paladino, Ranger no nível 5+ fazem 2 ataques por Ação
+        if (pc.TemAtaqueExtra)
+        {
+            Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+            if (alvo.EstaVivo)
+            {
+                Estado.AdicionarLog($"⚡ {pc.Nome} realiza o ATAQUE EXTRA!");
+                Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+            }
+            return;
+        }
+
+        // ── Ataque Simples ────────────────────────────────────────────────────
+        Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+    }
+
+    // ── Esquivar — D&D 5e Dodge (PHB p.192) ──────────────────────────────────
+    // Gasta a Ação Principal. Ataques contra o personagem têm Desvantagem.
+    // Resetado automaticamente no início do próximo turno (IniciarTurno).
+    private void Esquivar(Personagem pc)
+    {
+        pc.Esquivando = true;
+        Estado.AdicionarLog($"🛡 {pc.Nome} usa a ação ESQUIVAR! Ataques contra ele têm Desvantagem.");
+        Estado.FinalizarTurno(); // Esquivar consome a Ação Principal do turno
     }
 
     private void ConjurarMissil(Personagem pc, ICriatura alvo)
@@ -310,7 +422,7 @@
                    pc.Classe == ClassePersonagem.Bardo   ? "Zombaria Viciosa" :
                    pc.Classe == ClassePersonagem.Druida  ? "Vinhas Espinhosas" : 
                    pc.Classe == ClassePersonagem.Feiticeiro ? "Esfera de Energia" : 
-                   pc.Classe == ClassePersonagem.Mago ? "Raio de Gelo" : truqueBase.Nome,
+                   pc.Classe == ClassePersonagem.Mago ? "Raio de Fogo" : truqueBase.Nome,
             Descricao = truqueBase.Descricao,
             Escola = truqueBase.Escola,
             Circulo = truqueBase.Circulo,
@@ -320,8 +432,19 @@
                               pc.Classe == ClassePersonagem.Bardo   ? TipoDano.Psiquico :
                               pc.Classe == ClassePersonagem.Druida  ? TipoDano.Radiante : 
                               pc.Classe == ClassePersonagem.Feiticeiro ? TipoDano.Fogo : 
-                              pc.Classe == ClassePersonagem.Mago ? TipoDano.Gelo : truqueBase.TipoDanoFeitico,
-            AtributoSalvaguarda = truqueBase.AtributoSalvaguarda
+                              pc.Classe == ClassePersonagem.Mago ? TipoDano.Fogo : truqueBase.TipoDanoFeitico,
+            AtributoSalvaguarda = pc.Classe == ClassePersonagem.Clerigo ? Atributo.Constituicao : // Chama Sagrada = Salvaguarda CON
+                                  truqueBase.AtributoSalvaguarda,
+            UsaAtaqueMagico = truqueBase.UsaAtaqueMagico,
+            AtributoConjurador = pc.Classe switch 
+            {
+                ClassePersonagem.Mago => Atributo.Inteligencia,
+                ClassePersonagem.Clerigo => Atributo.Sabedoria,
+                ClassePersonagem.Druida => Atributo.Sabedoria,
+                ClassePersonagem.Bardo => Atributo.Carisma,
+                ClassePersonagem.Feiticeiro => Atributo.Carisma,
+                _ => truqueBase.AtributoConjurador
+            }
         };
         Estado.ConjurarFeitico(pc, truque, circulo: 0, alvo: alvo);
     }
@@ -355,7 +478,7 @@
             case ClassePersonagem.Ladino:
                 // Ataque Furtivo Crítico (Ignora armadura)
                 Estado.AdicionarLog($"🎯 Ponto Vital: {alvo.Nome} perde a armadura neste ataque!");
-                Estado.ExecutarAtaque(pc, alvo, "4d6", 99, pc.ModDestreza * 2, TipoDano.Perfurante); // Bonus 99 pra quase sempre acertar
+                Estado.ExecutarAtaque(pc, alvo, "4d6", 99, pc.ModDestreza * 2, TipoDano.Perfurante);
                 break;
                 
             case ClassePersonagem.Clerigo:
@@ -382,7 +505,7 @@
             case ClassePersonagem.Bardo:
                 // Canção Inspiradora (Dano + Buff Aliados)
                 Estado.ExecutarAtaque(pc, alvo, "2d6", pc.ModCarisma + pc.BonusProficiencia, pc.ModCarisma, TipoDano.Psiquico);
-                alvo.AdicionarCondicao(CondicaoStatus.Cego); // Funciona como redução de ataque
+                alvo.AdicionarCondicao(CondicaoStatus.Cego);
                 Estado.AdicionarLog($"🎵 A canção inspira o grupo! (Monstro com desvantagem)");
                 break;
                 
@@ -394,7 +517,7 @@
                 break;
                 
             case ClassePersonagem.Ranger:
-                // Flecha Perfurante (Mto Dano + Perfura Defesa)
+                // Flecha Perfurante (Muito Dano + Perfura Defesa)
                 Estado.ExecutarAtaque(pc, alvo, "3d8", pc.ModDestreza + pc.BonusProficiencia + 2, pc.ModDestreza, TipoDano.Perfurante);
                 break;
                 
@@ -411,18 +534,50 @@
     }
 
     // ── Turno Automático do Monstro ───────────────────────────────────────────
+    // D&D 5e: Multiataque — monstros com CR >= 3 fazem 2 ataques (CR 5+ = até 3)
 
     private void ExecutarTurnoMonstro(Monstro m)
     {
-        var alvos = new[] { Estado.Jogador1 }
+        var alvos = new[] { Estado.Jogador1, Estado.Jogador2 }
             .Where(p => p?.EstaVivo == true).ToList();
-        if (alvos.Count > 0 && m.Acoes.Count > 0)
+        
+        if (alvos.Count == 0 || m.Acoes.Count == 0)
         {
-            var alvo = alvos[0]!;
-            var acao = m.Acoes[0];
-            Estado.ExecutarAtaque(m, alvo, acao.DadoDano,
-                acao.BonusAtaque, acao.ModificadorDano, acao.TipoDano);
+            Estado.FinalizarTurno();
+            return;
         }
+
+        // Verifica se o alvo está esquivando — adiciona desvantagem automaticamente
+        // (CombateService.ResolverAtaque já recebe temDesvantagem, mas o monstro
+        // usa ExecutarAtaque do EstadoJogo que não expõe desvantagem; logamos apenas)
+        var alvo  = alvos[new Random().Next(alvos.Count)]!;
+        var acao  = m.Acoes[0];
+
+        if (alvo is Personagem pcAlvo && pcAlvo.Esquivando)
+            Estado.AdicionarLog($"🛡 {pcAlvo.Nome} está Esquivando! {m.Nome} ataca com Desvantagem.");
+
+        // ── Multiataque por CR (D&D 5e DMG p.274) ────────────────────────────
+        int numAtaques = m.CR switch
+        {
+            >= 5 => 3,
+            >= 3 => 2,
+            _    => 1
+        };
+
+        for (int i = 0; i < numAtaques; i++)
+        {
+            // Verifica se ainda há alvos vivos antes de cada ataque extra
+            var alvosRestantes = new[] { Estado.Jogador1, Estado.Jogador2 }
+                .Where(p => p?.EstaVivo == true).ToList();
+            if (alvosRestantes.Count == 0) break;
+
+            var alvoAtual = alvosRestantes[new Random().Next(alvosRestantes.Count)]!;
+            
+            if (i > 0) Estado.AdicionarLog($"💥 {m.Nome} realiza o Ataque {i + 1} de {numAtaques} (Multiataque)!");
+            Estado.ExecutarAtaque(m, alvoAtual, acao.DadoDano, acao.BonusAtaque, acao.ModificadorDano, acao.TipoDano);
+        }
+
         Estado.FinalizarTurno();
     }
 }
+

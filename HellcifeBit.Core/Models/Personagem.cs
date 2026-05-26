@@ -619,12 +619,34 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
         set => SetField(ref _usosHabilidadeEspecial, Math.Clamp(value, 0, UsosHabilidadeEspecialMaxima));
     }
 
+    // ── Ação: Esquivar (D&D 5e Dodge) ────────────────────────────────────────
+
+    /// <summary>
+    /// D&D 5e PHB p.192: Enquanto Esquivando, ataques contra este personagem têm Desvantagem
+    /// e ele tem Vantagem em Salvaguardas de Destreza. Resetado no início do seu próximo turno.
+    /// Gasta a Ação Principal (não pode Atacar e Esquivar no mesmo turno).
+    /// </summary>
+    [JsonIgnore] public bool Esquivando { get; set; }
+
+    // ── Ataque Extra (D&D 5e Extra Attack) ───────────────────────────────────
+
+    /// <summary>
+    /// D&D 5e PHB: Guerreiro, Paladino e Ranger ganham Ataque Extra no nível 5.
+    /// Monge também (via Ação Bônus). Isso permite 2 ataques por Ação.
+    /// </summary>
+    [JsonIgnore]
+    public bool TemAtaqueExtra => Nivel >= 5 && Classe is 
+        ClassePersonagem.Guerreiro or 
+        ClassePersonagem.Paladino or 
+        ClassePersonagem.Ranger;
+
     /// <summary>Reinicia toda a economia de ações no início do turno.</summary>
     public void IniciarTurno()
     {
         AcaoPrincipalUsada = false;
         AcaoBonusUsada     = false;
         ReacaoUsada        = false;
+        Esquivando         = false; // Esquivar dura apenas até o início do próximo turno (PHB p.192)
         MovimentoRestante  = EfeitosCondicao.VelocidadeEfetiva(Movimento, this);
         
         if (UsosHabilidadeEspecial > UsosHabilidadeEspecialMaxima)
