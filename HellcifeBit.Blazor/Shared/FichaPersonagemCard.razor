@@ -3,7 +3,7 @@
     var _fichaClass = Pc.EstaMorto ? "ficha-card morto" : "ficha-card";
     var _classeNome = Pc.Classe.ToString().ToLower();
     var _glowClass  = "sprite-flutuante sprite-" + _classeNome;
-    var _imgClass   = _danificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
+    var _imgClass   = IsDanificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
 }
 
 @* Wrapper externo: deixa overflow visível para o sprite "sair" do card *@
@@ -12,7 +12,7 @@
     @* ── Sprite flutuante acima do card ── *@
     <div class="@_glowClass">
         <img class="@_imgClass"
-             src="img/sprites/@(_classeNome).png"
+             src="img/sprites/@(_classeNome).png?v=6"
              alt="@Pc.Classe"
              onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
         <span class="sprite-hero-emoji">@EmojiClasse</span>
@@ -58,8 +58,7 @@
 
 @code {
     [Parameter, EditorRequired] public Personagem Pc { get; set; } = null!;
-
-    private bool _danificado;
+    [Parameter] public bool IsDanificado { get; set; }
 
     private string StatusTexto =>
         Pc.EstaMorto    ? "☠ MORTO"   :
@@ -77,20 +76,11 @@
         ClassePersonagem.Ladino     => "🗡",
         ClassePersonagem.Druida     => "🌿",
         ClassePersonagem.Clerigo    => "✝",
-        ClassePersonagem.Paladino   => "⚔",
+        ClassePersonagem.Paladino   => "️⚔️",
         ClassePersonagem.Bardo      => "🎵",
         ClassePersonagem.Monge      => "👊",
         ClassePersonagem.Ranger     => "🏹",
         ClassePersonagem.Feiticeiro => "🔮",
         _                           => "👤"
     };
-
-    public async Task AnimarDano()
-    {
-        _danificado = true;
-        StateHasChanged();
-        await Task.Delay(420);
-        _danificado = false;
-        StateHasChanged();
-    }
 }

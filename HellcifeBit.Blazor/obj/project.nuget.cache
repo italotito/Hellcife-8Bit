@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "IB3V/H4WAS0=",
+  "dgSpecHash": "W3GAD6No1Js=",
   "success": true,
-  "projectFilePath": "T:\\estudos\\code\\C#\\HellcifeBit.Blazor\\HellcifeBit.Blazor.csproj",
+  "projectFilePath": "C:\\Users\\italo\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Blazor\\HellcifeBit.Blazor.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\italo\\.nuget\\packages\\microsoft.aspnetcore.authorization\\8.0.27\\microsoft.aspnetcore.authorization.8.0.27.nupkg.sha512",
     "C:\\Users\\italo\\.nuget\\packages\\microsoft.aspnetcore.components\\8.0.27\\microsoft.aspnetcore.components.8.0.27.nupkg.sha512",

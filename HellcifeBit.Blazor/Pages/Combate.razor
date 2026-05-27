@@ -1,11 +1,21 @@
 @inject EstadoJogo Estado
+@inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 @implements IDisposable
 
-<div style="max-width:960px;margin:0 auto;">
+<div style="max-width:1100px;margin:0 auto;position:relative;">
+
+    @if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcVez)
+    {
+        bool podeVerInventario = !Estado.ModoOnline || pcVez.Nome == meuApelido;
+        if (podeVerInventario)
+        {
+            <PainelInventario Personagem="pcVez" />
+        }
+    }
 
     <!-- Cabeçalho -->
     <h2 style="color:var(--texto-vermelho);font-size:0.75rem;margin:20px 0 4px;">
-        ⚔ ARENA DO MANGUE — RODADA @Estado.Combate.Rodada
+        ️⚔️ ARENA DO MANGUE — RODADA @Estado.Combate.Rodada
     </h2>
     <p style="font-size:0.55rem;color:var(--texto-cinza);margin:0 0 16px;">
         @(Estado.Combate.CriaturaDaVez != null
@@ -13,29 +23,41 @@
             : "AGUARDANDO...")
     </p>
 
+    @{
+        var bgMap = Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.ImagemFundo;
+        var bgStyle = !string.IsNullOrEmpty(bgMap) ? $"background-image: url('{bgMap}'); background-size: cover; background-position: center;" : "";
+    }
+    
     <!-- Arena: Heróis vs Inimigos -->
-    <div class="arena-grid">
+    <div style="@bgStyle border: 2px solid var(--texto-vermelho); padding: 80px 40px; box-shadow: inset 0 0 50px #000; border-radius: 8px; margin-bottom: 20px;">
+        <div class="arena-grid" style="background: rgba(13,13,13,0.85); padding: 25px; border-radius: 8px; border: 1px solid var(--texto-cinza);">
 
-        <!-- Heróis -->
-        <div style="overflow:visible;">
-            <div class="painel-header" style="text-align:center;">HERÓIS</div>
-            @if (Estado.Jogador1 != null)
-            {
-                <FichaPersonagemCard Pc="Estado.Jogador1" />
-            }
-        </div>
-
-        <div class="arena-vs">VS</div>
-
-        <!-- Inimigos -->
-        <div>
-            <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
-                INIMIGOS
+            <!-- Heróis -->
+            <div style="overflow:visible;">
+                <div class="painel-header" style="text-align:center;">HERÓIS</div>
+                <div class="painel-header" style="text-align:center;">HERÓIS</div>
+                <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+                    @foreach (var pc in Estado.Jogadores)
+                    {
+                        <FichaPersonagemCard Pc="pc" IsDanificado="@(pc.Nome == _alvoAnimacao)" />
+                    }
+                </div>
             </div>
-            @foreach (var m in Estado.Inimigos)
-            {
-                <FichaMonstroCard Monstro="m" />
-            }
+
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                <div class="arena-vs">VS</div>
+            </div>
+
+            <!-- Inimigos -->
+            <div>
+                <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
+                    INIMIGOS
+                </div>
+                @foreach (var m in Estado.Inimigos.Where(i => i.EstaVivo))
+                {
+                    <FichaMonstroCard Monstro="m" IsDanificado="@(m.Nome == _alvoAnimacao)" />
+                }
+            </div>
         </div>
     </div>
 
@@ -44,75 +66,214 @@
     <!-- Ações do Jogador -->
     @if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcAtual)
     {
-        var inimigosVivos = Estado.Inimigos.Where(m => m.EstaVivo).ToList();
-        var alvoAtual     = inimigosVivos.FirstOrDefault();
+        bool tenhoControle = !Estado.ModoOnline || pcAtual.Nome == meuApelido;
 
-        <div class="acoes-grid">
-            @if (pcAtual.EstaMorrendo)
+        if (tenhoControle)
+        {
+            var inimigosVivos = Estado.Inimigos.Where(m => m.EstaVivo).ToList();
+            var alvoAtual     = inimigosVivos.FirstOrDefault();
+            
+            <div class="acoes-grid">
+            @if (_aguardandoRolagem)
             {
-                <button class="neon-button danger" @onclick="() => Estado.TesteDeMorte(pcAtual)">
-                    💀 TESTE DE MORTE
-                </button>
-            }
-            else if (pcAtual.EstaMorto)
-            {
-                <p style="color:var(--texto-cinza);font-size:0.65rem;">☠ Personagem morto</p>
+                <div style="text-align:center; padding: 20px; width: 100%;">
+                    <div style="margin-bottom: 15px;">
+                        <button style="background:transparent; border:none; box-shadow:none; cursor:pointer; padding:5px; outline:none;" 
+                                @onclick="RolarDado" 
+                                disabled="@_rolandoDado">
+                            @if (_rolandoDado)
+                            {
+                                <img src="img/dado.png" class="dado-animado" style="width: 4rem; height: 4rem; filter:drop-shadow(0 0 15px var(--texto-verde)); image-rendering: pixelated;" />
+                            }
+                            else
+                            {
+                                <img src="img/dado.png" class="dado-idle" style="width: 4rem; height: 4rem; filter:drop-shadow(0 0 10px var(--texto-amarelo)); image-rendering: pixelated;" />
+                            }
+                        </button>
+                    </div>
+                    <p style="color:var(--texto-amarelo);font-size:0.8rem;margin-bottom:15px;animation:piscar 1s infinite;">
+                        CLIQUE NO DADO ACIMA PARA ROLAR O ATAQUE!
+                    </p>
+                    
+                    @if (!_rolandoDado)
+                    {
+                        <div style="margin-top:15px;">
+                            <button class="neon-button danger" style="padding:8px 15px; font-size:0.6rem;" @onclick="CancelarAcao">
+                                [ CANCELAR ]
+                            </button>
+                        </div>
+                    }
+                </div>
             }
             else
             {
-                <!-- Ataque Principal -->
-                <button class="neon-button" disabled="@(alvoAtual == null)"
-                        @onclick="() => AtacarComEspada(pcAtual, alvoAtual!)">
-                    ⚔ ATACAR
-                </button>
-
-                <!-- Conjurar — Mago -->
-                @if (pcAtual.Classe == ClassePersonagem.Mago && alvoAtual != null)
+                @if (pcAtual.EstaMorrendo)
                 {
-                    int _s1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
-                    int _s3 = pcAtual.SlotsDeMagia.ContainsKey(3) ? pcAtual.SlotsDeMagia[3] : 0;
+                    <button class="neon-button danger" @onclick="() => Estado.TesteDeMorte(pcAtual)">
+                        🧟 TESTE DE MORTE
+                    </button>
+                }
+                else if (pcAtual.EstaMorto)
+                {
+                    <p style="color:var(--texto-cinza);font-size:0.65rem;">☠ Personagem morto</p>
+                }
+                else
+                {
+                // ── Ataques Especiais (Nível 3+) ──────────────────────────────────
+                @if (pcAtual.Nivel >= 3 && pcAtual.UsosHabilidadeEspecial > 0)
+                {
+                    string nomeHabilidade = pcAtual.Classe switch {
+                        ClassePersonagem.Guerreiro => "Ataque Cortante",
+                        ClassePersonagem.Mago => "Explosão Arcana",
+                        ClassePersonagem.Ladino => "Ataque Furtivo Crítico",
+                        ClassePersonagem.Clerigo => "Intervenção Divina",
+                        ClassePersonagem.Paladino => "Punição Divina",
+                        ClassePersonagem.Druida => "Raízes do Mangue",
+                        ClassePersonagem.Bardo => "Canção Inspiradora",
+                        ClassePersonagem.Monge => "Rajada de Punhos",
+                        ClassePersonagem.Ranger => "Flecha Perfurante",
+                        ClassePersonagem.Feiticeiro => "Feitiço do Vazio",
+                        _ => "Ataque Especial"
+                    };
 
-                    @if (_s1 > 0)
+                    <button class="neon-button magic" style="color: gold; border-color: gold; box-shadow: 0 0 10px gold; margin-bottom: 8px; width: 100%;" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => ExecutarAtaqueEspecial(pcAtual, alvoAtual!))">
+                        ⭐ @nomeHabilidade.ToUpper()
+                    </button>
+                }
+
+                // ── Ataque Extra (D&D 5e nível 5: Guerreiro/Paladino/Ranger) ────
+                @if (pcAtual.TemAtaqueExtra)
+                {
+                    <div style="font-size:0.55rem; color:gold; margin-bottom:4px; text-align:center;">
+                        ⚡ ATAQUE EXTRA DISPONÍVEL (Nível @pcAtual.Nivel)
+                    </div>
+                }
+
+                // ── Ataque Principal com Arma ─────────────────────────────────
+                @if (pcAtual.Classe == ClassePersonagem.Guerreiro || pcAtual.Classe == ClassePersonagem.Paladino)
+                {
+                    // Guerreiro/Paladino: Espada Longa 1d8 Cortante (mod FOR), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        ⚔️ ATACAR @(pcAtual.TemAtaqueExtra ? "(2 ATAQUES)" : "")
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Clerigo)
+                {
+                    // Clérigo: Maça 1d6 Concussão (mod FOR), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🔨 ATACAR (MAÇA)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Druida)
+                {
+                    // Druida: Bordão 1d6 Concussão (mod FOR), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🪵 ATACAR (BORDÃO)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Ladino)
+                {
+                    // Ladino: Adaga/Rapieira 1d6 Perfurante (mod DES, finesse), PHB p.149
+                    // + Ataque Furtivo: 1d6 por cada 2 níveis (1d6 no nível 1, 2d6 no nível 3...)
+                    int dadosFurtivos = (pcAtual.Nivel + 1) / 2;
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🗡️ ATACAR (FURTIVO @dadosFurtivos d6)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Ranger)
+                {
+                    // Ranger: Arco Longo 1d8 Perfurante (mod DES), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🏹 ATIRAR @(pcAtual.TemAtaqueExtra ? "(2 TIROS)" : "")
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Bardo)
+                {
+                    // Bardo: Rapieira 1d8 Perfurante (mod DES, finesse), PHB p.149
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        🎭 ATACAR (RAPIEIRA)
+                    </button>
+                }
+                else if (pcAtual.Classe == ClassePersonagem.Monge)
+                {
+                    // Monge: Ataque Desarmado 1d6 Concussão (mod DES), PHB p.76
+                    <button class="neon-button" disabled="@(alvoAtual == null)"
+                            @onclick="() => PrepararAcao(() => AtacarComArma(pcAtual, alvoAtual!))">
+                        👊 ATAQUE DESARMADO
+                    </button>
+                }
+
+                // ── Ação: ESQUIVAR (D&D 5e Dodge) ─────────────────────────────
+                @if (!pcAtual.Esquivando)
+                {
+                    <button class="neon-button" style="color:var(--texto-ciano);border-color:var(--texto-ciano);" 
+                            @onclick="() => Esquivar(pcAtual)"
+                            title="Ataques contra você têm Desvantagem até o seu próximo turno. Gasta sua Ação Principal.">
+                        🛡 ESQUIVAR
+                    </button>
+                }
+                else
+                {
+                    <p style="color:var(--texto-ciano); font-size:0.6rem; text-align:center;">🛡 ESQUIVANDO (até o próximo turno)</p>
+                }
+
+                // ── Magias / Habilidades Especiais ────────────────────────────
+                int _slotsN1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
+                int _slotsN3 = pcAtual.SlotsDeMagia.ContainsKey(3) ? pcAtual.SlotsDeMagia[3] : 0;
+
+                @if ((pcAtual.Classe == ClassePersonagem.Mago || pcAtual.Classe == ClassePersonagem.Feiticeiro) && alvoAtual != null)
+                {
+                    @if (_slotsN1 > 0)
                     {
-                        <button class="neon-button magic" @onclick="() => ConjurarMissil(pcAtual, alvoAtual!)">
-                            ✨ MÍSSIL MÁGICO (@_s1 slots)
+                        <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarMissil(pcAtual, alvoAtual!))">
+                            ☄️ MÍSSIL ARCANO (@_slotsN1 slots)
                         </button>
-                        @if (_s3 > 0)
+                        @if (_slotsN3 > 0)
                         {
-                            <button class="neon-button magic" @onclick="() => ConjurarBola(pcAtual, alvoAtual!)">
-                                🔥 BOLA DE FOGO (@_s3 slots)
+                            <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarBola(pcAtual, alvoAtual!))">
+                                🔥 BOLA DE FOGO (@_slotsN3 slots)
                             </button>
                         }
                     }
-                    <button class="neon-button magic" @onclick="() => ConjurarTruque(pcAtual, alvoAtual!)">
-                        ❄ RAIO DE GELO
+                    <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo()))">
+                        @(pcAtual.Classe == ClassePersonagem.Mago ? "🔥 RAIO DE FOGO" : "❄ RAIO DE GELO")
                     </button>
-
-                    @if (_s1 > 0 &&
-                         Estado.Jogador1 != null && Estado.Jogador1 != pcAtual &&
-                         Estado.Jogador1.VidaAtual < Estado.Jogador1.VidaMaxima)
+                }
+                
+                @if (pcAtual.Classe == ClassePersonagem.Druida && alvoAtual != null)
+                {
+                    <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;"
+                            @onclick="() => PrepararAcao(() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo()))">
+                        🪾 VINHAS ESPINHOSAS
+                    </button>
+                    @if (_slotsN1 > 0)
                     {
-                        <button class="neon-button" style="color:var(--texto-verde);border-color:var(--texto-verde);"
-                                @onclick="() => CurarAliado(pcAtual, Estado.Jogador1!)">
-                            💚 CURAR ALIADO
+                        <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;"
+                                @onclick="() => PrepararAcao(() => CurarAliado(pcAtual, pcAtual))">
+                            🍃 CURA DA NATUREZA (@_slotsN1 slots)
                         </button>
                     }
                 }
 
-                <!-- Conjurar — Druida -->
-                @if (pcAtual.Classe == ClassePersonagem.Druida && alvoAtual != null)
+                @if ((pcAtual.Classe == ClassePersonagem.Clerigo || pcAtual.Classe == ClassePersonagem.Bardo) && alvoAtual != null)
                 {
-                    int _sd1 = pcAtual.SlotsDeMagia.ContainsKey(1) ? pcAtual.SlotsDeMagia[1] : 0;
-
-                    <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;box-shadow:0 0 8px #39ff14;"
-                            @onclick="() => ConjurarTruque(pcAtual, alvoAtual!)">
-                        🌑 RAIO DE LUA
+                    <button class="neon-button magic" @onclick="() => PrepararAcao(() => ConjurarTruque(pcAtual, alvoAtual!, Feitico.RaioDeGelo()))">
+                        @(pcAtual.Classe == ClassePersonagem.Clerigo ? "✨ CHAMA SAGRADA" : "🎵 ZOMBARIA VICIOSA")
                     </button>
-                    @if (_sd1 > 0)
+
+                    @if (_slotsN1 > 0)
                     {
-                        <button class="neon-button magic" style="color:#39ff14;border-color:#39ff14;box-shadow:0 0 8px #39ff14;"
-                                @onclick="() => CurarAliado(pcAtual, pcAtual)">
-                            🍃 CURA DA NATUREZA (@_sd1 slots)
+                        var _aliadoFerido = Estado.Jogador1?.VidaAtual < Estado.Jogador1?.VidaMaxima ? Estado.Jogador1 : pcAtual;
+                        <button class="neon-button" style="color:var(--texto-verde);border-color:var(--texto-verde);"
+                                @onclick="() => PrepararAcao(() => CurarAliado(pcAtual, _aliadoFerido!))">
+                            💚 CURAR FERIMENTOS (@_slotsN1 slots)
                         </button>
                     }
                 }
@@ -120,21 +281,38 @@
 
             <!-- Finalizar Turno -->
             <button class="neon-button" style="color:var(--texto-cinza);border-color:var(--texto-cinza);"
-                    @onclick="Estado.FinalizarTurno">
+                    @onclick="FinalizarTurnoLocal">
                 ⏭ FIM DO TURNO
             </button>
+        }
         </div>
+        }
+        else
+        {
+            <div style="text-align:center; padding: 20px; color: var(--texto-amarelo); font-size: 0.8rem; animation:piscar 2s infinite;">
+                AGUARDANDO A VEZ DE @pcAtual.Nome.ToUpper()...
+            </div>
+        }
     }
     else if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Monstro monstroAtual)
     {
+        bool souHost = !Estado.ModoOnline || (Multiplayer.SalaAtual?.Jogadores.FirstOrDefault(j => j.ConnectionId == Multiplayer.MeuConnectionId)?.IsHost == true);
+
         <!-- Turno do monstro: auto-ataca -->
         <div style="text-align:center;padding:12px;">
             <p style="color:var(--texto-vermelho);font-size:0.65rem;animation:piscar .8s infinite;">
                 💀 TURNO DO INIMIGO: @monstroAtual.Nome
             </p>
-            <button class="neon-button danger" @onclick="() => ExecutarTurnoMonstro(monstroAtual)">
-                [ RESOLVER TURNO INIMIGO ]
-            </button>
+            @if (souHost)
+            {
+                <button class="neon-button danger" @onclick="() => ExecutarTurnoMonstro(monstroAtual)">
+                    [ RESOLVER TURNO INIMIGO ]
+                </button>
+            }
+            else
+            {
+                <p style="color:var(--texto-cinza);font-size:0.5rem; margin-top:10px;">O MESTRE / HOST ESTÁ RESOLVENDO O TURNO...</p>
+            }
         </div>
     }
 
@@ -145,23 +323,155 @@
 </div>
 
 @code {
-    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
-    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+    @inject HellcifeBit.Blazor.Services.AuthClientService Auth
+    private string meuApelido = "";
+    private string? _alvoAnimacao;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Estado.OnChange += StateHasChanged;
+        Estado.OnAcaoLocal += HandleAcaoRecebida;
+        Multiplayer.OnAcaoRecebida += HandleAcaoRecebida;
+        meuApelido = await Auth.GetApelidoAsync() ?? "";
+    }
+    
+    public void Dispose()
+    {
+        Estado.OnChange -= StateHasChanged;
+        Estado.OnAcaoLocal -= HandleAcaoRecebida;
+        Multiplayer.OnAcaoRecebida -= HandleAcaoRecebida;
+    }
+
+    private void HandleAcaoRecebida(DungeonVTT.Core.Models.AcaoCombateDto acao)
+    {
+        if (!string.IsNullOrEmpty(acao.AlvoId))
+        {
+            _ = DispararAnimacaoAsync(acao.AlvoId);
+        }
+    }
+
+    private async Task DispararAnimacaoAsync(string alvoId)
+    {
+        _alvoAnimacao = alvoId;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(400);
+        
+        if (_alvoAnimacao == alvoId)
+        {
+            _alvoAnimacao = null;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
 
     // ── Ações do Jogador ──────────────────────────────────────────────────────
 
-    private void AtacarComEspada(Personagem pc, ICriatura alvo)
+    private Action? _acaoPendente;
+    private bool _aguardandoRolagem = false;
+    private bool _rolandoDado = false;
+
+    private void PrepararAcao(Action acao)
     {
-        Estado.ExecutarAtaque(pc, alvo,
-            dado: "1d8",
-            bonus: pc.ModForca + pc.BonusProficiencia,
-            modDano: pc.ModForca,
-            tipo: TipoDano.Cortante);
+        _acaoPendente = acao;
+        _aguardandoRolagem = true;
+        _rolandoDado = false;
+        StateHasChanged();
+    }
+
+    private void CancelarAcao()
+    {
+        _acaoPendente = null;
+        _aguardandoRolagem = false;
+        _rolandoDado = false;
+        StateHasChanged();
+    }
+
+    private async Task RolarDado()
+    {
+        if (_rolandoDado) return;
+
+        _rolandoDado = true;
+        StateHasChanged();
+
+        // Aguarda a animação rolar por 1.2 segundos
+        await Task.Delay(1200);
+
+        _rolandoDado = false;
+        _aguardandoRolagem = false;
+
+        // Executa a ação retida
+        _acaoPendente?.Invoke();
+        _acaoPendente = null;
+
+        StateHasChanged();
+    }
+
+    // ── AtacarComArma — D&D 5e PHB p.149 ─────────────────────────────────────
+    // Armas por classe com dados corretos. Bônus de ataque: mod Atributo + Prof.
+    // Dano: dado da arma + mod Atributo (NÃO soma proficiência ao dano — PHB p.196)
+    private void AtacarComArma(Personagem pc, ICriatura alvo)
+    {
+        // ── Configuração da arma por classe (D&D 5e PHB p.149) ────────────────
+        (string dado, Atributo atrib, TipoDano tipo) = pc.Classe switch
+        {
+            ClassePersonagem.Guerreiro  => ("1d8", Atributo.Forca,    TipoDano.Cortante),   // Espada Longa
+            ClassePersonagem.Paladino   => ("1d8", Atributo.Forca,    TipoDano.Cortante),   // Espada Longa
+            ClassePersonagem.Clerigo    => ("1d6", Atributo.Forca,    TipoDano.Concussao),  // Maça
+            ClassePersonagem.Druida     => ("1d6", Atributo.Forca,    TipoDano.Concussao),  // Bordão
+            ClassePersonagem.Ladino     => ("1d6", Atributo.Destreza, TipoDano.Perfurante), // Adaga (finesse)
+            ClassePersonagem.Ranger     => ("1d8", Atributo.Destreza, TipoDano.Perfurante), // Arco Longo
+            ClassePersonagem.Bardo      => ("1d8", Atributo.Destreza, TipoDano.Perfurante), // Rapieira (finesse)
+            ClassePersonagem.Monge      => ("1d6", Atributo.Destreza, TipoDano.Concussao),  // Ataque Desarmado
+            _ => ("1d6", Atributo.Forca, TipoDano.Cortante)
+        };
+
+        int modAtrib  = pc.GetModificador(atrib);
+        int bonus     = modAtrib + pc.BonusProficiencia; // bônus de ataque (PHB p.196)
+        int modDano   = modAtrib;                         // mod de atributo vai ao dano (PHB p.196)
+
+        // ── Ataque Furtivo do Ladino (PHB p.96) ──────────────────────────────
+        // Quando o Ladino ataca, adiciona Xd6 extras (X = nível / 2 arredondado pra cima)
+        // Obs: em regra precisa de vantagem ou aliado adjacente; simplificamos para sempre ativo
+        if (pc.Classe == ClassePersonagem.Ladino)
+        {
+            int dadosFurtivos = (pc.Nivel + 1) / 2;
+            string dadoFurtivo = $"{dadosFurtivos}d6";
+            Estado.AdicionarLog($"🗡️ Ataque Furtivo! +{dadosFurtivos}d6 de dano extra.");
+            // Primeiro ataque normal, depois adiciona dado furtivo via ModificadorDano extra
+            Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+            if (alvo.EstaVivo)
+                Estado.ExecutarAtaque(pc, alvo, dadoFurtivo, 99, 0, tipo); // acerto automático (furtivo já acertou)
+            return;
+        }
+
+        // ── Ataque Extra (D&D 5e Extra Attack — PHB p.72) ────────────────────
+        // Guerreiro, Paladino, Ranger no nível 5+ fazem 2 ataques por Ação
+        if (pc.TemAtaqueExtra)
+        {
+            Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+            if (alvo.EstaVivo)
+            {
+                Estado.AdicionarLog($"⚡ {pc.Nome} realiza o ATAQUE EXTRA!");
+                Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+            }
+            return;
+        }
+
+        // ── Ataque Simples ────────────────────────────────────────────────────
+        Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+    }
+
+    // ── Esquivar — D&D 5e Dodge (PHB p.192) ──────────────────────────────────
+    // Gasta a Ação Principal. Ataques contra o personagem têm Desvantagem.
+    // Resetado automaticamente no início do próximo turno (IniciarTurno).
+    private void Esquivar(Personagem pc)
+    {
+        pc.Esquivando = true;
+        Estado.AdicionarLog($"🛡 {pc.Nome} usa a ação ESQUIVAR! Ataques contra ele têm Desvantagem.");
+        Estado.FinalizarTurno(); // Esquivar consome a Ação Principal do turno
     }
 
     private void ConjurarMissil(Personagem pc, ICriatura alvo)
     {
-        // Míssil Mágico: 3 dardos de 1d4+1 (simples)
         Estado.ConjurarFeitico(pc, Feitico.MissilMagico(), circulo: 1, alvo: alvo);
     }
 
@@ -169,10 +479,39 @@
     {
         Estado.ConjurarFeitico(pc, Feitico.BolaDeFogo(), circulo: 3, alvo: alvo);
     }
-
-    private void ConjurarTruque(Personagem pc, ICriatura alvo)
+    private void ConjurarTruque(Personagem pc, ICriatura alvo, Feitico truqueBase)
     {
-        Estado.ConjurarFeitico(pc, Feitico.RaioDeGelo(), circulo: 0, alvo: alvo);
+        var truque = new Feitico
+        {
+            Nome = pc.Classe == ClassePersonagem.Clerigo ? "Chama Sagrada" :
+                   pc.Classe == ClassePersonagem.Bardo   ? "Zombaria Viciosa" :
+                   pc.Classe == ClassePersonagem.Druida  ? "Vinhas Espinhosas" : 
+                   pc.Classe == ClassePersonagem.Feiticeiro ? "Esfera de Energia" : 
+                   pc.Classe == ClassePersonagem.Mago ? "Raio de Fogo" : truqueBase.Nome,
+            Descricao = truqueBase.Descricao,
+            Escola = truqueBase.Escola,
+            Circulo = truqueBase.Circulo,
+            Efeito = truqueBase.Efeito,
+            DadoEfeito = truqueBase.DadoEfeito,
+            TipoDanoFeitico = pc.Classe == ClassePersonagem.Clerigo ? TipoDano.Radiante :
+                              pc.Classe == ClassePersonagem.Bardo   ? TipoDano.Psiquico :
+                              pc.Classe == ClassePersonagem.Druida  ? TipoDano.Radiante : 
+                              pc.Classe == ClassePersonagem.Feiticeiro ? TipoDano.Fogo : 
+                              pc.Classe == ClassePersonagem.Mago ? TipoDano.Fogo : truqueBase.TipoDanoFeitico,
+            AtributoSalvaguarda = pc.Classe == ClassePersonagem.Clerigo ? Atributo.Constituicao : // Chama Sagrada = Salvaguarda CON
+                                  truqueBase.AtributoSalvaguarda,
+            UsaAtaqueMagico = truqueBase.UsaAtaqueMagico,
+            AtributoConjurador = pc.Classe switch 
+            {
+                ClassePersonagem.Mago => Atributo.Inteligencia,
+                ClassePersonagem.Clerigo => Atributo.Sabedoria,
+                ClassePersonagem.Druida => Atributo.Sabedoria,
+                ClassePersonagem.Bardo => Atributo.Carisma,
+                ClassePersonagem.Feiticeiro => Atributo.Carisma,
+                _ => truqueBase.AtributoConjurador
+            }
+        };
+        Estado.ConjurarFeitico(pc, truque, circulo: 0, alvo: alvo);
     }
 
     private void CurarAliado(Personagem pc, Personagem aliado)
@@ -180,19 +519,137 @@
         Estado.ConjurarFeitico(pc, Feitico.CurarFerimentos(), circulo: 1, alvo: aliado);
     }
 
+    private void ExecutarAtaqueEspecial(Personagem pc, ICriatura alvo)
+    {
+        if (pc.UsosHabilidadeEspecial <= 0) return;
+        
+        pc.UsosHabilidadeEspecial--;
+        Estado.AdicionarLog($"⭐ {pc.Nome} usou sua Habilidade Especial!");
+
+        switch (pc.Classe)
+        {
+            case ClassePersonagem.Guerreiro:
+                // Ataque Cortante (Dano alto + Sangramento)
+                Estado.ExecutarAtaque(pc, alvo, "2d10", pc.ModForca + pc.BonusProficiencia, pc.ModForca * 2, TipoDano.Cortante);
+                alvo.AdicionarCondicao(CondicaoStatus.Sangrando);
+                break;
+                
+            case ClassePersonagem.Mago:
+                // Explosão Arcana (Força brutal e atordoa)
+                Estado.ExecutarAtaque(pc, alvo, "3d8", pc.ModInteligencia + pc.BonusProficiencia, pc.ModInteligencia * 2, TipoDano.Forca);
+                alvo.AdicionarCondicao(CondicaoStatus.Atordoado);
+                break;
+                
+            case ClassePersonagem.Ladino:
+                // Ataque Furtivo Crítico (Ignora armadura)
+                Estado.AdicionarLog($"🎯 Ponto Vital: {alvo.Nome} perde a armadura neste ataque!");
+                Estado.ExecutarAtaque(pc, alvo, "4d6", 99, pc.ModDestreza * 2, TipoDano.Perfurante);
+                break;
+                
+            case ClassePersonagem.Clerigo:
+                // Intervenção Divina (Dano + Cura)
+                Estado.ExecutarAtaque(pc, alvo, "3d6", pc.ModSabedoria + pc.BonusProficiencia, pc.ModSabedoria, TipoDano.Radiante);
+                if (Estado.Jogador1 != null) Estado.Jogador1.Curar(10);
+                if (Estado.Jogador2 != null) Estado.Jogador2.Curar(10);
+                Estado.AdicionarLog("✨ Uma luz divina curou o grupo em 10 HP!");
+                break;
+                
+            case ClassePersonagem.Paladino:
+                // Punição Divina (Dano massivo corpo a corpo)
+                Estado.ExecutarAtaque(pc, alvo, "3d8", pc.ModForca + pc.BonusProficiencia, pc.ModForca, TipoDano.Radiante);
+                Estado.ExecutarAtaque(pc, alvo, "1d8", pc.ModForca + pc.BonusProficiencia, 0, TipoDano.Cortante);
+                break;
+                
+            case ClassePersonagem.Druida:
+                // Raízes do Mangue (Dano + Paralisia)
+                Estado.ExecutarAtaque(pc, alvo, "2d8", pc.ModSabedoria + pc.BonusProficiencia, pc.ModSabedoria, TipoDano.Veneno);
+                alvo.AdicionarCondicao(CondicaoStatus.Imobilizado);
+                Estado.AdicionarLog($"🌿 Raízes prendem {alvo.Nome} no lugar!");
+                break;
+                
+            case ClassePersonagem.Bardo:
+                // Canção Inspiradora (Dano + Buff Aliados)
+                Estado.ExecutarAtaque(pc, alvo, "2d6", pc.ModCarisma + pc.BonusProficiencia, pc.ModCarisma, TipoDano.Psiquico);
+                alvo.AdicionarCondicao(CondicaoStatus.Cego);
+                Estado.AdicionarLog($"🎵 A canção inspira o grupo! (Monstro com desvantagem)");
+                break;
+                
+            case ClassePersonagem.Monge:
+                // Rajada de Punhos (3 ataques)
+                Estado.ExecutarAtaque(pc, alvo, "1d6", pc.ModDestreza + pc.BonusProficiencia, pc.ModDestreza, TipoDano.Concussao);
+                if (alvo.EstaVivo) Estado.ExecutarAtaque(pc, alvo, "1d6", pc.ModDestreza + pc.BonusProficiencia, pc.ModDestreza, TipoDano.Concussao);
+                if (alvo.EstaVivo) Estado.ExecutarAtaque(pc, alvo, "1d6", pc.ModDestreza + pc.BonusProficiencia, pc.ModDestreza, TipoDano.Concussao);
+                break;
+                
+            case ClassePersonagem.Ranger:
+                // Flecha Perfurante (Muito Dano + Perfura Defesa)
+                Estado.ExecutarAtaque(pc, alvo, "3d8", pc.ModDestreza + pc.BonusProficiencia + 2, pc.ModDestreza, TipoDano.Perfurante);
+                break;
+                
+            case ClassePersonagem.Feiticeiro:
+                // Feitiço do Vazio (Dano AoE Sorteado)
+                var tipoSorteado = new[] { TipoDano.Fogo, TipoDano.Gelo, TipoDano.Raio, TipoDano.Acido }[new Random().Next(4)];
+                Estado.AdicionarLog($"☄️ ESFERA DE ENERGIA - O Feiticeiro lança uma esfera de energia {tipoSorteado}!");
+                foreach (var inimigo in Estado.Inimigos.Where(i => i.EstaVivo))
+                {
+                    Estado.ExecutarAtaque(pc, inimigo, "3d6", pc.ModCarisma + pc.BonusProficiencia, pc.ModCarisma, tipoSorteado);
+                }
+                break;
+        }
+    }
+
     // ── Turno Automático do Monstro ───────────────────────────────────────────
+    // D&D 5e: Multiataque — monstros com CR >= 3 fazem 2 ataques (CR 5+ = até 3)
 
     private void ExecutarTurnoMonstro(Monstro m)
     {
-        var alvos = new[] { Estado.Jogador1 }
-            .Where(p => p?.EstaVivo == true).ToList();
-        if (alvos.Count > 0 && m.Acoes.Count > 0)
+        var alvos = Estado.Jogadores.Where(p => p.EstaVivo).ToList();
+        
+        if (alvos.Count == 0 || m.Acoes.Count == 0)
         {
-            var alvo = alvos[0]!;
-            var acao = m.Acoes[0];
-            Estado.ExecutarAtaque(m, alvo, acao.DadoDano,
-                acao.BonusAtaque, acao.ModificadorDano, acao.TipoDano);
+            Estado.FinalizarTurno();
+            return;
         }
+
+        // Verifica se o alvo está esquivando — adiciona desvantagem automaticamente
+        // (CombateService.ResolverAtaque já recebe temDesvantagem, mas o monstro
+        // usa ExecutarAtaque do EstadoJogo que não expõe desvantagem; logamos apenas)
+        var alvo  = alvos[new Random().Next(alvos.Count)]!;
+        var acao  = m.Acoes[0];
+
+        if (alvo is Personagem pcAlvo && pcAlvo.Esquivando)
+            Estado.AdicionarLog($"🛡 {pcAlvo.Nome} está Esquivando! {m.Nome} ataca com Desvantagem.");
+
+        // ── Multiataque por CR (D&D 5e DMG p.274) ────────────────────────────
+        int numAtaques = m.CR switch
+        {
+            >= 5 => 3,
+            >= 3 => 2,
+            _    => 1
+        };
+
+        for (int i = 0; i < numAtaques; i++)
+        {
+            // Verifica se ainda há alvos vivos antes de cada ataque extra
+            var alvosRestantes = Estado.Jogadores.Where(p => p.EstaVivo).ToList();
+            if (alvosRestantes.Count == 0) break;
+
+            var alvoAtual = alvosRestantes[new Random().Next(alvosRestantes.Count)]!;
+            
+            if (i > 0) Estado.AdicionarLog($"💥 {m.Nome} realiza o Ataque {i + 1} de {numAtaques} (Multiataque)!");
+            Estado.ExecutarAtaque(m, alvoAtual, acao.DadoDano, acao.BonusAtaque, acao.ModificadorDano, acao.TipoDano);
+        }
+
+        FinalizarTurnoLocal();
+    }
+
+    private void FinalizarTurnoLocal()
+    {
         Estado.FinalizarTurno();
+        if (Estado.ModoOnline)
+        {
+            // Multiplayer.EnviarAcaoJogoAsync(...) could be used to sync combat end
+        }
     }
 }
+

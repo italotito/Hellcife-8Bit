@@ -29,8 +29,84 @@ public class ItemBase
     public int? LimiteDestreza { get; set; } // null = sem limite
     public int ForcaMinima { get; set; }
     public bool ImpoePenalidade { get; set; }
+    public string ImagemArquivo { get; set; } = string.Empty;
 
     public override string ToString() => Nome;
+
+    // Factories básicas
+    public static ItemBase CriarArmaInicial(ClassePersonagem classe)
+    {
+        string nomeArma = "Arma Inicial";
+        string imagemArma = "../Armas/Espada-nivel-1.png"; // Fallback
+        
+        switch (classe)
+        {
+            case ClassePersonagem.Guerreiro:
+                nomeArma = "Espada Nível 1";
+                imagemArma = "../Armas/EspadaGuerreiro-nivel-1.png";
+                break;
+            case ClassePersonagem.Mago:
+                nomeArma = "Cajado Nível 1";
+                imagemArma = "../Armas/CajadoMago-nivel-1.png";
+                break;
+            case ClassePersonagem.Ladino:
+                nomeArma = "Adaga Nível 1";
+                imagemArma = "../Armas/Adaga-nivel-1.png";
+                break;
+            case ClassePersonagem.Clerigo:
+                nomeArma = "Maça Nível 1";
+                imagemArma = "../Armas/Maca-nivel-1.png";
+                break;
+            case ClassePersonagem.Paladino:
+                nomeArma = "Espada Nível 1";
+                imagemArma = "../Armas/EspadaPaladino-nivel-1.png";
+                break;
+            case ClassePersonagem.Druida:
+                nomeArma = "Cajado Druida Nível 1";
+                imagemArma = "../Armas/CajadoDruida-nivel-1.png";
+                break;
+            case ClassePersonagem.Bardo:
+                nomeArma = "Flauta Nível 1";
+                imagemArma = "../Armas/Flauta-nivel-1.png";
+                break;
+            case ClassePersonagem.Monge:
+                nomeArma = "Bastão Nível 1";
+                imagemArma = "../Armas/Bastao-nivel-1.png";
+                break;
+            case ClassePersonagem.Ranger:
+                nomeArma = "Arco Nível 1";
+                imagemArma = "../Armas/Arco-nivel-1.png";
+                break;
+            case ClassePersonagem.Feiticeiro:
+                nomeArma = "Tomo Arcano Nível 1";
+                imagemArma = "../Armas/TomoArcano-nivel-1.png";
+                break;
+        }
+
+        return new ItemBase
+        {
+            Nome = nomeArma,
+            Descricao = "Sua arma de estimação.",
+            Tipo = TipoItem.Arma,
+            Peso = 3.0m,
+            Preco = 10,
+            DadoDano = "1d8",
+            TipoDanoArma = TipoDano.Cortante,
+            AlcanceCurto = 5,
+            AlcanceLongo = 5,
+            ImagemArquivo = imagemArma
+        };
+    }
+
+    public static ItemBase CriarPocaoCura() => new ItemBase
+    {
+        Nome = "Poção de Vida",
+        Descricao = "Restaura 2d4+2 pontos de vida.",
+        Tipo = TipoItem.Pocao,
+        Peso = 0.5m,
+        Preco = 50,
+        ImagemArquivo = "Pocao-Vida.png"
+    };
 }
 
 /// <summary>

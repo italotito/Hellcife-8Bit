@@ -18,10 +18,11 @@ public enum Raca
 {
     Humano,
     Elfo,
+    MeioElfo,
     Anao,
     Halfling,
     Gnomo,
-    MeioOrc,
+    Orc,
     Tiefling,
     Draconato
 }
@@ -53,7 +54,8 @@ public enum TipoDano
     Radiante,
     Psiquico,
     Trovao,
-    Forca
+    Forca,
+    Arcano
 }
 
 public enum TipoItem
@@ -85,7 +87,9 @@ public enum CondicaoStatus
     Paralisado,
     Petrificado,
     Surdo,
-    Inconsciente
+    Inconsciente,
+    Sangrando,
+    Imobilizado
 }
 
 public enum TipoPericia
@@ -155,4 +159,13 @@ public enum ResultadoMagia
     NaoPodeConjurar,    // condição impede (paralisado, inconsciente)
     SalvaguardaPassou,  // alvo resistiu (dano pela metade ainda aplicado)
     Erro
+}
+
+/// <summary>Status de uma sala online multiplayer.</summary>
+public enum StatusSala
+{
+    Aguardando,   // Esperando jogadores
+    Pronta,       // Todos prontos
+    EmJogo,       // Campanha em andamento
+    Finalizada    // Campanha concluída
 }

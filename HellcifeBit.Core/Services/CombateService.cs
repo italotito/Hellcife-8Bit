@@ -63,7 +63,7 @@ public class CombateService
                 ? b.Iniciativa.CompareTo(a.Iniciativa)
                 : b.ModDesempate.CompareTo(a.ModDesempate));
 
-        Logar($"⚔ Combate iniciado! Rodada {_rodada}.");
+        Logar($"️⚔️ Combate iniciado! Rodada {_rodada}.");
         Logar($"▶ Vez de: {CriaturaDaVez?.Criatura.Nome}");
     }
 
@@ -185,6 +185,17 @@ public class CombateService
         bool vantagem    = temVantagem    || vantCond;
         bool desvantagem = temDesvantagem || desvanCond;
 
+        // Bônus do Tomo Arcano para o Feiticeiro
+        if (atacante is Personagem pFeiticeiro && pFeiticeiro.Classe == ClassePersonagem.Feiticeiro)
+        {
+            bool temTomo = pFeiticeiro.Inventario.Any(i => i.Equipado && i.Base.Nome.Contains("Tomo"));
+            if (temTomo)
+            {
+                bonusAtaque += 2;
+                modificadorDano += 2;
+            }
+        }
+
         if (vantagem && !desvantagem)
             rolagemAtaque = _motor.RolarComVantagem(bonusAtaque, $"{atacante.Nome} ataca {alvo.Nome}");
         else if (desvantagem && !vantagem)
@@ -243,11 +254,19 @@ public class CombateService
         }
 
         int danoTotal = danoBase + modificadorDano;
+        
+        // INTEGRAÇÃO: Vulnerabilidade a dano Radiante e Arcano para Aberrações
+        if (alvo is Monstro m && m.Tipo == "Aberração" && (tipoDano == TipoDano.Radiante || tipoDano == TipoDano.Arcano))
+        {
+            danoTotal *= 2;
+            Logar($"💥 VULNERABILIDADE! O dano ({tipoDano}) foi dobrado na Aberração!");
+        }
+
         danoTotal = Math.Max(0, danoTotal); // dano mínimo é 0
 
         alvo.ReceberDano(danoTotal, tipoDano);
 
-        Logar($"⚔ {atacante.Nome} → {alvo.Nome}: {danoTotal} de dano ({tipoDano})." +
+        Logar($"️⚔️ {atacante.Nome} → {alvo.Nome}: {danoTotal} de dano ({tipoDano})." +
               $" HP: {alvo.VidaAtual}/{alvo.VidaMaxima}");
 
         if (!alvo.EstaVivo)

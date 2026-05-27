@@ -50,7 +50,7 @@ dotnet run
 O que a demo exercita
 Sistema	Demonstrado
 Iniciativa	Grak, Gandalf, Thorin, Kragg rolam e ordenam
-Míssil Mágico	3 dardos de 1d4+1, consumo de slot, kill do Goblin
+MÍSSIL ARCANO	3 dardos de 1d4+1, consumo de slot, kill do Goblin
 Raio de Gelo	Truque (sem slot), continua atacando após slots zerados
 Cura	Gandalf prioriza curar aliados a <40% HP
 Testes de Morte	Gandalf a 0 HP entra em agonizando e faz testes

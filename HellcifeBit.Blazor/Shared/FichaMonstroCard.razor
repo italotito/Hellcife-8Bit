@@ -1,12 +1,32 @@
 @* Card de ficha do monstro *@
 
-<div class="ficha-card inimigo @(!Monstro.EstaVivo ? "morto" : "")" style="margin-bottom:8px;">
-    <div class="ficha-nome" style="color:var(--texto-vermelho);">
-        @Monstro.Nome
-        <span class="status-badge @(Monstro.EstaVivo ? "status-ok" : "status-morto")">
-            @(Monstro.EstaVivo ? "✅ VIVO" : "☠ MORTO")
-        </span>
-    </div>
+@{
+    var _fichaClass = !Monstro.EstaVivo ? "ficha-card inimigo morto" : "ficha-card inimigo";
+    bool _isBoss = Monstro.CR >= 4;
+    string _bossWrapperStyle = _isBoss ? "margin-bottom:8px; padding-top: 150px;" : "margin-bottom:8px;";
+    string _bossImgStyle = _isBoss ? "width: 160px; height: 160px;" : "";
+}
+
+<div class="ficha-hero-wrapper" style="@_bossWrapperStyle">
+    
+    @if (!string.IsNullOrEmpty(Monstro.ImagemArquivo))
+    {
+        var _imgClass = IsDanificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
+        <div class="sprite-flutuante">
+            <img class="@_imgClass"
+                 style="filter: drop-shadow(0 0 8px var(--texto-vermelho)) drop-shadow(0 0 16px var(--texto-vermelho)) drop-shadow(0 8px 12px rgba(0,0,0,0.95)); @_bossImgStyle"
+                 src="img/@(Monstro.ImagemArquivo)" 
+                 alt="@Monstro.Nome" />
+        </div>
+    }
+
+    <div class="@_fichaClass">
+        <div class="ficha-nome" style="color:var(--texto-vermelho); display: flex; align-items: center; justify-content: space-between;">
+            @Monstro.Nome
+            <span class="status-badge @(Monstro.EstaVivo ? "status-ok" : "status-morto")">
+                @(Monstro.EstaVivo ? "✅ VIVO" : "☠ MORTO")
+            </span>
+        </div>
 
     <BarraHP Atual="Monstro.VidaAtual" Maximo="Monstro.VidaMaxima" Nome="HP" />
 
@@ -23,8 +43,10 @@
             <text>&nbsp;| <span style="color:#aaffaa;">IMUN: @string.Join(",", Monstro.Imunidades)</span></text>
         }
     </div>
+    </div>
 </div>
 
 @code {
     [Parameter, EditorRequired] public Monstro Monstro { get; set; } = null!;
+    [Parameter] public bool IsDanificado { get; set; }
 }

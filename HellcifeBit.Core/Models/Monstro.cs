@@ -13,6 +13,19 @@ public class Monstro : ICriatura, ITemAtributos
     public required string Nome { get; set; }
     public string Tipo { get; set; } = "Monstro";    // ex: "Morto-Vivo", "Besta"
     public int CR { get; set; }                        // Challenge Rating
+    public int XP => CalcularXpPorCR();
+    
+    private int CalcularXpPorCR() => CR switch
+    {
+        0 => 10,
+        1 => 50,
+        2 => 100,
+        3 => 200,
+        4 => 400,
+        5 => 600,
+        _ => 800
+    };
+    public string ImagemArquivo { get; set; } = string.Empty;
 
     // ── Atributos ─────────────────────────────────────────────────────────────
 
@@ -156,6 +169,129 @@ public class Monstro : ICriatura, ITemAtributos
                 TipoDano = TipoDano.Perfurante,
                 ModificadorDano = 2
             }
+        }
+    };
+
+    public static Monstro CriarRatoDoCanal() => new()
+    {
+        Nome = "Rato do Canal",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/RatodoCanal.png",
+        VidaMaxima = 10, VidaAtual = 10, CR = 1,
+        ClasseArmadura = 10, DadosDeVida = "1d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+    };
+
+
+    public static Monstro CriarGabiruAlado() => new()
+    {
+        Nome = "Gabirus Alado",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/GabiruAlado.png",
+        VidaMaxima = 18, VidaAtual = 18, CR = 1,
+        ClasseArmadura = 8, DadosDeVida = "1d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+    };    
+
+    public static Monstro CriarLaranjinha() => new()
+    {
+        Nome = "Laranjinha",
+        Tipo = "Humano",
+        ImagemArquivo = "sprites/Monstros/Laranjinha.png",
+        VidaMaxima = 25, VidaAtual = 25, CR = 3,
+        ClasseArmadura = 10, DadosDeVida = "2d8",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Golpe de Cacetete", DadoDano = "1d10", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 },
+            new AcaoMonstro { Nome = "Spray de Pimenta", DadoDano = "1d1", ModificadorDano = 0, TipoDano = TipoDano.Acido, BonusAtaque = 3, Descricao = "Efeito: Pode atordoar/imobilizar o alvo temporariamente." }
+        }
+    };
+
+    public static Monstro CriarMiniBossPirinho() => new()
+    {
+        Nome = "Pirinho - O Senhor dos Tentáculos",
+        Tipo = "Monstruosidade",
+        ImagemArquivo = "sprites/Monstros/Pirinho-MiniBoss.png",
+        VidaMaxima = 100, VidaAtual = 100, CR = 5,
+        ClasseArmadura = 14, DadosDeVida = "5d10",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Tentáculos Abissais", DadoDano = "1d15", ModificadorDano = 2, TipoDano = TipoDano.Concussao, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Saco do Vazio", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Necrotico, BonusAtaque = 4 }
+        }
+    };
+
+    public static Monstro CriarNoiaDoXie() => new()
+    {
+        Nome = "Nóia do Xie",
+        Tipo = "Humanoide",
+        ImagemArquivo = "sprites/Monstros/NoiaDoXie.png",
+        VidaMaxima = 15, VidaAtual = 15, CR = 2,
+        ClasseArmadura = 11, DadosDeVida = "2d6",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Golpe Furtivo", DadoDano = "1d6", ModificadorDano = 0, TipoDano = TipoDano.Perfurante, BonusAtaque = 4, Descricao = "Efeito: Tenta roubar o turno ou itens do alvo." },
+            new AcaoMonstro { Nome = "Ataque Corpo a Corpo", DadoDano = "1d3", ModificadorDano = 0, TipoDano = TipoDano.Concussao, BonusAtaque = 3 }
+        }
+    };
+
+    public static Monstro CriarMoradorZumbi() => new()
+    {
+        Nome = "Moradores Zumbi",
+        Tipo = "Morto-Vivo",
+        ImagemArquivo = "sprites/Monstros/MoradorZumbi.png",
+        VidaMaxima = 30, VidaAtual = 30, CR = 3,
+        ClasseArmadura = 9, DadosDeVida = "3d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d8", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+    };
+
+    public static Monstro CriarMoradorZumbi2() => new()
+    {
+        Nome = "Moradores Zumbi",
+        Tipo = "Morto-Vivo",
+        ImagemArquivo = "sprites/Monstros/MoradorZumbi2.png",
+        VidaMaxima = 30, VidaAtual = 30, CR = 3,
+        ClasseArmadura = 9, DadosDeVida = "3d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d8", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+    };
+
+    public static Monstro CriarPneuAmaldicoado() => new()
+    {
+        Nome = "Pneu Amaldiçoado",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/PneuAmaldicoado.png",
+        VidaMaxima = 15, VidaAtual = 15, CR = 1,
+        ClasseArmadura = 12, DadosDeVida = "2d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } }
+    };
+
+    public static Monstro CriarMotorAmaldicoado() => new()
+    {
+        Nome = "Motor Assombrado",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/MotorAmaldicoado.png",
+        VidaMaxima = 15, VidaAtual = 15, CR = 1,
+        ClasseArmadura = 14, DadosDeVida = "3d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Fumaça Tóxica", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Fogo, BonusAtaque = 3 } }
+    };
+
+    public static Monstro CriarCarangueijoInvertido() => new()
+    {
+        Nome = "Carangueijo Invertido",
+        Tipo = "Aquatico",
+        ImagemArquivo = "sprites/Monstros/CarangueijoInvertido.png",
+        VidaMaxima = 50, VidaAtual = 50, CR = 4,
+        ClasseArmadura = 20, DadosDeVida = "6d10",
+        Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } }
+    };
+
+    public static Monstro CriarMutanteTentaculoso() => new()
+    {
+        Nome = "Mutante Tentaculoso",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/MonstroTentaculoso.png",
+        VidaMaxima = 150, VidaAtual = 150, CR = 6,
+        ClasseArmadura = 14, DadosDeVida = "10d10",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Tentáculos Abissais", DadoDano = "1d15", ModificadorDano = 3, TipoDano = TipoDano.Acido, BonusAtaque = 6 },
+            new AcaoMonstro { Nome = "Aperto Sufocante", DadoDano = "1d20", ModificadorDano = 0, TipoDano = TipoDano.Concussao, BonusAtaque = 5, Descricao = "Efeito: Asfixia o jogador temporariamente." }
         }
     };
 }

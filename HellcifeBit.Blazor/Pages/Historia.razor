@@ -1,0 +1,163 @@
+@inject EstadoJogo Estado
+@inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
+@implements IDisposable
+
+<div style="max-width:1200px;margin:0 auto;">
+    
+    @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual != null)
+    {
+        var mapa = Estado.CampanhaAtual.MapaAtual;
+        var estagio = mapa.EstagioAtual;
+
+        @if (exibindoCutscene)
+        {
+            bool souHost = !Estado.ModoOnline || Multiplayer.SalaAtual?.HostConnectionId == Multiplayer.MeuConnectionId;
+
+            <div style="width: 100%; height: 80vh; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; border: 2px solid var(--texto-vermelho); box-shadow: 0 0 20px rgba(255,0,0,0.5);">
+                <video src="@estagio.VideoCutscene" autoplay @onended="FinalizarCutscene" style="max-width: 100%; max-height: 100%; outline: none;"></video>
+                @if (souHost)
+                {
+                    <button class="neon-button danger" style="position: absolute; bottom: 20px; right: 20px; padding: 10px 20px; font-size: 0.7rem;" @onclick="FinalizarCutscene">
+                        [ PULAR CUTSCENE ⏭ ]
+                    </button>
+                }
+            </div>
+        }
+        else
+        {
+            <h2 style="color:var(--texto-amarelo);font-size:1.2rem;text-align:center;margin-bottom:15px; font-weight: bold;">
+                @estagio.Nome.ToUpper()
+            </h2>
+
+            <!-- Imagem do Mapa -->
+            <div style="width: 100%; margin-bottom: 25px; display: flex; justify-content: center; background: #000; border: 2px solid var(--texto-vermelho); box-shadow: 0 0 15px rgba(255,0,0,0.3); border-radius: 4px; overflow: hidden;">
+                <img src="@estagio.ImagemFundo" style="max-width: 100%; max-height: 75vh; height: auto; image-rendering: pixelated; display: block;" />
+            </div>
+
+            <div style="max-width: 900px; margin: 0 auto 30px auto; display: flex; gap: 30px; flex-wrap: wrap; align-items: stretch; justify-content: center;">
+                <!-- Descrição -->
+                <div style="flex: 1 1 350px; background:rgba(13, 13, 13, 0.85);border:1px solid var(--texto-cinza);padding:20px;">
+                    <h3 style="color:var(--texto-amarelo);font-size:0.8rem;margin-bottom:15px; text-align: center;">▶ HISTÓRIA</h3>
+                    <p style="color:var(--texto-branco);font-size:0.8rem;line-height:1.8; margin: 0; text-align: center;">
+                        @estagio.Descricao
+                    </p>
+                </div>
+
+                <!-- Encontros (NPCs) -->
+                @if (estagio.Npcs.Any())
+                {
+                    <div style="flex: 1 1 350px; display: flex; flex-direction: column;">
+                        <h3 style="color:var(--texto-ciano);font-size:0.8rem;margin-bottom:15px; text-align: center;">▶ ENCONTROS</h3>
+                        
+                        <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1;">
+                            @foreach (var npc in estagio.Npcs)
+                            {
+                                <div style="background:rgba(0,255,255,0.05);border-left:4px solid var(--texto-ciano);padding:12px; border-radius: 0 4px 4px 0; height: 100%;">
+                                    <h4 style="color:var(--texto-ciano);font-size:0.75rem;margin:0 0 5px 0;">@npc.Nome</h4>
+                                    <p style="color:var(--texto-cinza);font-size:0.6rem;margin:0 0 8px 0;">@npc.Descricao</p>
+                                    <p style="color:var(--texto-branco);font-size:0.65rem;font-style:italic; line-height:1.4;">"@npc.Dialogo"</p>
+                                    
+                                    @if (npc.AjudaDisponivel)
+                                    {
+                                        <button class="neon-button" style="margin-top:10px;padding:5px 10px;font-size:0.55rem;"
+                                                @onclick="() => FalarComNpc(npc)">
+                                            [ AJUDAR MORADOR ]
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div style="text-align:center;">
+                @{
+                    bool souHost = !Estado.ModoOnline || Multiplayer.SalaAtual?.HostConnectionId == Multiplayer.MeuConnectionId;
+                }
+                @if (souHost)
+                {
+                    <button class="neon-button danger" style="padding:15px 30px;"
+                            @onclick="IniciarEncontroLocal">
+                        [ AVANÇAR PARA A CAMPANHA ]
+                    </button>
+                }
+                else
+                {
+                    <p style="color:var(--texto-cinza); font-size: 0.8rem;">AGUARDANDO O HOST INICIAR O COMBATE...</p>
+                }
+            </div>
+        }
+    }
+    else
+    {
+        <h1 style="color:var(--texto-verde);font-size:1.2rem;text-align:center;">
+            🏆 CAMPANHA CONCLUÍDA!
+        </h1>
+        <div style="text-align:center;margin-top:30px;">
+            <button class="neon-button" @onclick="() => Estado.IrPara(TelaAtiva.Menu)">
+                [ VOLTAR AO MENU ]
+            </button>
+        </div>
+    }
+</div>
+
+@code {
+    private bool exibindoCutscene = false;
+    private DungeonVTT.Core.Models.Estagio? estagioRenderizado;
+
+    protected override void OnInitialized()
+    {
+        Estado.OnChange += AoMudarEstado;
+        VerificarNovoEstagio();
+    }
+
+    public void Dispose() => Estado.OnChange -= AoMudarEstado;
+
+    private void AoMudarEstado()
+    {
+        VerificarNovoEstagio();
+        StateHasChanged();
+    }
+
+    private void VerificarNovoEstagio()
+    {
+        var estagioAtual = Estado.CampanhaAtual?.MapaAtual?.EstagioAtual;
+        if (estagioAtual != estagioRenderizado)
+        {
+            estagioRenderizado = estagioAtual;
+            if (estagioAtual != null && !string.IsNullOrEmpty(estagioAtual.VideoCutscene))
+            {
+                exibindoCutscene = true;
+            }
+            else
+            {
+                exibindoCutscene = false;
+            }
+        }
+    }
+
+    private void FalarComNpc(DungeonVTT.Core.Models.Npc npc)
+    {
+        npc.AjudaDisponivel = false;
+        
+        // Aplica descanso curto/cura no jogador
+        foreach (var jogador in Estado.Jogadores.Where(j => j.EstaVivo))
+        {
+            Estado.FazerDescansoCurto(jogador);
+        }
+    }
+
+    private void FinalizarCutscene()
+    {
+        exibindoCutscene = false;
+        StateHasChanged();
+    }
+
+    private void IniciarEncontroLocal()
+    {
+        Estado.IniciarEncontro();
+        // Em um sistema real, aqui notificaríamos o servidor via MultiplayerService
+        // para avançar os outros jogadores
+    }
+}

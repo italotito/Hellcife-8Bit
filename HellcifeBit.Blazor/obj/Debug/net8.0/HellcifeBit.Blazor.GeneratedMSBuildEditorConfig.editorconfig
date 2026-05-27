@@ -13,57 +13,65 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property._SupportedPlatformList = browser
 build_property.RootNamespace = HellcifeBit.Blazor
 build_property.RootNamespace = HellcifeBit.Blazor
-build_property.ProjectDir = T:\estudos\code\C#\HellcifeBit.Blazor\
+build_property.ProjectDir = C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = false
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = T:\estudos\code\C#\HellcifeBit.Blazor
+build_property.MSBuildProjectDirectory = C:\Users\italo\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/App.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/App.razor]
 build_metadata.AdditionalFiles.TargetPath = QXBwLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Layout/MainLayout.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Layout/MainLayout.razor]
 build_metadata.AdditionalFiles.TargetPath = TGF5b3V0XE1haW5MYXlvdXQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Pages/Combate.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Pages/Combate.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcQ29tYmF0ZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Pages/Index.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Pages/Historia.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSGlzdG9yaWEucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Pages/Index.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcSW5kZXgucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Pages/Resultado.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Pages/Resultado.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcUmVzdWx0YWRvLnJhem9y
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Pages/Selecao.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Pages/Selecao.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXNcU2VsZWNhby5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Shared/BarraHP.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Shared/BarraHP.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXEJhcnJhSFAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Shared/FichaMonstroCard.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Shared/FichaMonstroCard.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXEZpY2hhTW9uc3Ryb0NhcmQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Shared/FichaPersonagemCard.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Shared/FichaPersonagemCard.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXEZpY2hhUGVyc29uYWdlbUNhcmQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/Shared/PainelLog.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Shared/PainelInventario.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFBhaW5lbEludmVudGFyaW8ucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Shared/PainelLog.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFBhaW5lbExvZy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
 
-[T:/estudos/code/C\#/HellcifeBit.Blazor/_Imports.razor]
+[C:/Users/italo/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/_Imports.razor]
 build_metadata.AdditionalFiles.TargetPath = X0ltcG9ydHMucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 

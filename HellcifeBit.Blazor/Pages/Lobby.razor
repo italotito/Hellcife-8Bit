@@ -1,0 +1,271 @@
+@inject MultiplayerService Multiplayer
+@inject AuthClientService Auth
+@inject EstadoJogo Estado
+@inject NavigationManager Nav
+@implements IDisposable
+
+@if (!Multiplayer.Conectado)
+{
+    <div style="text-align:center; margin-top:50px;">
+        <h2 style="color:var(--texto-amarelo); font-size: 1rem; animation:piscar 1s infinite;">CONECTANDO AO SERVIDOR...</h2>
+    </div>
+}
+else if (Multiplayer.SalaAtual == null)
+{
+    <div class="painel" style="max-width: 600px; margin: 50px auto; text-align: center;">
+        <h2 style="color:var(--texto-verde); font-size:1.2rem; margin-bottom: 20px;">LOBBY MULTIPLAYER</h2>
+
+        @if (!string.IsNullOrEmpty(erroMensagem))
+        {
+            <div style="color:var(--texto-vermelho); margin-bottom: 15px; font-size: 0.7rem;">@erroMensagem</div>
+        }
+        
+        <p style="font-size: 0.6rem; color: var(--texto-ciano); margin-bottom: 30px;">
+            Olá, @meuApelido!
+        </p>
+
+        <div style="display:flex; justify-content:space-between; gap:20px;">
+            <div style="flex:1; border: 1px dashed var(--texto-verde); padding: 20px;">
+                <h3 style="color:var(--texto-verde); font-size:0.8rem; margin-bottom:15px;">NOVA SALA</h3>
+                <button class="neon-button" style="width:100%;" @onclick="CriarSala">
+                    [ CRIAR SALA ]
+                </button>
+            </div>
+            
+            <div style="flex:1; border: 1px dashed var(--texto-magenta); padding: 20px;">
+                <h3 style="color:var(--texto-magenta); font-size:0.8rem; margin-bottom:15px;">ENTRAR NA SALA</h3>
+                <input @bind="codigoSala" placeholder="CÓDIGO (EX: ABC12)" class="neon-input" style="width:100%; padding: 10px; background: transparent; border: 1px solid var(--texto-magenta); color: white; font-family: 'Press Start 2P', monospace; font-size: 0.6rem; margin-bottom:15px; text-align:center; text-transform:uppercase;" />
+                <button class="neon-button magic" style="width:100%;" @onclick="EntrarSala">
+                    [ ENTRAR ]
+                </button>
+            </div>
+        </div>
+
+        <div style="margin-top: 30px;">
+            <button class="neon-button danger" style="padding: 5px 10px; font-size: 0.55rem;" @onclick="VoltarMenu">
+                [ VOLTAR AO MENU ]
+            </button>
+        </div>
+    </div>
+}
+else
+{
+    var sala = Multiplayer.SalaAtual;
+    var meuJogador = sala.Jogadores.FirstOrDefault(j => j.ConnectionId == Multiplayer.MeuConnectionId);
+
+    @if (selecionandoPersonagem && meuJogador != null)
+    {
+        <h2 style="color:var(--texto-ciano);font-size:0.8rem;margin-top:30px;">▶ ESCOLHA SEU PERSONAGEM ONLINE</h2>
+        <div class="selecao-grid">
+            @foreach (var opcao in _opcoes)
+            {
+                <div class="card-selecao" @onclick="() => SelecionarClasse(opcao.Classe)">
+                    <img src="img/sprites/@(opcao.ImagemArquivo)?v=6" 
+                         style="width: 100%; max-width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px; image-rendering: pixelated;" 
+                         class="sprite-@(opcao.Classe.ToString().ToLower())"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                    <span class="emoji" style="display:none; font-size: 3rem; margin-bottom: 12px;">@opcao.Emoji</span>
+                    <div class="classe">@opcao.Nome</div>
+                    <div style="color:var(--texto-amarelo);font-size:0.6rem;margin-bottom:8px;">
+                        @opcao.Subtitulo
+                    </div>
+                    <div class="desc">@opcao.Desc</div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="max-width: 1000px; margin: 30px auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom: 2px dashed var(--texto-verde); padding-bottom: 15px; margin-bottom: 20px;">
+                <h2 style="color:var(--texto-verde); font-size:1.5rem; margin:0;">
+                    SALA: <span class="glitch-text" style="color:var(--texto-ciano);">@sala.Id</span>
+                </h2>
+                <div style="font-size: 0.7rem; color: var(--texto-amarelo);">
+                    @sala.Jogadores.Count / @sala.MaxJogadores JOGADORES
+                </div>
+            </div>
+
+            <div class="lobby-grid" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 30px;">
+                @for (int i = 0; i < sala.MaxJogadores; i++)
+                {
+                    var jogador = sala.Jogadores.FirstOrDefault(j => j.Slot == i);
+                    
+                    if (jogador != null)
+                    {
+                        var isEu = jogador.ConnectionId == Multiplayer.MeuConnectionId;
+                        var cardColor = jogador.Pronto ? "var(--texto-verde)" : "var(--texto-cinza)";
+                        
+                        <div class="painel" style="text-align:center; border-color: @cardColor; position: relative;">
+                            @if (jogador.IsHost)
+                            {
+                                <div style="position:absolute; top: 5px; right: 5px; font-size: 1.2rem;" title="HOST da Sala">👑</div>
+                            }
+                            
+                            <h3 style="color:var(--texto-branco); font-size:0.7rem; margin-bottom: 15px;">
+                                @jogador.Apelido @(isEu ? "(VOCÊ)" : "")
+                            </h3>
+
+                            @if (jogador.ClasseSelecionada != null)
+                            {
+                                <div style="height: 120px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                                    <img src="img/sprites/@(jogador.ClasseSelecionada.ToString().ToLower()).png" style="width:80px;height:80px;image-rendering:pixelated;" onerror="this.style.display='none';" />
+                                    <div style="color:var(--texto-ciano); font-size:0.6rem; margin-top:10px;">
+                                        @jogador.ClasseSelecionada.ToString().ToUpper()
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div style="height: 120px; display:flex; align-items:center; justify-content:center; color:var(--texto-cinza); font-size:0.6rem;">
+                                    ESCOLHENDO CLASSE...
+                                </div>
+                            }
+
+                            <div style="margin-top: 15px; font-size: 0.7rem; color: @cardColor;">
+                                @(jogador.Pronto ? "✅ PRONTO" : "⏳ AGUARDANDO")
+                            </div>
+
+                            @if (isEu)
+                            {
+                                <div style="margin-top: 15px;">
+                                    <button class="neon-button" style="padding:5px 10px; font-size:0.5rem; width:100%; border-color:var(--texto-amarelo); color:var(--texto-amarelo);" @onclick="TrocarPersonagem">
+                                        [ TROCAR CLASSE ]
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="painel" style="text-align:center; border: 1px dashed var(--texto-cinza); display:flex; align-items:center; justify-content:center; opacity: 0.5;">
+                            <div style="color:var(--texto-cinza); font-size:0.6rem; animation:piscar 2s infinite;">
+                                VAZIO
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+
+            <div style="text-align: center; margin-top: 40px; display:flex; gap:20px; justify-content:center;">
+                <button class="neon-button danger" @onclick="SairSala">
+                    [ SAIR DA SALA ]
+                </button>
+
+                @if (meuJogador != null && meuJogador.ClasseSelecionada != null)
+                {
+                    var isPronto = meuJogador.Pronto;
+                    <button class="neon-button @(isPronto ? "" : "magic")" @onclick="AlternarPronto">
+                        [ @(isPronto ? "NÃO ESTOU PRONTO" : "ESTOU PRONTO!") ]
+                    </button>
+                }
+
+                @if (meuJogador != null && meuJogador.IsHost)
+                {
+                    <button class="neon-button" style="@(sala.PodeIniciar ? "border-color:var(--texto-verde); color:var(--texto-verde); animation:pulso-selecao 2s infinite;" : "border-color:var(--texto-cinza); color:var(--texto-cinza); opacity:0.5;")"
+                            @onclick="IniciarCampanha" disabled="@(!sala.PodeIniciar)">
+                        [ INICIAR CAMPANHA ]
+                    </button>
+                }
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private string meuApelido = "";
+    private int? meuUsuarioId;
+    private string codigoSala = "";
+    private string erroMensagem = "";
+    private bool selecionandoPersonagem = true;
+
+    private readonly List<OpcaoPersonagem> _opcoes =
+    [
+        new(ClassePersonagem.Guerreiro, "🛡", "GUERREIRO", "FOR / CON", "Combate corpo a corpo. Alta vida e armadura pesada.", "guerreiro.png"),
+        new(ClassePersonagem.Mago, "🧙", "MAGO", "INT / SAB", "Mísseis Mágicos e Bola de Fogo. Frágil mas letal.", "mago.png"),
+        new(ClassePersonagem.Ladino, "🗡", "LADINO", "DES / INT", "Sorrateiro e ágil. Especialista em perícias.", "ladino.png"),
+        new(ClassePersonagem.Druida, "🌿", "DRUIDA", "SAB / CON", "Guardião da natureza. Magia e Forma Selvagem.", "druida.png"),
+        new(ClassePersonagem.Clerigo, "✝", "CLÉRIGO", "SAB / CAR", "Curandeiro divino e combatente com armadura pesada.", "Clerigo.png"),
+        new(ClassePersonagem.Paladino, "️⚔️", "PALADINO", "FOR / CAR", "Guerreiro sagrado. Cura e destrói com o poder divino.", "paladino.png"),
+        new(ClassePersonagem.Bardo, "🎵", "BARDO", "CAR / DES", "Magia e inspiração musical. Versátil e carismático.", "bardo.png"),
+        new(ClassePersonagem.Monge, "👊", "MONGE", "DES / SAB", "Mestre das artes marciais. Combate ágil e desarmado.", "monge.png"),
+        new(ClassePersonagem.Ranger, "🏹", "RANGER", "DES / SAB", "Explorador selvagem. Combate à distância e sobrevivência.", "ranger.png"),
+        new(ClassePersonagem.Feiticeiro, "✨", "FEITICEIRO", "CAR / CON", "Poder mágico inato. Magias flexíveis e metamagia.", "feiticeiro.png"),
+    ];
+
+    private record OpcaoPersonagem(
+        ClassePersonagem Classe, string Emoji,
+        string Nome, string Subtitulo, string Desc, string ImagemArquivo);
+
+    protected override async Task OnInitializedAsync()
+    {
+        meuApelido = await Auth.GetApelidoAsync() ?? "Jogador_" + new Random().Next(1000, 9999);
+        meuUsuarioId = await Auth.GetUsuarioIdAsync();
+
+        Multiplayer.OnSalaAtualizada += StateHasChanged;
+        Multiplayer.OnErro += MostrarErro;
+
+        var uri = new Uri(Nav.BaseUri);
+        // Assumindo que o servidor roda no mesmo endereço/porta em desenvolvimento
+        await Multiplayer.ConectarAsync($"{uri.Scheme}://{uri.Authority}/gamehub");
+    }
+
+    public void Dispose()
+    {
+        Multiplayer.OnSalaAtualizada -= StateHasChanged;
+        Multiplayer.OnErro -= MostrarErro;
+    }
+
+    private void MostrarErro(string erro)
+    {
+        erroMensagem = erro;
+        StateHasChanged();
+    }
+
+    private async Task CriarSala()
+    {
+        erroMensagem = "";
+        await Multiplayer.CriarSalaAsync(meuApelido, meuUsuarioId);
+        selecionandoPersonagem = true;
+    }
+
+    private async Task EntrarSala()
+    {
+        if (string.IsNullOrWhiteSpace(codigoSala)) return;
+        erroMensagem = "";
+        await Multiplayer.EntrarSalaAsync(codigoSala.ToUpper(), meuApelido, meuUsuarioId);
+        selecionandoPersonagem = true;
+    }
+
+    private async Task SelecionarClasse(ClassePersonagem classe)
+    {
+        await Multiplayer.SelecionarClasseAsync(classe);
+        selecionandoPersonagem = false;
+    }
+
+    private void TrocarPersonagem()
+    {
+        selecionandoPersonagem = true;
+    }
+
+    private async Task AlternarPronto()
+    {
+        await Multiplayer.AlternarProntoAsync();
+    }
+
+    private async Task IniciarCampanha()
+    {
+        await Multiplayer.IniciarCampanhaAsync();
+    }
+
+    private async Task SairSala()
+    {
+        await Multiplayer.SairDaSalaAsync();
+        Estado.IrPara(TelaAtiva.Menu);
+    }
+
+    private void VoltarMenu()
+    {
+        Estado.IrPara(TelaAtiva.Menu);
+    }
+}

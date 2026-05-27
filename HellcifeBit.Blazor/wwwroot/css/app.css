@@ -8,13 +8,16 @@
 /* ── Variáveis ────────────────────────────────────── */
 :root {
     --bg-color:        #0d0d0d;
-    --texto-verde:     #07ff10c0;
+    --texto-verde:     #07ff0f65;
+    --texto-verdeclaro: #39ff14;    
     --texto-vermelho:  #ff0000;
     --texto-rosa:      #ff007f;
     --texto-branco:    #ffffff;
+    --texto-laranja:   #ffaa34;
     --texto-cinza:     #555555;
     --texto-amarelo:   #ffd700;
     --texto-ciano:     #00ffff;
+    --texto-azul:       #0051ffe0;
     --texto-magenta:   #ff00ff;
     --texto-roxo:      #930effd3;
     --painel-bg:       rgba(13, 13, 13, 0.85);
@@ -234,9 +237,9 @@ footer {
     overflow-y: auto;
     background: #080808;
     border: 1px solid #222;
-    padding: 8px;
-    font-size: 0.6rem;
-    line-height: 1.9;
+    padding: 12px;
+    font-size: 0.8rem;
+    line-height: 2;
     text-align: left;
     scrollbar-color: var(--texto-verde) #111;
 }
@@ -289,10 +292,9 @@ footer {
         font-size: 1rem;
     }
 
-    .selecao-grid { gap: 12px; }
+    .selecao-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
 
     .card-selecao {
-        width: 160px;
         padding: 14px;
     }
 
@@ -306,14 +308,15 @@ footer {
         padding: 10px 14px;
     }
 
-    .log-combate { height: 160px; font-size: 0.55rem; }
+    .log-combate { height: 180px; font-size: 0.75rem; }
 }
 
 @media (max-width: 480px) {
     h1.titulo-principal { font-size: clamp(1.4rem, 10vw, 2.5rem); }
     h2.subtitulo { font-size: clamp(0.55rem, 4vw, 1rem); letter-spacing: 3px; }
 
-    .card-selecao { width: 140px; padding: 10px; font-size: 0.55rem; }
+    .selecao-grid { grid-template-columns: repeat(2, 1fr); }
+    .card-selecao { padding: 10px; font-size: 0.55rem; }
     .card-selecao .emoji { font-size: 1.8rem; }
 
     .arena-grid { gap: 8px; }
@@ -352,19 +355,17 @@ footer {
 
 /* ── Tela de Seleção ──────────────────────────────── */
 .selecao-grid {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 15px;
     margin: 30px auto;
-    max-width: 900px;
+    max-width: 1200px;
 }
 
 .card-selecao {
     background: var(--painel-bg);
     border: 2px solid var(--texto-verde);
-    padding: 20px;
-    width: 220px;
+    padding: 15px;
     cursor: pointer;
     transition: all 0.25s ease;
     text-align: center;
@@ -438,6 +439,7 @@ footer {
 .sprite-hero-img {
     width: 96px;
     height: 96px;
+    object-fit: contain;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
     animation: sprite-idle 2s ease-in-out infinite;
@@ -462,15 +464,15 @@ footer {
 }
 
 /* Cores de glow por classe */
-.sprite-guerreiro { --sprite-glow: var(--texto-verde); }
-.sprite-mago      { --sprite-glow: var(--texto-magenta); }
+.sprite-guerreiro { --sprite-glow: var(--texto-vermelho); }
+.sprite-mago      { --sprite-glow: var(--texto-azul)    ; }
 .sprite-ladino    { --sprite-glow: var(--texto-amarelo); }
-.sprite-druida    { --sprite-glow: #39ff14; }
-.sprite-clerigo   { --sprite-glow: #fff8dc; }
-.sprite-paladino  { --sprite-glow: var(--texto-amarelo); }
-.sprite-bardo     { --sprite-glow: var(--texto-ciano); }
-.sprite-monge     { --sprite-glow: #ff8c00; }
-.sprite-ranger    { --sprite-glow: #7cfc00; }
+.sprite-druida    { --sprite-glow: var(--texto-verdeclaro); }
+.sprite-clerigo   { --sprite-glow: var(--texto-amarelo); }
+.sprite-paladino  { --sprite-glow: var(--texto-laranja); }
+.sprite-bardo     { --sprite-glow: var(--texto-magenta); }
+.sprite-monge     { --sprite-glow: var(--texto-ciano); }
+.sprite-ranger    { --sprite-glow: var(--texto-verde); }
 .sprite-feiticeiro{ --sprite-glow: var(--texto-roxo); }
 
 /* Responsivo */
@@ -537,7 +539,7 @@ footer {
 .sprite-danificado { animation: shake 0.4s ease-out; }
 
 .glitch-text { animation: glitch 4s infinite; }
-/* Alias para compatibilidade com HTML original */
+/* Apelido para compatibilidade com HTML original */
 .glitch { animation: glitch 4s infinite; }
 
 /* ── Utilitários ──────────────────────────────────── */
@@ -549,3 +551,26 @@ footer {
 .text-cinza    { color: var(--texto-cinza); }
 .mt-0 { margin-top: 0; }
 .mb-0 { margin-bottom: 0; }
+
+/* ── Animação Rolagem de Dados ────────────────────────── */
+@keyframes shake-roll {
+    0% { transform: translate(0,0) rotate(0deg) scale(1); }
+    25% { transform: translate(-10px,-10px) rotate(-25deg) scale(1.1); }
+    50% { transform: translate(10px,-20px) rotate(25deg) scale(1.2); }
+    75% { transform: translate(-10px,-10px) rotate(-25deg) scale(1.1); }
+    100% { transform: translate(0,0) rotate(360deg) scale(1); }
+}
+
+.dado-animado {
+    display: inline-block;
+    animation: shake-roll 0.4s ease-in-out infinite;
+}
+
+.dado-idle {
+    display: inline-block;
+    transition: transform 0.2s;
+}
+
+.dado-idle:hover {
+    transform: scale(1.2) rotate(15deg);
+}

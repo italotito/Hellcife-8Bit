@@ -3,7 +3,7 @@ using DungeonVTT.Core.Enums;
 namespace DungeonVTT.Core.Interfaces;
 
 /// <summary>
-/// Contrato base para qualquer entidade que possa participar de combate.
+/// ContGabiru base para qualquer entidade que possa participar de combate.
 /// Tanto Personagem quanto Monstro implementam esta interface.
 /// </summary>
 public interface ICriatura
