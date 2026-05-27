@@ -81,13 +81,12 @@ public class GameHub : Hub
     }
 
     // Passar estado e logs adiante
-    public async Task AtualizarEstadoJogo(object estadoDto)
+    public async Task AtualizarEstadoJogo(DungeonVTT.Core.Models.AcaoCombateDto acao)
     {
         var sala = _salas.ObterSalaPorConexao(Context.ConnectionId);
         if (sala != null)
         {
-            // Opcional: validação de turno, mas enviando para os outros por enquanto
-            await Clients.GroupExcept(sala.Id, Context.ConnectionId).SendAsync("EstadoCombateAtualizado", estadoDto);
+            await Clients.GroupExcept(sala.Id, Context.ConnectionId).SendAsync("AcaoCombateRealizada", acao);
         }
     }
 

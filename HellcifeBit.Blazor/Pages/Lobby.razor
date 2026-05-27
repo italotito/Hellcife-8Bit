@@ -57,12 +57,19 @@ else
     {
         <h2 style="color:var(--texto-ciano);font-size:0.8rem;margin-top:30px;">▶ ESCOLHA SEU PERSONAGEM ONLINE</h2>
         <div class="selecao-grid">
-            @foreach (var c in Enum.GetValues<ClassePersonagem>())
+            @foreach (var opcao in _opcoes)
             {
-                <div class="card-selecao" @onclick="() => SelecionarClasse(c)">
-                    <img src="img/sprites/@(c.ToString().ToLower()).png" style="width:80px;height:80px;image-rendering:pixelated;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
-                    <span class="emoji" style="display:none; font-size: 2rem;">👤</span>
-                    <div class="classe">@c.ToString().ToUpper()</div>
+                <div class="card-selecao" @onclick="() => SelecionarClasse(opcao.Classe)">
+                    <img src="img/sprites/@(opcao.ImagemArquivo)?v=6" 
+                         style="width: 100%; max-width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px; image-rendering: pixelated;" 
+                         class="sprite-@(opcao.Classe.ToString().ToLower())"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+                    <span class="emoji" style="display:none; font-size: 3rem; margin-bottom: 12px;">@opcao.Emoji</span>
+                    <div class="classe">@opcao.Nome</div>
+                    <div style="color:var(--texto-amarelo);font-size:0.6rem;margin-bottom:8px;">
+                        @opcao.Subtitulo
+                    </div>
+                    <div class="desc">@opcao.Desc</div>
                 </div>
             }
         </div>
@@ -171,6 +178,24 @@ else
     private string codigoSala = "";
     private string erroMensagem = "";
     private bool selecionandoPersonagem = true;
+
+    private readonly List<OpcaoPersonagem> _opcoes =
+    [
+        new(ClassePersonagem.Guerreiro, "🛡", "GUERREIRO", "FOR / CON", "Combate corpo a corpo. Alta vida e armadura pesada.", "guerreiro.png"),
+        new(ClassePersonagem.Mago, "🧙", "MAGO", "INT / SAB", "Mísseis Mágicos e Bola de Fogo. Frágil mas letal.", "mago.png"),
+        new(ClassePersonagem.Ladino, "🗡", "LADINO", "DES / INT", "Sorrateiro e ágil. Especialista em perícias.", "ladino.png"),
+        new(ClassePersonagem.Druida, "🌿", "DRUIDA", "SAB / CON", "Guardião da natureza. Magia e Forma Selvagem.", "druida.png"),
+        new(ClassePersonagem.Clerigo, "✝", "CLÉRIGO", "SAB / CAR", "Curandeiro divino e combatente com armadura pesada.", "Clerigo.png"),
+        new(ClassePersonagem.Paladino, "️⚔️", "PALADINO", "FOR / CAR", "Guerreiro sagrado. Cura e destrói com o poder divino.", "paladino.png"),
+        new(ClassePersonagem.Bardo, "🎵", "BARDO", "CAR / DES", "Magia e inspiração musical. Versátil e carismático.", "bardo.png"),
+        new(ClassePersonagem.Monge, "👊", "MONGE", "DES / SAB", "Mestre das artes marciais. Combate ágil e desarmado.", "monge.png"),
+        new(ClassePersonagem.Ranger, "🏹", "RANGER", "DES / SAB", "Explorador selvagem. Combate à distância e sobrevivência.", "ranger.png"),
+        new(ClassePersonagem.Feiticeiro, "✨", "FEITICEIRO", "CAR / CON", "Poder mágico inato. Magias flexíveis e metamagia.", "feiticeiro.png"),
+    ];
+
+    private record OpcaoPersonagem(
+        ClassePersonagem Classe, string Emoji,
+        string Nome, string Subtitulo, string Desc, string ImagemArquivo);
 
     protected override async Task OnInitializedAsync()
     {

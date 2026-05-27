@@ -38,8 +38,11 @@ public class EstadoJogo
     public int UltimoXPGanho { get; private set; }
     public bool HouveLevelUp { get; private set; }
 
-    // ── Notificação de mudança para re-render do Blazor ───────────────────────
     public event Action? OnChange;
+    public event Action<DungeonVTT.Core.Models.AcaoCombateDto>? OnAcaoLocal;
+    public event Action<string>? OnLogLocal;
+    
+    private bool _processandoRede = false;
 
     public EstadoJogo()
     {
@@ -53,8 +56,7 @@ public class EstadoJogo
         
         Motor.AoRolar += rolagem => 
         {
-            // Registra todas as rolagens de dados no log de combate
-            AdicionarLog($"🎲 {rolagem}");
+            if (!_processandoRede) AdicionarLog($"🎲 {rolagem}");
         };
     }
 
@@ -81,6 +83,7 @@ public class EstadoJogo
 
     public void IniciarCampanha()
     {
+        ModoOnline = false;
         CampanhaAtual = CampanhaService.CriarCampanhaHellcife();
         Tela = TelaAtiva.Historia; // Mostrar a lore do mapa/estágio antes de lutar
         NotificarMudanca();
@@ -105,37 +108,42 @@ public class EstadoJogo
         {
             Tela = TelaAtiva.Menu; // Fim da campanha
         }
+        
+        if (ModoOnline && !_processandoRede)
+        {
+            OnAcaoLocal?.Invoke(new DungeonVTT.Core.Models.AcaoCombateDto { TipoAcao = DungeonVTT.Core.Models.TipoAcaoCombate.AvancarEstagio });
+        }
+
         NotificarMudanca();
     }
 
     public void IniciarEncontro()
     {
+        if (CampanhaAtual?.MapaAtual?.EstagioAtual == null) return;
+
         LogCombate.Clear();
         Inimigos.Clear();
 
-        if (CampanhaAtual?.MapaAtual?.EstagioAtual != null)
+        // Clona os inimigos via JSON para não alterar o template base da campanha
+        var inimigosBase = CampanhaAtual.MapaAtual.EstagioAtual.Inimigos;
+        foreach (var m in inimigosBase)
         {
-            // Clona os inimigos para que não altere a definição base
-            var inimigosBase = CampanhaAtual.MapaAtual.EstagioAtual.Inimigos;
-            foreach (var m in inimigosBase)
-            {
-                var clone = System.Text.Json.JsonSerializer.Deserialize<Monstro>(System.Text.Json.JsonSerializer.Serialize(m));
-                if (clone != null) Inimigos.Add(clone);
-            }
-        }
-        else
-        {
-            // Fallback
-            Inimigos.Add(Monstro.CriarGoblin());
-            Inimigos.Add(Monstro.CriarEsqueleto());
+            var clone = System.Text.Json.JsonSerializer.Deserialize<Monstro>(
+                System.Text.Json.JsonSerializer.Serialize(m));
+            if (clone != null) Inimigos.Add(clone);
         }
 
-        var participantes = new List<ICriatura>();
-        participantes.AddRange(Jogadores);
-        participantes.AddRange(Inimigos);
-
-        Combate.IniciarEncontro(participantes);
         Tela = TelaAtiva.Combate;
+        Combate.IniciarEncontro(Jogadores.Cast<ICriatura>().Concat(Inimigos));
+
+        if (ModoOnline && !_processandoRede)
+        {
+            OnAcaoLocal?.Invoke(new DungeonVTT.Core.Models.AcaoCombateDto
+            {
+                TipoAcao = DungeonVTT.Core.Models.TipoAcaoCombate.IniciarEncontro
+            });
+        }
+
         NotificarMudanca();
     }
 
@@ -148,8 +156,22 @@ public class EstadoJogo
         bool alvoEsquivando = alvo is Personagem pcAlvo && pcAlvo.Esquivando;
         if (alvoEsquivando) temDesvantagem = true;
 
+        var hpAntes = alvo.VidaAtual;
         var resultado = Combate.ResolverAtaque(atacante, alvo, dado, bonus, modDano, tipo,
             temVantagem: temVantagem, temDesvantagem: temDesvantagem);
+        var danoCausado = hpAntes - alvo.VidaAtual;
+
+        if (ModoOnline && !_processandoRede)
+        {
+            OnAcaoLocal?.Invoke(new DungeonVTT.Core.Models.AcaoCombateDto {
+                TipoAcao = DungeonVTT.Core.Models.TipoAcaoCombate.AtaqueNormal,
+                AtacanteId = atacante.Nome,
+                AlvoId = alvo.Nome,
+                DanoOuCura = Math.Max(0, danoCausado),
+                EhAcertoCritico = resultado == ResultadoAtaque.AcertoCritico,
+                EhErroCritico = resultado == ResultadoAtaque.ErroCritico
+            });
+        }
         
         // Se errou o ataque (Erro ou ErroCritico) e ainda está em combate, passa a vez automaticamente.
         if (Combate.EmCombate && (resultado == ResultadoAtaque.Erro || resultado == ResultadoAtaque.ErroCritico))
@@ -164,7 +186,20 @@ public class EstadoJogo
 
     public ResultadoMagia ConjurarFeitico(Personagem conjurador, Feitico feitico, int circulo, ICriatura? alvo = null)
     {
+        var hpAntes = alvo?.VidaAtual ?? 0;
         var resultado = Magia.Conjurar(conjurador, feitico, circulo, alvo);
+        
+        if (ModoOnline && !_processandoRede && alvo != null)
+        {
+            int dif = Math.Abs((alvo?.VidaAtual ?? 0) - hpAntes);
+            OnAcaoLocal?.Invoke(new DungeonVTT.Core.Models.AcaoCombateDto {
+                TipoAcao = feitico.Efeito == EfeitoFeitico.Cura ? DungeonVTT.Core.Models.TipoAcaoCombate.MagiaCura : DungeonVTT.Core.Models.TipoAcaoCombate.MagiaDano,
+                AtacanteId = conjurador.Nome,
+                AlvoId = alvo?.Nome,
+                DanoOuCura = dif
+            });
+        }
+
         FinalizarAcao();
         return resultado;
     }
@@ -179,6 +214,14 @@ public class EstadoJogo
     {
         try { Combate.FinalizarTurno(); }
         catch (InvalidOperationException) { }
+
+        if (ModoOnline && !_processandoRede)
+        {
+            OnAcaoLocal?.Invoke(new DungeonVTT.Core.Models.AcaoCombateDto {
+                TipoAcao = DungeonVTT.Core.Models.TipoAcaoCombate.FimDeTurno
+            });
+        }
+
 
         ProcessarFimDeCombate();
         NotificarMudanca();
@@ -237,18 +280,67 @@ public class EstadoJogo
         NotificarMudanca();
     }
 
-    public void ProcessarSincronizacaoCombate(object estadoDto)
+    public void ProcessarAcaoRede(DungeonVTT.Core.Models.AcaoCombateDto acao)
     {
-        // TODO: Sincronizar o estado vindo do SignalR
+        _processandoRede = true;
+
+        if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.FimDeTurno)
+        {
+            FinalizarTurno();
+        }
+        else if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.AvancarEstagio)
+        {
+            AvancarEstagio();
+        }
+        else if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.DescansoLongo)
+        {
+            FazerDescansoLongo();
+            // In online, if the host calls DescansoLongo and then AvancarEstagio, 
+            // the second packet handles AvancarEstagio. Wait! In Resultado.razor, 
+            // the button calls DescansoLongo but wait, the button in Resultado.razor 
+            // only calls DescansoLongo. Then how does it advance?
+            // Ah, wait! The user will click "Avançar" next.
+        }
+        else if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.IniciarEncontro)
+        {
+            IniciarEncontro();
+        }
+        else if (acao.AlvoId != null)
+        {
+            var alvo = Jogadores.Cast<ICriatura>().Concat(Inimigos).FirstOrDefault(c => c.Nome == acao.AlvoId);
+            if (alvo != null)
+            {
+                if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.MagiaCura || acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.DescansoCurto)
+                {
+                    alvo.VidaAtual = Math.Min(alvo.VidaMaxima, alvo.VidaAtual + acao.DanoOuCura);
+                }
+                else
+                {
+                    alvo.VidaAtual -= acao.DanoOuCura;
+                    if (alvo.VidaAtual <= 0 && alvo is Monstro m)
+                    {
+                        alvo.VidaAtual = 0; // garante que não fique negativo
+                    }
+                }
+            }
+        }
+        
+        _processandoRede = false;
         NotificarMudanca();
     }
 
     // ── Log ───────────────────────────────────────────────────────────────────
 
-    public void AdicionarLog(string mensagem)
+    public void AdicionarLog(string mensagem, bool isLocal = true)
     {
         LogCombate.Add(new EntradaLog(mensagem, DateTime.Now));
         if (LogCombate.Count > 200) LogCombate.RemoveAt(0);
+
+        if (ModoOnline && isLocal && !_processandoRede)
+        {
+            OnLogLocal?.Invoke(mensagem);
+        }
+
         NotificarMudanca();
     }
 

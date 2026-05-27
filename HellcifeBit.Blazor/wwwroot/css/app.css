@@ -237,9 +237,9 @@ footer {
     overflow-y: auto;
     background: #080808;
     border: 1px solid #222;
-    padding: 8px;
-    font-size: 0.6rem;
-    line-height: 1.9;
+    padding: 12px;
+    font-size: 0.8rem;
+    line-height: 2;
     text-align: left;
     scrollbar-color: var(--texto-verde) #111;
 }
@@ -308,7 +308,7 @@ footer {
         padding: 10px 14px;
     }
 
-    .log-combate { height: 160px; font-size: 0.55rem; }
+    .log-combate { height: 180px; font-size: 0.75rem; }
 }
 
 @media (max-width: 480px) {

@@ -1,4 +1,4 @@
-app = "hellcife-8bit-online"
+app = "hellcife-rpg"
 primary_region = "gru" # gru = São Paulo (Melhor latência para o Brasil)
 
 [build]

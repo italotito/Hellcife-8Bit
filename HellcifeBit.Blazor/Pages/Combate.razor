@@ -39,7 +39,7 @@
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
                     @foreach (var pc in Estado.Jogadores)
                     {
-                        <FichaPersonagemCard Pc="pc" />
+                        <FichaPersonagemCard Pc="pc" IsDanificado="@(pc.Nome == _alvoAnimacao)" />
                     }
                 </div>
             </div>
@@ -55,7 +55,7 @@
                 </div>
                 @foreach (var m in Estado.Inimigos.Where(i => i.EstaVivo))
                 {
-                    <FichaMonstroCard Monstro="m" />
+                    <FichaMonstroCard Monstro="m" IsDanificado="@(m.Nome == _alvoAnimacao)" />
                 }
             </div>
         </div>
@@ -325,14 +325,43 @@
 @code {
     @inject HellcifeBit.Blazor.Services.AuthClientService Auth
     private string meuApelido = "";
+    private string? _alvoAnimacao;
 
     protected override async Task OnInitializedAsync()
     {
         Estado.OnChange += StateHasChanged;
+        Estado.OnAcaoLocal += HandleAcaoRecebida;
+        Multiplayer.OnAcaoRecebida += HandleAcaoRecebida;
         meuApelido = await Auth.GetApelidoAsync() ?? "";
     }
     
-    public void Dispose() => Estado.OnChange -= StateHasChanged;
+    public void Dispose()
+    {
+        Estado.OnChange -= StateHasChanged;
+        Estado.OnAcaoLocal -= HandleAcaoRecebida;
+        Multiplayer.OnAcaoRecebida -= HandleAcaoRecebida;
+    }
+
+    private void HandleAcaoRecebida(DungeonVTT.Core.Models.AcaoCombateDto acao)
+    {
+        if (!string.IsNullOrEmpty(acao.AlvoId))
+        {
+            _ = DispararAnimacaoAsync(acao.AlvoId);
+        }
+    }
+
+    private async Task DispararAnimacaoAsync(string alvoId)
+    {
+        _alvoAnimacao = alvoId;
+        await InvokeAsync(StateHasChanged);
+        await Task.Delay(400);
+        
+        if (_alvoAnimacao == alvoId)
+        {
+            _alvoAnimacao = null;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
 
     // ── Ações do Jogador ──────────────────────────────────────────────────────
 

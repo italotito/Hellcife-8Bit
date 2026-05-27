@@ -16,10 +16,13 @@ public class MultiplayerService : IAsyncDisposable
 
     public event Action? OnSalaAtualizada;
     public event Action<string>? OnErro;
+    public event Action<AcaoCombateDto>? OnAcaoRecebida;
 
     public MultiplayerService(EstadoJogo estadoJogo)
     {
         _estadoJogo = estadoJogo;
+        _estadoJogo.OnAcaoLocal += async acao => await EnviarAcaoJogoAsync(acao);
+        _estadoJogo.OnLogLocal += async msg => await EnviarLogAsync(msg);
     }
 
     public async Task ConectarAsync(string url)
@@ -63,15 +66,15 @@ public class MultiplayerService : IAsyncDisposable
             _estadoJogo.IniciarCampanhaOnline(campanha);
         });
 
-        _connection.On<object>("EstadoCombateAtualizado", estadoDto =>
+        _connection.On<AcaoCombateDto>("AcaoCombateRealizada", acao =>
         {
-            // Sync logic
-            _estadoJogo.ProcessarSincronizacaoCombate(estadoDto);
+            OnAcaoRecebida?.Invoke(acao);
+            _estadoJogo.ProcessarAcaoRede(acao);
         });
 
         _connection.On<string>("LogCombate", mensagem =>
         {
-            _estadoJogo.AdicionarLog(mensagem);
+            _estadoJogo.AdicionarLog(mensagem, isLocal: false);
         });
 
         _connection.On<string>("ErroServidor", erro =>
@@ -121,11 +124,11 @@ public class MultiplayerService : IAsyncDisposable
         }
     }
 
-    public async Task EnviarAcaoJogoAsync(object acaoData)
+    public async Task EnviarAcaoJogoAsync(AcaoCombateDto acao)
     {
         if (_connection != null)
         {
-            await _connection.SendAsync("AtualizarEstadoJogo", acaoData);
+            await _connection.SendAsync("AtualizarEstadoJogo", acao);
         }
     }
 

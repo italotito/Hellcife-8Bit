@@ -3,7 +3,7 @@
     var _fichaClass = Pc.EstaMorto ? "ficha-card morto" : "ficha-card";
     var _classeNome = Pc.Classe.ToString().ToLower();
     var _glowClass  = "sprite-flutuante sprite-" + _classeNome;
-    var _imgClass   = _danificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
+    var _imgClass   = IsDanificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
 }
 
 @* Wrapper externo: deixa overflow visível para o sprite "sair" do card *@
@@ -58,8 +58,7 @@
 
 @code {
     [Parameter, EditorRequired] public Personagem Pc { get; set; } = null!;
-
-    private bool _danificado;
+    [Parameter] public bool IsDanificado { get; set; }
 
     private string StatusTexto =>
         Pc.EstaMorto    ? "☠ MORTO"   :
@@ -84,13 +83,4 @@
         ClassePersonagem.Feiticeiro => "🔮",
         _                           => "👤"
     };
-
-    public async Task AnimarDano()
-    {
-        _danificado = true;
-        StateHasChanged();
-        await Task.Delay(420);
-        _danificado = false;
-        StateHasChanged();
-    }
 }

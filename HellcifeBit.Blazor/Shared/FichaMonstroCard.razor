@@ -11,8 +11,9 @@
     
     @if (!string.IsNullOrEmpty(Monstro.ImagemArquivo))
     {
+        var _imgClass = IsDanificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
         <div class="sprite-flutuante">
-            <img class="sprite-hero-img"
+            <img class="@_imgClass"
                  style="filter: drop-shadow(0 0 8px var(--texto-vermelho)) drop-shadow(0 0 16px var(--texto-vermelho)) drop-shadow(0 8px 12px rgba(0,0,0,0.95)); @_bossImgStyle"
                  src="img/@(Monstro.ImagemArquivo)" 
                  alt="@Monstro.Nome" />
@@ -47,4 +48,5 @@
 
 @code {
     [Parameter, EditorRequired] public Monstro Monstro { get; set; } = null!;
+    [Parameter] public bool IsDanificado { get; set; }
 }
