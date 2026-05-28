@@ -93,6 +93,10 @@ public class GerenciadorSalas
         return _salas.Values.FirstOrDefault(s => s.Jogadores.Any(j => j.ConnectionId == connectionId));
     }
 
+    /// <summary>Retorna quantas salas estão ativas no momento (para o painel do GM).</summary>
+    public int ContarSalasAtivas() => _salas.Count;
+
+
     public void SelecionarPersonagem(string connectionId, ClassePersonagem classe)
     {
         var sala = ObterSalaPorConexao(connectionId);
