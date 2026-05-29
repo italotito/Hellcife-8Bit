@@ -294,6 +294,109 @@ public class Monstro : ICriatura, ITemAtributos
             new AcaoMonstro { Nome = "Aperto Sufocante", DadoDano = "1d20", ModificadorDano = 0, TipoDano = TipoDano.Concussao, BonusAtaque = 5, Descricao = "Efeito: Asfixia o jogador temporariamente." }
         }
     };
+
+    // ── Monstros do Ibura ──────────────────────────────────────────────────
+
+    public static Monstro CriarCachorroSelvagem() => new()
+    {
+        Nome = "Cachorro Selvagem",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/CachorroSelvagem.png",
+        VidaMaxima = 12, VidaAtual = 12, CR = 1,
+        Forca = 12, Destreza = 14, Constituicao = 10,
+        ClasseArmadura = 11, DadosDeVida = "2d6",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Mordida Raivosa", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Perfurante, BonusAtaque = 4 }
+        }
+    };
+
+    public static Monstro CriarMaquinaMusculacaoPossuida() => new()
+    {
+        Nome = "Máquina de Musculação Possuída",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/MaquinaPossuida.png",
+        VidaMaxima = 20, VidaAtual = 20, CR = 2,
+        Forca = 16, Destreza = 6, Constituicao = 14,
+        ClasseArmadura = 15, DadosDeVida = "3d8",
+        Imunidades = new() { TipoDano.Veneno, TipoDano.Psiquico },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Esmagamento de Peso", DadoDano = "1d10", ModificadorDano = 2, TipoDano = TipoDano.Concussao, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Cabo de Aço Chicote", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Cortante, BonusAtaque = 4 }
+        }
+    };
+
+    public static Monstro CriarMoradorZumbiIbura() => new()
+    {
+        Nome = "Zumbi do Ibura",
+        Tipo = "Morto-Vivo",
+        ImagemArquivo = "sprites/Monstros/MoradorZumbi3.png",
+        VidaMaxima = 22, VidaAtual = 22, CR = 2,
+        Forca = 13, Destreza = 6, Constituicao = 14,
+        ClasseArmadura = 8, DadosDeVida = "3d8",
+        Imunidades = new() { TipoDano.Veneno },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Garras Podres", DadoDano = "1d8", ModificadorDano = 1, TipoDano = TipoDano.Necrotico, BonusAtaque = 3 }
+        }
+    };
+
+    public static Monstro CriarNoiaDaLadeira() => new()
+    {
+        Nome = "Nóia da Ladeira",
+        Tipo = "Humanoide",
+        ImagemArquivo = "sprites/Monstros/NoiaDaLadeira.png",
+        VidaMaxima = 16, VidaAtual = 16, CR = 2,
+        Forca = 10, Destreza = 16, Constituicao = 10,
+        ClasseArmadura = 13, DadosDeVida = "2d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Navalhada", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Cortante, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Pedrada Certeira", DadoDano = "1d4", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4, Descricao = "Ataque à distância." }
+        }
+    };
+
+    public static Monstro CriarSombraHomemDePreto() => new()
+    {
+        Nome = "Sombra do Homem de Preto",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/HomemDePreto_NPC.png",
+        VidaMaxima = 80, VidaAtual = 80, CR = 4,
+        Forca = 14, Destreza = 16, Constituicao = 14,
+        Inteligencia = 16, Sabedoria = 14, Carisma = 18,
+        ClasseArmadura = 16, DadosDeVida = "6d10",
+        Resistencias = new() { TipoDano.Necrotico, TipoDano.Psiquico },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Ilusão Sombria", DadoDano = "1d12", ModificadorDano = 3, TipoDano = TipoDano.Psiquico, BonusAtaque = 6, Descricao = "Manipula a mente do alvo com visões do Mangue." },
+            new AcaoMonstro { Nome = "Toque Gélido", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Necrotico, BonusAtaque = 5 }
+        }
+    };
+
+    public static Monstro CriarHomemDePretoFormaInvertida() => new()
+    {
+        Nome = "Homem de Preto — Forma Invertida",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/HomemDePreto_Boss.png",
+        VidaMaxima = 200, VidaAtual = 200, CR = 7,
+        Forca = 18, Destreza = 14, Constituicao = 18,
+        Inteligencia = 18, Sabedoria = 16, Carisma = 20,
+        ClasseArmadura = 18, DadosDeVida = "12d10",
+        Resistencias = new() { TipoDano.Fogo, TipoDano.Gelo, TipoDano.Raio },
+        Imunidades = new() { TipoDano.Necrotico, TipoDano.Veneno },
+        ProficienciasSalvaguarda = new() { Atributo.Sabedoria, Atributo.Carisma, Atributo.Constituicao },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Mangue Invertido", DadoDano = "2d12", ModificadorDano = 4, TipoDano = TipoDano.Necrotico, BonusAtaque = 8, Descricao = "Invoca a energia do Mangue para atacar todos." },
+            new AcaoMonstro { Nome = "Pacto Sombrio", DadoDano = "1d10", ModificadorDano = 3, TipoDano = TipoDano.Psiquico, BonusAtaque = 7, Descricao = "Drena a vontade do alvo." },
+            new AcaoMonstro { Nome = "Garras do Abismo", DadoDano = "1d15", ModificadorDano = 5, TipoDano = TipoDano.Cortante, BonusAtaque = 7 }
+        },
+        AcoesBonus = new()
+        {
+            new AcaoMonstro { Nome = "Regeneração Sombria", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Necrotico, BonusAtaque = 0, Descricao = "Recupera HP a cada rodada." }
+        }
+    };
 }
 
 public class AcaoMonstro

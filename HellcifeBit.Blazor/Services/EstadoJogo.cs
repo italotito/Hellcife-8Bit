@@ -352,7 +352,7 @@ public class EstadoJogo
         NotificarMudanca();
     }
 
-    private void NotificarMudanca() => OnChange?.Invoke();
+    public void NotificarMudanca() => OnChange?.Invoke();
 
     private static Personagem CriarPersonagem(ClassePersonagem classe, string nome) => classe switch
     {
@@ -372,6 +372,6 @@ public class EstadoJogo
 
 // ── Value Objects ─────────────────────────────────────────────────────────────
 
-public enum TelaAtiva { Menu, Selecao, Historia, Combate, Resultado, Lobby, Login, Registro }
+public enum TelaAtiva { Menu, Selecao, Historia, Combate, Resultado, Lobby, Login, Registro, Minigame }
 
 public record EntradaLog(string Mensagem, DateTime Timestamp);

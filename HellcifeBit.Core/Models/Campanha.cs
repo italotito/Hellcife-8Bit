@@ -44,7 +44,15 @@ public class Estagio
     public string? VideoCutscene { get; set; }
     public List<Monstro> Inimigos { get; set; } = new();
     public List<Npc> Npcs { get; set; } = new();
+
+    /// <summary>Se true, esta fase é oculta e só aparece com condição especial.</summary>
+    public bool EhSecreto { get; set; } = false;
+
+    /// <summary>Se definido, esta fase tem um minigame em vez de combate.</summary>
+    public TipoMinigame? Minigame { get; set; }
 }
+
+public enum TipoMinigame { Domino }
 
 public class Npc
 {
@@ -53,3 +61,4 @@ public class Npc
     public string Dialogo { get; set; } = string.Empty;
     public bool AjudaDisponivel { get; set; } = true;
 }
+

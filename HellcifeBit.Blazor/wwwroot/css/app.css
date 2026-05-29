@@ -279,9 +279,12 @@ footer {
 }
 
 /* ── Responsividade ───────────────────────────────── */
+
+/* ── Tablet (768px e abaixo) ────────────────────────── */
 @media (max-width: 768px) {
     body { padding: 10px; }
 
+    /* Arena de combate → empilha verticalmente */
     .arena-grid {
         grid-template-columns: 1fr;
         grid-template-rows: auto auto auto;
@@ -292,11 +295,24 @@ footer {
         font-size: 1rem;
     }
 
-    .selecao-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    /* Grid de seleção → 3 colunas no tablet */
+    .selecao-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 20px auto;
+    }
 
     .card-selecao {
-        padding: 14px;
+        padding: 12px;
     }
+
+    .card-selecao img {
+        max-width: 100px !important;
+        height: 100px !important;
+    }
+
+    .card-selecao .classe { font-size: 0.6rem; }
+    .card-selecao .desc { font-size: 0.5rem; line-height: 1.6; }
 
     .sprite-img { width: 56px; height: 56px; }
     .sprite-preview { width: 72px; height: 72px; }
@@ -309,19 +325,128 @@ footer {
     }
 
     .log-combate { height: 180px; font-size: 0.75rem; }
+
+    /* Lobby grid → 2 colunas no tablet */
+    .lobby-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+    }
+
+    /* Botões do lobby e ações → empilha */
+    .lobby-botoes {
+        flex-direction: column !important;
+        align-items: center;
+    }
 }
 
+/* ── Celular (480px e abaixo) ────────────────────────── */
 @media (max-width: 480px) {
+    body { padding: 6px; }
+
     h1.titulo-principal { font-size: clamp(1.4rem, 10vw, 2.5rem); }
     h2.subtitulo { font-size: clamp(0.55rem, 4vw, 1rem); letter-spacing: 3px; }
 
-    .selecao-grid { grid-template-columns: repeat(2, 1fr); }
-    .card-selecao { padding: 10px; font-size: 0.55rem; }
-    .card-selecao .emoji { font-size: 1.8rem; }
+    /* Grid de seleção → 2 colunas no celular */
+    .selecao-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin: 15px auto;
+    }
 
+    .card-selecao {
+        padding: 8px;
+        font-size: 0.55rem;
+        line-height: 1.6;
+    }
+
+    .card-selecao img {
+        max-width: 64px !important;
+        height: 64px !important;
+        margin-bottom: 6px !important;
+    }
+
+    .card-selecao .emoji { font-size: 1.8rem; margin-bottom: 6px; }
+    .card-selecao .classe { font-size: 0.55rem; margin-bottom: 4px; }
+    .card-selecao .desc { font-size: 0.45rem; line-height: 1.5; }
+
+    /* Lobby grid → 2 colunas, mais compacto */
+    .lobby-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 8px !important;
+    }
+
+    .lobby-grid .painel {
+        padding: 10px !important;
+        font-size: 0.55rem;
+    }
+
+    .lobby-grid .painel img {
+        width: 56px !important;
+        height: 56px !important;
+    }
+
+    .lobby-grid .painel h3 { font-size: 0.55rem !important; }
+
+    /* Arena → mais compacta */
     .arena-grid { gap: 8px; }
-    .neon-button { font-size: 0.55rem; padding: 8px 10px; margin: 5px; }
+
+    /* Botões → menores e touch-friendly */
+    .neon-button {
+        font-size: 0.55rem;
+        padding: 10px 12px;
+        margin: 4px;
+        min-height: 44px; /* acessibilidade touch */
+    }
+
     .sprite-img { width: 48px; height: 48px; }
+
+    /* Fichas de personagem → menores */
+    .ficha-card { padding: 8px; font-size: 0.55rem; }
+    .ficha-nome { font-size: 0.65rem; }
+
+    /* HP bar → mais fina */
+    .hp-container { font-size: 0.55rem; }
+    .hp-label { min-width: 60px; }
+    .hp-valor { min-width: 45px; }
+
+    /* Log de combate */
+    .log-combate { height: 150px; font-size: 0.65rem; }
+
+    /* Painel geral */
+    .painel { padding: 10px; font-size: 0.6rem; }
+
+    /* Lobby entrada → empilha criar/entrar */
+    .lobby-entrada {
+        flex-direction: column !important;
+    }
+
+    /* Dominó → peças menores */
+    .domino-mesa { padding: 12px !important; }
+    .domino-peca {
+        padding: 4px 6px !important;
+        font-size: 0.55rem !important;
+    }
+}
+
+/* ── Celular muito pequeno (360px e abaixo) ──────────── */
+@media (max-width: 360px) {
+    .selecao-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+
+    .card-selecao {
+        padding: 6px;
+    }
+
+    .card-selecao img {
+        max-width: 48px !important;
+        height: 48px !important;
+    }
+
+    .card-selecao .desc { display: none; } /* esconde descrição em telas muito pequenas */
+
+    .neon-button { font-size: 0.5rem; padding: 8px 10px; }
 }
 
 /* ── Fichas de Personagem ─────────────────────────── */

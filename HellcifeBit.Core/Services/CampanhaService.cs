@@ -86,6 +86,99 @@ public class CampanhaService
         mapaIpsep.Estagios.Add(estagio4);
 
         campanha.Mapas.Add(mapaIpsep);
+
+        // ══════════════════════════════════════════════════════════════════════
+        // MAPA 2: IBURA — O Caminho do Oráculo
+        // ══════════════════════════════════════════════════════════════════════
+
+        var mapaIbura = new Mapa
+        {
+            Nome = "Mapa 2: Ibura — O Caminho do Oráculo",
+            Descricao = "O bairro do Ibura é denso, cheio de ladeiras e becos. Os moradores falam de um Oráculo que pode explicar o Mangue Invertido. Mas primeiro, a party precisa sobreviver às ruas."
+        };
+
+        // Ibura Área 1: SESI do Ibura
+        var iburaEstagio1 = new Estagio
+        {
+            Nome = "Área 1: SESI do Ibura",
+            Descricao = "O SESI do Ibura virou um campo de batalha. As máquinas de musculação ganharam vida e cachorros selvagens dominaram as quadras esportivas. Entre os equipamentos possuídos, vocês ouvem gritos de socorro.",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            VideoCutscene = "img/mapas/Cenas/Sesi-Monstros.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc { Nome = "Dona Lourdes", Descricao = "Zeladora do SESI, trêmula de medo.", Dialogo = "Pelo amor de Deus, tirem essas máquinas de cima de mim! Elas ganharam vida! E os cachorros da quadra tão loucos, mordendo tudo!" },
+                new Npc { Nome = "Gari Zé", Descricao = "Gari que presenciou tudo do começo.", Dialogo = "Eu vi quando começou... Uma fumaça preta saiu dos canos e tudo mudou. Vi um homem de preto andando calmamente no meio da confusão. Esse cara não é normal não!" }
+            },
+            Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { CriarCachorroSelvagem, CriarMaquinaMusculacaoPossuida })
+        };
+
+        // Ibura Área 2: Ladeira da UR-1
+        var iburaEstagio2 = new Estagio
+        {
+            Nome = "Área 2: Ladeira da UR-1",
+            Descricao = "A ladeira mais famosa do Ibura está infestada. Moradores zumbificados vagam pelas vielas enquanto nóias possuídos atacam qualquer um que passe. Jailson, um morador antigo, tenta se esconder atrás de uma banca de frutas.",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            VideoCutscene = "img/mapas/Cenas/Ibura-Ladeira.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc { Nome = "Jailson", Descricao = "Morador antigo do Ibura, sabe de tudo.", Dialogo = "Psiu, aqui! Escutem bem... Mais pra frente tem um cara de preto que anda oferecendo ajuda pros desesperados. Não confiem nele! E se quiserem descansar, procurem a casa de Flyer, lá na viela de trás. Ele é gente boa... estranho, mas gente boa." },
+                new Npc { Nome = "Tia Mércia", Descricao = "Vendedora de tapioca resiliente.", Dialogo = "Tá vendo esse caos? Eu continuo vendendo minha tapioca! Quer uma? Ajuda a recuperar as forças, viu?" }
+            },
+            Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { CriarMoradorZumbiIbura, CriarNoiaDaLadeira })
+        };
+
+        // Ibura Área 3: Encontro com o Homem de Preto
+        var iburaEstagio3 = new Estagio
+        {
+            Nome = "Área 3: Encontro com o Homem de Preto",
+            Descricao = "Num beco escuro entre as casas do Ibura, uma figura emerge da escuridão. O Homem de Preto. Seus olhos brilham com um verde doentio enquanto ele sorri de forma perturbadora.",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            Npcs = new List<Npc>
+            {
+                new Npc { Nome = "Homem de Preto", Descricao = "NPC misterioso e enganador. Algo nele é muito errado.", Dialogo = "Vocês estão procurando o Oráculo? Que engraçado... Eu posso levá-los até lá. Mas antes... preciso que me provem algo. Mostrem que são dignos!", AjudaDisponivel = false }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarSombraHomemDePreto()
+            }
+        };
+
+        // Ibura Área Secreta: Casa de Flyer (Checkpoint + Minigame Dominó)
+        var iburaEstagioSecreto = new Estagio
+        {
+            Nome = "🔒 Área Secreta: Casa de Flyer",
+            Descricao = "Escondida numa viela estreita, a casa de Flyer é um oásis de paz no meio do caos. Música de forró toca baixinho num rádio velho. Flyer recebe vocês com um sorriso largo e oferece descanso. Seu avô, Seu Aberbal, está sentado na mesa esperando um desafiante para uma partida de dominó.",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            EhSecreto = true,
+            Minigame = TipoMinigame.Domino,
+            Npcs = new List<Npc>
+            {
+                new Npc { Nome = "Flyer", Descricao = "Morador carismático do Ibura. Sempre de bom humor.", Dialogo = "Eiii, entrem! Podem descansar aqui. Comam, bebam, fiquem à vontade. Mas antes de saírem... meu avô Aberbal tá doido pra jogar um dominó. Se vocês vencerem ele, eu conto o segredo pra derrotar aquele cara de preto!" },
+                new Npc { Nome = "Seu Aberbal", Descricao = "Avô de Flyer. Mestre do dominó.", Dialogo = "Senta aí, rapaz! Faz tempo que ninguém tem coragem de jogar comigo. Vamos ver se tu aguentas! Se ganhar, eu te conto uma coisa que ninguém mais sabe sobre o Homem de Preto...", AjudaDisponivel = false }
+            },
+            Inimigos = new List<Monstro>() // Sem combate — é minigame
+        };
+
+        // Ibura Área 5: Boss Fight — Homem de Preto
+        var iburaEstagio5 = new Estagio
+        {
+            Nome = "Área 5: O Homem de Preto — Revelação",
+            Descricao = "O Homem de Preto revela sua verdadeira forma! Ele é uma criatura do Mangue Invertido, um arauto da destruição. A energia negra envolve tudo ao redor enquanto ele se transforma numa aberração sombria gigantesca.",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            Npcs = new List<Npc>(),
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarHomemDePretoFormaInvertida()
+            }
+        };
+
+        mapaIbura.Estagios.Add(iburaEstagio1);
+        mapaIbura.Estagios.Add(iburaEstagio2);
+        mapaIbura.Estagios.Add(iburaEstagio3);
+        mapaIbura.Estagios.Add(iburaEstagioSecreto);
+        mapaIbura.Estagios.Add(iburaEstagio5);
+
+        campanha.Mapas.Add(mapaIbura);
         
         return campanha;
     }
@@ -110,4 +203,11 @@ public class CampanhaService
     private static Monstro CriarPneuAmaldicoado() => Monstro.CriarPneuAmaldicoado();
     private static Monstro CriarMotorAmaldicoado() => Monstro.CriarMotorAmaldicoado();
     private static Monstro CriarMonstroMutanteTentaculoso() => Monstro.CriarMutanteTentaculoso();
+
+    // Ibura
+    private static Monstro CriarCachorroSelvagem() => Monstro.CriarCachorroSelvagem();
+    private static Monstro CriarMaquinaMusculacaoPossuida() => Monstro.CriarMaquinaMusculacaoPossuida();
+    private static Monstro CriarMoradorZumbiIbura() => Monstro.CriarMoradorZumbiIbura();
+    private static Monstro CriarNoiaDaLadeira() => Monstro.CriarNoiaDaLadeira();
 }
+

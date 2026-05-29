@@ -47,7 +47,7 @@
         <hr class="divisor" />
 
         <footer style="font-size:0.55rem;color:#333;margin-top:20px;">
-            <p>⚙ ENGINE: D&amp;D 5e | DESENVOLVIDO POR <a href="https://github.com/italotito" target="_blank" style="color:var(--texto-verde);">GWYBLEIDD</a> | 2026</p>
+            <p>⚙ ENGINE: D&amp;D 5e | DESENVOLVIDO POR <a href="https://github.com/italotito" target="_blank" style="color:var(--texto-roxo);">GWYBLEIDD</a> | 2026</p>
         </footer>
     </main>
 }
@@ -82,6 +82,11 @@ else if (Estado.Tela == TelaAtiva.Registro)
 else if (Estado.Tela == TelaAtiva.Lobby)
 {
     <Lobby />
+}
+else if (Estado.Tela == TelaAtiva.Minigame)
+{
+    <!-- ═══════ TELA MINIGAME ═══════ -->
+    <Domino />
 }
 
 @code {

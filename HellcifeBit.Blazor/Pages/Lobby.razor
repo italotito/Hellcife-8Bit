@@ -24,7 +24,7 @@ else if (Multiplayer.SalaAtual == null)
             Olá, @meuApelido!
         </p>
 
-        <div style="display:flex; justify-content:space-between; gap:20px;">
+        <div class="lobby-entrada" style="display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;">
             <div style="flex:1; border: 1px dashed var(--texto-verde); padding: 20px;">
                 <h3 style="color:var(--texto-verde); font-size:0.8rem; margin-bottom:15px;">NOVA SALA</h3>
                 <button class="neon-button" style="width:100%;" @onclick="CriarSala">
@@ -147,7 +147,7 @@ else
                 }
             </div>
 
-            <div style="text-align: center; margin-top: 40px; display:flex; gap:20px; justify-content:center;">
+            <div class="lobby-botoes" style="text-align: center; margin-top: 40px; display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
                 <button class="neon-button danger" @onclick="SairSala">
                     [ SAIR DA SALA ]
                 </button>

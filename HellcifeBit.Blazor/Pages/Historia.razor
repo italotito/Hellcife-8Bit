@@ -1,6 +1,7 @@
 @inject EstadoJogo Estado
 @inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 @implements IDisposable
+@using DungeonVTT.Core.Models
 
 <div style="max-width:1200px;margin:0 auto;">
     
@@ -71,16 +72,37 @@
                 }
             </div>
 
+            <!-- Botão para fase secreta (se houver próximo estágio secreto desbloqueado) -->
+            @if (faseSecretaDisponivel && !jaFoiParaSecreto)
+            {
+                <div style="text-align:center;margin-bottom:20px;">
+                    <button class="neon-button magic" style="padding:12px 25px;font-size:0.7rem;animation:piscar 2s infinite;"
+                            @onclick="IrParaFaseSecreta">
+                        🔓 [ EXPLORAR VIELA SECRETA ]
+                    </button>
+                </div>
+            }
+
             <div style="text-align:center;">
                 @{
                     bool souHost = !Estado.ModoOnline || Multiplayer.SalaAtual?.HostConnectionId == Multiplayer.MeuConnectionId;
                 }
                 @if (souHost)
                 {
-                    <button class="neon-button danger" style="padding:15px 30px;"
-                            @onclick="IniciarEncontroLocal">
-                        [ AVANÇAR PARA A CAMPANHA ]
-                    </button>
+                    @if (estagio.Minigame != null)
+                    {
+                        <button class="neon-button magic" style="padding:15px 30px;"
+                                @onclick="IniciarMinigame">
+                            [ 🎲 JOGAR DOMINÓ ]
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="neon-button danger" style="padding:15px 30px;"
+                                @onclick="IniciarEncontroLocal">
+                            [ AVANÇAR PARA A CAMPANHA ]
+                        </button>
+                    }
                 }
                 else
                 {
@@ -105,6 +127,8 @@
 @code {
     private bool exibindoCutscene = false;
     private DungeonVTT.Core.Models.Estagio? estagioRenderizado;
+    private bool faseSecretaDisponivel = false;
+    private bool jaFoiParaSecreto = false;
 
     protected override void OnInitialized()
     {
@@ -126,6 +150,8 @@
         if (estagioAtual != estagioRenderizado)
         {
             estagioRenderizado = estagioAtual;
+            jaFoiParaSecreto = false;
+
             if (estagioAtual != null && !string.IsNullOrEmpty(estagioAtual.VideoCutscene))
             {
                 exibindoCutscene = true;
@@ -133,6 +159,47 @@
             else
             {
                 exibindoCutscene = false;
+            }
+
+            // Verificar se o próximo estágio é secreto (Casa de Flyer)
+            VerificarFaseSecreta();
+        }
+    }
+
+    private void VerificarFaseSecreta()
+    {
+        faseSecretaDisponivel = false;
+        var mapa = Estado.CampanhaAtual?.MapaAtual;
+        if (mapa == null) return;
+
+        // Procura estágio secreto no mapa atual
+        var estagioAtualIdx = mapa.EstagioAtualIndex;
+        for (int i = estagioAtualIdx + 1; i < mapa.Estagios.Count; i++)
+        {
+            if (mapa.Estagios[i].EhSecreto)
+            {
+                faseSecretaDisponivel = true;
+                break;
+            }
+        }
+    }
+
+    private void IrParaFaseSecreta()
+    {
+        var mapa = Estado.CampanhaAtual?.MapaAtual;
+        if (mapa == null) return;
+
+        // Encontra o estágio secreto e navega até ele
+        for (int i = 0; i < mapa.Estagios.Count; i++)
+        {
+            if (mapa.Estagios[i].EhSecreto)
+            {
+                mapa.EstagioAtualIndex = i;
+                jaFoiParaSecreto = true;
+                estagioRenderizado = null; // força re-render
+                VerificarNovoEstagio();
+                Estado.NotificarMudanca();
+                break;
             }
         }
     }
@@ -157,7 +224,10 @@
     private void IniciarEncontroLocal()
     {
         Estado.IniciarEncontro();
-        // Em um sistema real, aqui notificaríamos o servidor via MultiplayerService
-        // para avançar os outros jogadores
+    }
+
+    private void IniciarMinigame()
+    {
+        Estado.IrPara(TelaAtiva.Minigame);
     }
 }

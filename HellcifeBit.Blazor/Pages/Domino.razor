@@ -1,0 +1,274 @@
+@inject EstadoJogo Estado
+
+<div class="painel" style="max-width:900px;margin:20px auto;padding:25px;">
+    <h2 style="color:var(--texto-amarelo);text-align:center;font-size:1.2rem;margin-bottom:20px;">
+        🎲 DOMINÓ — Você vs Seu Aberbal
+    </h2>
+
+    @if (jogoFinalizado)
+    {
+        <div style="text-align:center;margin:30px 0;">
+            @if (jogadorVenceu)
+            {
+                <h3 style="color:var(--texto-verde);font-size:1rem;animation:piscar 1s infinite 3;">🏆 VOCÊ VENCEU!</h3>
+                <p style="color:var(--texto-ciano);font-size:0.75rem;margin-top:15px;line-height:1.8;">
+                    Seu Aberbal sorri e diz: "Bom jogo, rapaz! Como prometido... O Homem de Preto tem medo de luz. 
+                    Quando ele se transformar, mire nos olhos. É a única parte dele que ainda é humana."
+                </p>
+                <p style="color:var(--texto-verde);font-size:0.7rem;margin-top:10px;">✨ Party curada completamente!</p>
+            }
+            else
+            {
+                <h3 style="color:var(--texto-vermelho);font-size:1rem;">💀 SEU ABERBAL VENCEU!</h3>
+                <p style="color:var(--texto-cinza);font-size:0.75rem;margin-top:15px;line-height:1.8;">
+                    "Hehe, falta prática, rapaz! Mas pode tentar de novo..."
+                </p>
+            }
+            <div style="display:flex;gap:15px;justify-content:center;margin-top:25px;">
+                @if (!jogadorVenceu)
+                {
+                    <button class="neon-button magic" @onclick="IniciarJogo">[ JOGAR NOVAMENTE ]</button>
+                }
+                <button class="neon-button" @onclick="Continuar">[ CONTINUAR AVENTURA ]</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- Placar -->
+        <div style="display:flex;justify-content:space-between;margin-bottom:20px;font-size:0.7rem;">
+            <div style="color:var(--texto-ciano);">VOCÊ: @pontosJogador pts | Peças: @maoJogador.Count</div>
+            <div style="color:var(--texto-vermelho);">ABERBAL: @pontosNPC pts | Peças: @maoNPC.Count</div>
+        </div>
+
+        <!-- Mesa de jogo -->
+        <div style="background:#1a0a00;border:2px solid #4a2a00;padding:20px;margin-bottom:20px;min-height:80px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;border-radius:8px;">
+            @if (mesa.Count == 0)
+            {
+                <span style="color:var(--texto-cinza);font-size:0.65rem;animation:piscar 2s infinite;">Aguardando primeira peça...</span>
+            }
+            else
+            {
+                @foreach (var peca in mesa)
+                {
+                    <div style="@EstiloPeca(false)">
+                        <span>@peca.Lado1</span><span style="color:#666;">|</span><span>@peca.Lado2</span>
+                    </div>
+                }
+            }
+        </div>
+
+        <!-- Pontas da mesa -->
+        @if (mesa.Count > 0)
+        {
+            <div style="text-align:center;font-size:0.65rem;color:var(--texto-cinza);margin-bottom:15px;">
+                Pontas: <span style="color:var(--texto-amarelo);">@pontaEsquerda</span> | <span style="color:var(--texto-amarelo);">@pontaDireita</span>
+            </div>
+        }
+
+        <!-- Mensagem do turno -->
+        <div style="text-align:center;margin-bottom:15px;">
+            @if (turnoJogador)
+            {
+                <p style="color:var(--texto-verde);font-size:0.7rem;animation:piscar 1.5s infinite;">▶ SUA VEZ! Clique numa peça para jogar.</p>
+            }
+            else
+            {
+                <p style="color:var(--texto-vermelho);font-size:0.7rem;animation:piscar 1s infinite;">⏳ Seu Aberbal está pensando...</p>
+            }
+        </div>
+
+        <!-- Mão do jogador -->
+        <div style="border-top:1px dashed var(--texto-cinza);padding-top:15px;">
+            <h3 style="color:var(--texto-ciano);font-size:0.7rem;margin-bottom:10px;">SUAS PEÇAS:</h3>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;">
+                @foreach (var peca in maoJogador)
+                {
+                    bool poderia = PodeJogar(peca);
+                    <div @onclick="() => JogarPeca(peca)" 
+                         style="@EstiloPeca(true) @(poderia && turnoJogador ? "border-color:var(--texto-verde);cursor:pointer;" : "opacity:0.5;cursor:not-allowed;")">
+                        <span>@peca.Lado1</span><span style="color:#666;">|</span><span>@peca.Lado2</span>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (turnoJogador && !maoJogador.Any(p => PodeJogar(p)))
+        {
+            <div style="text-align:center;margin-top:15px;">
+                <button class="neon-button danger" style="font-size:0.6rem;" @onclick="Passar">[ PASSAR A VEZ ]</button>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private record PecaDomino(int Lado1, int Lado2);
+
+    private List<PecaDomino> maoJogador = new();
+    private List<PecaDomino> maoNPC = new();
+    private List<PecaDomino> mesa = new();
+    private int pontaEsquerda = -1;
+    private int pontaDireita = -1;
+    private bool turnoJogador = true;
+    private bool jogoFinalizado = false;
+    private bool jogadorVenceu = false;
+    private int pontosJogador = 0;
+    private int pontosNPC = 0;
+    private Random rng = new();
+
+    protected override void OnInitialized()
+    {
+        IniciarJogo();
+    }
+
+    private void IniciarJogo()
+    {
+        jogoFinalizado = false;
+        jogadorVenceu = false;
+        mesa.Clear();
+        pontaEsquerda = -1;
+        pontaDireita = -1;
+        turnoJogador = true;
+
+        // Gera todas as 28 peças do dominó (0-0 até 6-6)
+        var todasPecas = new List<PecaDomino>();
+        for (int i = 0; i <= 6; i++)
+            for (int j = i; j <= 6; j++)
+                todasPecas.Add(new PecaDomino(i, j));
+
+        // Embaralha
+        var embaralhadas = todasPecas.OrderBy(_ => rng.Next()).ToList();
+
+        // Distribui 7 peças para cada
+        maoJogador = embaralhadas.Take(7).ToList();
+        maoNPC = embaralhadas.Skip(7).Take(7).ToList();
+
+        StateHasChanged();
+    }
+
+    private bool PodeJogar(PecaDomino peca)
+    {
+        if (mesa.Count == 0) return true;
+        return peca.Lado1 == pontaEsquerda || peca.Lado2 == pontaEsquerda ||
+               peca.Lado1 == pontaDireita || peca.Lado2 == pontaDireita;
+    }
+
+    private void ColocarNaMesa(PecaDomino peca, bool inversao = false)
+    {
+        var pecaFinal = inversao ? new PecaDomino(peca.Lado2, peca.Lado1) : peca;
+
+        if (mesa.Count == 0)
+        {
+            mesa.Add(pecaFinal);
+            pontaEsquerda = pecaFinal.Lado1;
+            pontaDireita = pecaFinal.Lado2;
+        }
+        else if (pecaFinal.Lado1 == pontaDireita)
+        {
+            mesa.Add(pecaFinal);
+            pontaDireita = pecaFinal.Lado2;
+        }
+        else if (pecaFinal.Lado2 == pontaDireita)
+        {
+            mesa.Add(new PecaDomino(pecaFinal.Lado2, pecaFinal.Lado1));
+            pontaDireita = pecaFinal.Lado1;
+        }
+        else if (pecaFinal.Lado2 == pontaEsquerda)
+        {
+            mesa.Insert(0, pecaFinal);
+            pontaEsquerda = pecaFinal.Lado1;
+        }
+        else if (pecaFinal.Lado1 == pontaEsquerda)
+        {
+            mesa.Insert(0, new PecaDomino(pecaFinal.Lado2, pecaFinal.Lado1));
+            pontaEsquerda = pecaFinal.Lado2;
+        }
+    }
+
+    private async Task JogarPeca(PecaDomino peca)
+    {
+        if (!turnoJogador || jogoFinalizado || !PodeJogar(peca)) return;
+
+        maoJogador.Remove(peca);
+        ColocarNaMesa(peca);
+        turnoJogador = false;
+
+        if (VerificarFimDeJogo()) return;
+
+        StateHasChanged();
+        await Task.Delay(1200); // Pausa para "pensar" do NPC
+
+        JogarNPC();
+        StateHasChanged();
+    }
+
+    private void Passar()
+    {
+        if (!turnoJogador || jogoFinalizado) return;
+        turnoJogador = false;
+
+        // NPC joga depois
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(1000);
+            await InvokeAsync(() =>
+            {
+                JogarNPC();
+                StateHasChanged();
+            });
+        });
+    }
+
+    private void JogarNPC()
+    {
+        var jogaveis = maoNPC.Where(p => PodeJogar(p)).ToList();
+        if (jogaveis.Count > 0)
+        {
+            var escolhida = jogaveis[rng.Next(jogaveis.Count)];
+            maoNPC.Remove(escolhida);
+            ColocarNaMesa(escolhida);
+        }
+        // NPC também pode passar se não tiver peça
+
+        if (!VerificarFimDeJogo())
+        {
+            turnoJogador = true;
+        }
+    }
+
+    private bool VerificarFimDeJogo()
+    {
+        bool jogadorSemPecas = maoJogador.Count == 0;
+        bool npcSemPecas = maoNPC.Count == 0;
+        bool ambosTrancados = !maoJogador.Any(p => PodeJogar(p)) && !maoNPC.Any(p => PodeJogar(p)) && mesa.Count > 0;
+
+        if (jogadorSemPecas || npcSemPecas || ambosTrancados)
+        {
+            jogoFinalizado = true;
+            pontosJogador = maoJogador.Sum(p => p.Lado1 + p.Lado2);
+            pontosNPC = maoNPC.Sum(p => p.Lado1 + p.Lado2);
+
+            // Menos pontos restantes = vencedor (ou quem bateu)
+            jogadorVenceu = jogadorSemPecas || pontosJogador < pontosNPC;
+
+            if (jogadorVenceu)
+            {
+                // Cura a party inteira como recompensa
+                Estado.FazerDescansoLongo();
+            }
+
+            StateHasChanged();
+            return true;
+        }
+        return false;
+    }
+
+    private void Continuar()
+    {
+        Estado.AvancarEstagio();
+    }
+
+    private string EstiloPeca(bool interativa) =>
+        $"display:inline-flex;gap:4px;align-items:center;padding:6px 10px;background:#2a1a00;border:2px solid {(interativa ? "var(--texto-amarelo)" : "#555")};color:white;font-family:'Press Start 2P',monospace;font-size:0.7rem;border-radius:4px;transition:all 0.2s;";
+}
