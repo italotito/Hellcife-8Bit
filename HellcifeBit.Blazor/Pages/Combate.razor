@@ -63,6 +63,33 @@
 
     <hr class="divisor" style="margin:16px 0;" />
 
+    @{
+        bool isHostLocal = !Estado.ModoOnline || (Multiplayer.SalaAtual?.Jogadores.FirstOrDefault(j => j.ConnectionId == Multiplayer.MeuConnectionId)?.IsHost == true);
+    }
+
+    @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Nome.Contains("Casa do Flyer") == true && Estado.Inimigos.Count == 0)
+    {
+        <div style="background: rgba(0, 50, 0, 0.8); border: 1px solid #0f0; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
+            <h3 style="color: #0f0; margin-bottom: 10px;">🏠 CHECKPOINT: CASA DO FLYER</h3>
+            <p style="color: #fff; font-size: 0.8rem; margin-bottom: 15px;">Todos os heróis recuperam 100% de HP. Aproveite para organizar o inventário!</p>
+            
+            <div style="margin-top: 15px; border: 1px dashed #0f0; padding: 15px; background: rgba(0,0,0,0.5);">
+                <h4 style="color: #0ff;">🎲 MINIGAME: DOMINÓ COM SEU ADERBAL</h4>
+                <p style="color: #ccc; font-size: 0.7rem; margin-bottom: 10px;">Ganhe a partida para receber recompensas Nível 4!</p>
+                @if (isHostLocal)
+                {
+                    <button class="neon-button magic" style="border-color:#0ff; color:#0ff;" @onclick="VencerDomino">
+                        [ HOST: VENCER O DOMINÓ ]
+                    </button>
+                }
+                else
+                {
+                    <p style="color: var(--texto-cinza); font-size: 0.6rem;">O Host está gerenciando a partida...</p>
+                }
+            </div>
+        </div>
+    }
+
     <!-- Ações do Jogador -->
     @if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcAtual)
     {
@@ -74,6 +101,13 @@
             var alvoAtual     = inimigosVivos.FirstOrDefault();
             
             <div class="acoes-grid">
+                @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Nome.Contains("Sesi") == true)
+                {
+                    <div style="grid-column: 1 / -1; margin-bottom:10px; padding:10px; border: 1px solid red; background:rgba(255,0,0,0.1);">
+                        <p style="color:red; font-size:0.6rem; margin:0; text-align:center;">🌊 MARÉ ALTA / ANOMALIA: Role testes de FUGA e RAC no chat!</p>
+                    </div>
+                }
+
             @if (_aguardandoRolagem)
             {
                 <div style="text-align:center; padding: 20px; width: 100%;">
@@ -410,6 +444,8 @@
     // Dano: dado da arma + mod Atributo (NÃO soma proficiência ao dano — PHB p.196)
     private void AtacarComArma(Personagem pc, ICriatura alvo)
     {
+        if (VerificarImunidadeBoss(alvo)) return;
+
         // ── Configuração da arma por classe (D&D 5e PHB p.149) ────────────────
         (string dado, Atributo atrib, TipoDano tipo) = pc.Classe switch
         {
@@ -472,15 +508,18 @@
 
     private void ConjurarMissil(Personagem pc, ICriatura alvo)
     {
+        if (VerificarImunidadeBoss(alvo)) return;
         Estado.ConjurarFeitico(pc, Feitico.MissilMagico(), circulo: 1, alvo: alvo);
     }
 
     private void ConjurarBola(Personagem pc, ICriatura alvo)
     {
+        if (VerificarImunidadeBoss(alvo)) return;
         Estado.ConjurarFeitico(pc, Feitico.BolaDeFogo(), circulo: 3, alvo: alvo);
     }
     private void ConjurarTruque(Personagem pc, ICriatura alvo, Feitico truqueBase)
     {
+        if (VerificarImunidadeBoss(alvo)) return;
         var truque = new Feitico
         {
             Nome = pc.Classe == ClassePersonagem.Clerigo ? "Chama Sagrada" :
@@ -521,6 +560,7 @@
 
     private void ExecutarAtaqueEspecial(Personagem pc, ICriatura alvo)
     {
+        if (VerificarImunidadeBoss(alvo)) return;
         if (pc.UsosHabilidadeEspecial <= 0) return;
         
         pc.UsosHabilidadeEspecial--;
@@ -649,6 +689,32 @@
         if (Estado.ModoOnline)
         {
             // Multiplayer.EnviarAcaoJogoAsync(...) could be used to sync combat end
+        }
+    }
+
+    private bool VerificarImunidadeBoss(ICriatura alvo)
+    {
+        if (alvo.Nome == "Homem de Preto")
+        {
+            var temMinions = Estado.Inimigos.Any(m => (m.Nome == "Eco de Lama" || m.Nome == "Raiz Parasita") && m.EstaVivo);
+            if (temMinions)
+            {
+                Estado.AdicionarLog("🛡️ O escudo arcano do Homem de Preto absorveu o ataque! Destrua os minions primeiro.");
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void VencerDomino()
+    {
+        Estado.AdicionarLog("🎲 O grupo venceu Seu Aderbal no Dominó! Recompensas Nível 4 entregues e HP restaurado!");
+        foreach (var pc in Estado.Jogadores)
+        {
+            pc.Curar(pc.VidaMaxima);
+            pc.AdicionarItem(new DungeonVTT.Core.ItemInstancia { Base = DungeonVTT.Core.ItemBase.CriarCaldoCanaMutante() });
+            pc.AdicionarItem(new DungeonVTT.Core.ItemInstancia { Base = DungeonVTT.Core.ItemBase.CriarOculosManguebeat() });
+            pc.AdicionarItem(new DungeonVTT.Core.ItemInstancia { Base = DungeonVTT.Core.ItemBase.CriarArmaNivel4(pc.Classe), Equipado = true });
         }
     }
 }

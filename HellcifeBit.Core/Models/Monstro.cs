@@ -294,6 +294,129 @@ public class Monstro : ICriatura, ITemAtributos
             new AcaoMonstro { Nome = "Aperto Sufocante", DadoDano = "1d20", ModificadorDano = 0, TipoDano = TipoDano.Concussao, BonusAtaque = 5, Descricao = "Efeito: Asfixia o jogador temporariamente." }
         }
     };
+
+    // ── MONSTROS MAPA 2 (IBURA) ────────────────────────────────────────────────
+    
+    // Área 1: Sesi
+    public static Monstro CriarMoradorInfectado() => new()
+    {
+        Nome = "Morador Infectado",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
+        VidaMaxima = 20, VidaAtual = 20, CR = 3,
+        ClasseArmadura = 11, DadosDeVida = "3d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Arranhão Infeccioso", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 4 } }
+    };
+
+    public static Monstro CriarMuricocaDengueMutante() => new()
+    {
+        Nome = "Muriçoca da Dengue Mutante",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/MuricocaDengue.png",
+        VidaMaxima = 20, VidaAtual = 20, CR = 3,
+        ClasseArmadura = 15, DadosDeVida = "3d6",
+        Vulnerabilidades = new() { TipoDano.Fogo, TipoDano.Frio, TipoDano.Radiante, TipoDano.Necrotico, TipoDano.Acido, TipoDano.Forca, TipoDano.Psiquico, TipoDano.Trovejante, TipoDano.Eletrico },
+        Acoes = new() { new AcaoMonstro { Nome = "Picada Venenosa", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Veneno, BonusAtaque = 6 } }
+    };
+
+    public static Monstro CriarCaramujoAbissal() => new()
+    {
+        Nome = "Caramujo Abissal",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/CaramujoAbissal.png",
+        VidaMaxima = 25, VidaAtual = 25, CR = 4,
+        ClasseArmadura = 16, DadosDeVida = "4d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Chicotada de Tentáculo", DadoDano = "1d5", ModificadorDano = 2, TipoDano = TipoDano.Veneno, BonusAtaque = 5 } }
+    };
+
+    public static Monstro CriarCaranguejoMangueAbissal() => new()
+    {
+        Nome = "Caranguejo do Mangue Abissal",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/CaranguejoMangue.png",
+        VidaMaxima = 35, VidaAtual = 35, CR = 3,
+        ClasseArmadura = 17, DadosDeVida = "4d10",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Pinça Blindada", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Concussao, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Olhar do Abismo", DadoDano = "1d10", ModificadorDano = 0, TipoDano = TipoDano.Psiquico, BonusAtaque = 4, Descricao = "Efeito: Exige teste de RAC." }
+        }
+    };
+
+    // Área 2: Ladeira
+    public static Monstro CriarGabiruMutanteVoador() => new()
+    {
+        Nome = "Gabiru Mutante Voador",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/GabiruMutanteVoador.png",
+        VidaMaxima = 25, VidaAtual = 25, CR = 4,
+        ClasseArmadura = 14, DadosDeVida = "4d6",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Mordida Venenosa", DadoDano = "1d4", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Raio Laser do Vazio", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Radiante, BonusAtaque = 6 }
+        }
+    };
+
+    public static Monstro CriarAberracaoDoVazio() => new()
+    {
+        Nome = "Aberração do Vazio",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/AberracaoVazio.png",
+        VidaMaxima = 35, VidaAtual = 35, CR = 4,
+        ClasseArmadura = 12, DadosDeVida = "4d10",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Mordida Voraz", DadoDano = "1d5", ModificadorDano = 2, TipoDano = TipoDano.Perfurante, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Ataque com Garras", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Cortante, BonusAtaque = 6 }
+        }
+    };
+
+    public static Monstro CriarColossoDoVazio() => new()
+    {
+        Nome = "Colosso do Vazio",
+        Tipo = "Monstruosidade",
+        ImagemArquivo = "sprites/Monstros/ColossoVazio.png",
+        VidaMaxima = 100, VidaAtual = 100, CR = 5,
+        ClasseArmadura = 15, DadosDeVida = "10d10",
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Esmagamento Enraizado", DadoDano = "1d10", ModificadorDano = 4, TipoDano = TipoDano.Concussao, BonusAtaque = 7 },
+            new AcaoMonstro { Nome = "Chicote do Vazio", DadoDano = "1d6", ModificadorDano = 0, TipoDano = TipoDano.Necrotico, BonusAtaque = 6, Descricao = "AoE: Exige teste de FUGA. Falha aplica status Enraizado." },
+            new AcaoMonstro { Nome = "Onda do Vazio", DadoDano = "1d10", ModificadorDano = 0, TipoDano = TipoDano.Psiquico, BonusAtaque = 6, Descricao = "Dano psíquico que atravessa defesas físicas." }
+        }
+    };
+
+    // Área 5: Boss
+    public static Monstro CriarEcoDeLama() => new()
+    {
+        Nome = "Eco de Lama",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/EcoDeLama.png",
+        VidaMaxima = 25, VidaAtual = 25, CR = 3,
+        ClasseArmadura = 11, DadosDeVida = "3d8",
+        Acoes = new() { new AcaoMonstro { Nome = "Toque Necrótico", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Necrotico, BonusAtaque = 5 } }
+    };
+
+    public static Monstro CriarRaizParasita() => new()
+    {
+        Nome = "Raiz Parasita",
+        Tipo = "Planta",
+        ImagemArquivo = "sprites/Monstros/RaizParasita.png",
+        VidaMaxima = 30, VidaAtual = 30, CR = 3,
+        ClasseArmadura = 13, DadosDeVida = "4d6",
+        Acoes = new() { new AcaoMonstro { Nome = "Prisão Terrestre", DadoDano = "1d4", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4, Descricao = "Exige teste de RAC." } }
+    };
+
+    public static Monstro CriarHomemDePreto() => new()
+    {
+        Nome = "Homem de Preto",
+        Tipo = "Mago",
+        ImagemArquivo = "sprites/Monstros/HomemDePreto.png",
+        VidaMaxima = 150, VidaAtual = 150, CR = 6,
+        ClasseArmadura = 16, DadosDeVida = "15d8",
+        Imunidades = new() { TipoDano.Acido, TipoDano.Concussao, TipoDano.Cortante, TipoDano.Eletrico, TipoDano.Fogo, TipoDano.Forca, TipoDano.Frio, TipoDano.Necrotico, TipoDano.Perfurante, TipoDano.Psiquico, TipoDano.Radiante, TipoDano.Trovejante, TipoDano.Veneno },
+        Acoes = new() { 
+            new AcaoMonstro { Nome = "Raio do Vazio", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Necrotico, BonusAtaque = 7, Descricao = "AoE: Onda de choque arcana. Teste de FUGA p/ metade do dano." },
+            new AcaoMonstro { Nome = "Raio de Pura Malícia", DadoDano = "1d15", ModificadorDano = 3, TipoDano = TipoDano.Radiante, BonusAtaque = 8, Descricao = "Foca no jogador com maior HP." }
+        }
+    };
 }
 
 public class AcaoMonstro

@@ -107,6 +107,97 @@ public class ItemBase
         Preco = 50,
         ImagemArquivo = "Pocao-Vida.png"
     };
+
+    // ── ITENS MAPA 2 (IBURA) ────────────────────────────────────────────────
+    
+    public static ItemBase CriarCaldoCanaMutante() => new ItemBase
+    {
+        Nome = "Caldo de Cana Mutante",
+        Descricao = "Recupera 50 HP instantaneamente e cura envenenamento.",
+        Tipo = TipoItem.Pocao,
+        Peso = 1.0m,
+        Preco = 150,
+        ImagemArquivo = "CaldoCana.png"
+    };
+
+    public static ItemBase CriarOculosManguebeat() => new ItemBase
+    {
+        Nome = "Óculos Escuros do Manguebeat",
+        Descricao = "Concede +2 em RAC (Sabedoria/Inteligência) e resistência a ilusões.",
+        Tipo = TipoItem.Equipamento, // Fallback se não tiver Acessorio
+        BonusCA = 0,
+        Peso = 0.2m,
+        Preco = 300,
+        ImagemArquivo = "OculosManguebeat.png"
+    };
+
+    public static ItemBase CriarArmaNivel4(ClassePersonagem classe)
+    {
+        string nomeArma = "Arma Nível 4";
+        string imagemArma = "../Armas/Espada-nivel-4.png";
+        string dadoDano = "1d12";
+        TipoDano tipo = TipoDano.Cortante;
+
+        switch (classe)
+        {
+            case ClassePersonagem.Guerreiro:
+            case ClassePersonagem.Paladino:
+                nomeArma = "Montante Abissal";
+                dadoDano = "2d6";
+                tipo = TipoDano.Cortante;
+                break;
+            case ClassePersonagem.Mago:
+            case ClassePersonagem.Feiticeiro:
+                nomeArma = "Cajado das Marés de Lodo";
+                dadoDano = "1d10";
+                tipo = TipoDano.Concussao;
+                break;
+            case ClassePersonagem.Ladino:
+                nomeArma = "Adaga Dente de Gabiru";
+                dadoDano = "1d8";
+                tipo = TipoDano.Perfurante;
+                break;
+            case ClassePersonagem.Clerigo:
+                nomeArma = "Maça Esmagadora de Carapaças";
+                dadoDano = "1d10";
+                tipo = TipoDano.Concussao;
+                break;
+            case ClassePersonagem.Druida:
+                nomeArma = "Bordão da Raiz Parasita";
+                dadoDano = "1d10";
+                tipo = TipoDano.Concussao;
+                break;
+            case ClassePersonagem.Bardo:
+                nomeArma = "Flauta do Eco Sombrio";
+                dadoDano = "1d10";
+                tipo = TipoDano.Concussao;
+                break;
+            case ClassePersonagem.Monge:
+                nomeArma = "Soqueiras de Quitina";
+                dadoDano = "1d10";
+                tipo = TipoDano.Concussao;
+                break;
+            case ClassePersonagem.Ranger:
+                nomeArma = "Arco do Caçador de Mangue";
+                dadoDano = "1d12";
+                tipo = TipoDano.Perfurante;
+                break;
+        }
+
+        return new ItemBase
+        {
+            Nome = nomeArma,
+            Descricao = "Uma arma lendária esculpida nas ladeiras do Ibura.",
+            Tipo = TipoItem.Arma,
+            Peso = 4.0m,
+            Preco = 500,
+            DadoDano = dadoDano,
+            TipoDanoArma = tipo,
+            AlcanceCurto = 5,
+            AlcanceLongo = 5,
+            ImagemArquivo = imagemArma
+        };
+    }
 }
 
 /// <summary>
