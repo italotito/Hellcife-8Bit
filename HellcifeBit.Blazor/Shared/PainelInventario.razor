@@ -31,6 +31,22 @@
                             {
                                 <button class="usar-btn" @onclick="() => UsarPocao(item)">USAR</button>
                             }
+                            else if (item.Base.Tipo == DungeonVTT.Core.Enums.TipoItem.Arma || 
+                                     item.Base.Tipo == DungeonVTT.Core.Enums.TipoItem.Armadura || 
+                                     item.Base.Tipo == DungeonVTT.Core.Enums.TipoItem.Capacete || 
+                                     item.Base.Tipo == DungeonVTT.Core.Enums.TipoItem.Capa || 
+                                     item.Base.Tipo == DungeonVTT.Core.Enums.TipoItem.Acessorio || 
+                                     item.Base.Tipo == DungeonVTT.Core.Enums.TipoItem.Municao)
+                            {
+                                @if (item.Equipado)
+                                {
+                                    <button class="usar-btn" style="background:#ff4444;" @onclick="() => Personagem.DesequiparItem(item)">TIRAR</button>
+                                }
+                                else
+                                {
+                                    <button class="usar-btn" style="background:#4488ff;" @onclick="() => Personagem.EquiparItem(item)">VISTA</button>
+                                }
+                            }
                         </div>
                     </div>
                 }
@@ -116,6 +132,8 @@
         grid-template-columns: repeat(3, 1fr);
         gap: 10px;
         padding: 15px;
+        max-height: 350px;
+        overflow-y: auto;
     }
 
     .inventario-slot {

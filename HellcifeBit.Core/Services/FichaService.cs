@@ -428,6 +428,12 @@ public class FichaService
     private static Personagem AdicionarItensIniciais(Personagem p)
     {
         p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarArmaInicial(p.Classe), Equipado = true });
+        if (p.Classe == ClassePersonagem.Ranger)
+        {
+            p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarFlechaSangrenta(), Quantidade = 10 });
+            p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarFlechaVenenosa(), Quantidade = 10, Equipado = true });
+        }
+        
         p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarPocaoCura(), Quantidade = 2 });
         return p;
     }

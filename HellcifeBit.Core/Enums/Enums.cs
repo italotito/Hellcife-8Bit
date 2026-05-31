@@ -62,6 +62,9 @@ public enum TipoItem
 {
     Arma,
     Armadura,
+    Capacete,
+    Capa,
+    Acessorio,
     Escudo,
     Pocao,
     Ferramenta,

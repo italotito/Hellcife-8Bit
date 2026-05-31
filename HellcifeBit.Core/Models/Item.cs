@@ -108,6 +108,55 @@ public class ItemBase
         ImagemArquivo = "Pocao-Vida.png"
     };
 
+    // ── ITENS DO SISTEMA DE LOOT (DROPS) ────────────────────────────────────
+
+    // --- Venda / Materiais ---
+    public static ItemBase CriarFioDeCobre() => new ItemBase { Nome = "Pedaço de Fio de Cobre", Descricao = "Um fio de cobre queimado, vale alguns trocados.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 5 };
+    public static ItemBase CriarDenteToxico() => new ItemBase { Nome = "Dente Tóxico de Rato", Descricao = "Dente sujo que exala veneno.", Tipo = TipoItem.Misc, Peso = 0.1m, Preco = 10 };
+    public static ItemBase CriarAsaCouroPodre() => new ItemBase { Nome = "Asa de Couro Podre", Descricao = "Pedaço de asa de um gabiru mutante.", Tipo = TipoItem.Misc, Peso = 0.2m, Preco = 10 };
+    public static ItemBase CriarTrombaSanguessuga() => new ItemBase { Nome = "Tromba Sanguessuga", Descricao = "Parte de uma muriçoca gigante.", Tipo = TipoItem.Tesouro, Peso = 0.2m, Preco = 15 };
+    public static ItemBase CriarIsqueiroQuebrado() => new ItemBase { Nome = "Isqueiro Quebrado", Descricao = "Ainda dá faísca.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 5 };
+    public static ItemBase CriarSprayVazio() => new ItemBase { Nome = "Spray de Pimenta Vazio", Descricao = "Lata amassada.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 2 };
+    public static ItemBase CriarRelogioFalsificado() => new ItemBase { Nome = "Relógio Falsificado", Descricao = "Parou às 3 da manhã.", Tipo = TipoItem.Tesouro, Peso = 0.2m, Preco = 20 };
+    public static ItemBase CriarPedacoCamisa() => new ItemBase { Nome = "Pedaço de Camisa de Time", Descricao = "Pano rasgado do Santa Cruz.", Tipo = TipoItem.Misc, Peso = 0.1m, Preco = 5 };
+    public static ItemBase CriarPedacoCarapaca() => new ItemBase { Nome = "Pedaço de Carapaça", Descricao = "Pedaço resistente de um crustáceo.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 15 };
+    public static ItemBase CriarGosmaFluorescente() => new ItemBase { Nome = "Gosma Fluorescente", Descricao = "Brilha no escuro.", Tipo = TipoItem.Tesouro, Peso = 0.5m, Preco = 25 };
+    public static ItemBase CriarLascaMadeira() => new ItemBase { Nome = "Lasca de Madeira Podre", Descricao = "Inútil na maioria das vezes.", Tipo = TipoItem.Tesouro, Peso = 0.2m, Preco = 3 };
+    public static ItemBase CriarLodoNecrotico() => new ItemBase { Nome = "Lodo Necrótico", Descricao = "Pedaço de lama solidificada que ainda pulsa.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 15 };
+    public static ItemBase CriarBorrachaDerretida() => new ItemBase { Nome = "Borracha Derretida", Descricao = "Cheira a asfalto quente.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 10 };
+    public static ItemBase CriarVelaIgnicao() => new ItemBase { Nome = "Vela de Ignição Velha", Descricao = "Peça enferrujada.", Tipo = TipoItem.Tesouro, Peso = 0.2m, Preco = 10 };
+    public static ItemBase CriarGarraMutante() => new ItemBase { Nome = "Garra Mutante", Descricao = "Afiada e perigosa.", Tipo = TipoItem.Misc, Peso = 0.3m, Preco = 20 };
+    public static ItemBase CriarPedacoTentaculo() => new ItemBase { Nome = "Pedaço de Tentáculo", Descricao = "Ainda se mexe.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 30 };
+    public static ItemBase CriarMoedaPrata() => new ItemBase { Nome = "Moeda de Prata Amassada", Descricao = "Dinheiro é dinheiro.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 10 };
+    public static ItemBase CriarOssoCalcinado() => new ItemBase { Nome = "Osso Calcinado", Descricao = "Resto de um esqueleto.", Tipo = TipoItem.Misc, Peso = 0.2m, Preco = 5 };
+    public static ItemBase CriarDenteOuroFalso() => new ItemBase { Nome = "Dente de Ouro Falso", Descricao = "Parece valer mais do que realmente vale.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 20 };
+
+    // --- Raros / Equipamentos / Consumíveis ---
+    public static ItemBase CriarGlandulaVeneno() => new ItemBase { Nome = "Glândula de Veneno", Descricao = "Pode ser arremessada para causar dano venenoso.", Tipo = TipoItem.Pocao, Peso = 0.2m, Preco = 50 };
+    public static ItemBase CriarOlhoLaser() => new ItemBase { Nome = "Olho Laser Quebrado", Descricao = "Pode ter algum uso arcano.", Tipo = TipoItem.Misc, Peso = 0.2m, Preco = 60 };
+    public static ItemBase CriarSangueMutante() => new ItemBase { Nome = "Frasco de Sangue Mutante", Descricao = "Recupera 10 HP, mas pode causar enjoo.", Tipo = TipoItem.Pocao, Peso = 0.3m, Preco = 30 };
+    public static ItemBase CriarPocaoCuraPequena() => new ItemBase { Nome = "Poção de Cura Pequena", Descricao = "Restaura 1d4+1 HP.", Tipo = TipoItem.Pocao, Peso = 0.3m, Preco = 25 };
+    public static ItemBase CriarFacaSerra() => new ItemBase { Nome = "Faca de Serra Enferrujada", Descricao = "Arma precária.", Tipo = TipoItem.Arma, DadoDano = "1d4", TipoDanoArma = TipoDano.Cortante, Peso = 0.5m, Preco = 15 };
+    public static ItemBase CriarSapatoConga() => new ItemBase { Nome = "Sapato Conga Rasgado", Descricao = "+1 em testes de Fuga.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 30 };
+    public static ItemBase CriarMucoPantano() => new ItemBase { Nome = "Muco do Pântano", Descricao = "Pomada asquerosa que cura queimaduras.", Tipo = TipoItem.Pocao, Peso = 0.2m, Preco = 40 };
+    public static ItemBase CriarPincaEsmagadora() => new ItemBase { Nome = "Pinça Esmagadora", Descricao = "Arma improvisada potente.", Tipo = TipoItem.Arma, DadoDano = "1d6", TipoDanoArma = TipoDano.Concussao, Peso = 3.0m, Preco = 60 };
+    public static ItemBase CriarOlhoCosmico() => new ItemBase { Nome = "Olho Cósmico", Descricao = "Acessório: +1 RAC.", Tipo = TipoItem.Misc, Peso = 0.1m, Preco = 80 };
+    public static ItemBase CriarConchaProtetora() => new ItemBase { Nome = "Concha Espiral Protetora", Descricao = "Escudo natural.", Tipo = TipoItem.Escudo, BonusCA = 2, Peso = 4.0m, Preco = 70 };
+    public static ItemBase CriarCipoEstrangulador() => new ItemBase { Nome = "Cipó Estrangulador", Descricao = "Pode imobilizar alvos temporariamente.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 40 };
+    public static ItemBase CriarLamaSolidificada() => new ItemBase { Nome = "Lama Solidificada", Descricao = "Arma de arremesso.", Tipo = TipoItem.Arma, DadoDano = "1d4", TipoDanoArma = TipoDano.Concussao, AlcanceCurto = 20, AlcanceLongo = 60, EhArmaDeDistancia = true, Peso = 0.5m, Preco = 20 };
+    public static ItemBase CriarCalotaCortante() => new ItemBase { Nome = "Calota Cortante", Descricao = "Usada como chakram.", Tipo = TipoItem.Arma, DadoDano = "1d6", TipoDanoArma = TipoDano.Cortante, AlcanceCurto = 20, AlcanceLongo = 60, EhArmaDeDistancia = true, Peso = 1.0m, Preco = 30 };
+    public static ItemBase CriarOleoToxico() => new ItemBase { Nome = "Óleo Tóxico", Descricao = "Consumível: pode ser ateado fogo.", Tipo = TipoItem.Pocao, Peso = 0.5m, Preco = 50 };
+    public static ItemBase CriarFragmentoRealidade() => new ItemBase { Nome = "Fragmento de Realidade", Descricao = "Item estranho e muito valioso.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 200 };
+    public static ItemBase CriarCerebroSombrio() => new ItemBase { Nome = "Cérebro Sombrio", Descricao = "Restaura usos de habilidades arcanas.", Tipo = TipoItem.Pocao, Peso = 0.5m, Preco = 150 };
+    public static ItemBase CriarCaniveteCego() => new ItemBase { Nome = "Canivete Cego", Descricao = "Mal corta pão.", Tipo = TipoItem.Arma, DadoDano = "1d3", TipoDanoArma = TipoDano.Cortante, Peso = 0.2m, Preco = 5 };
+
+    // --- Boss Drops (Épicos) ---
+    public static ItemBase CriarSacoVazio() => new ItemBase { Nome = "Saco do Vazio", Descricao = "Material mágico essencial para rituais.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 300 };
+    public static ItemBase CriarAmuletoTentaculos() => new ItemBase { Nome = "Amuleto dos Tentáculos", Descricao = "+2 em rolagens de Ataque.", Tipo = TipoItem.Misc, Peso = 0.2m, Preco = 400 };
+    public static ItemBase CriarRaizApocalipse() => new ItemBase { Nome = "Raiz do Apocalipse", Descricao = "Arma Nível 4.", Tipo = TipoItem.Arma, DadoDano = "1d12", TipoDanoArma = TipoDano.Concussao, Peso = 5.0m, Preco = 500 };
+    public static ItemBase CriarCascaOgroide() => new ItemBase { Nome = "Casca Ogroide", Descricao = "Concede +3 HP Máximo.", Tipo = TipoItem.Misc, Peso = 1.0m, Preco = 350 };
+    public static ItemBase CriarChaveQG() => new ItemBase { Nome = "Chave do Quartel-General", Descricao = "Abre portas seladas do Museu de Arte do Nordeste.", Tipo = TipoItem.Misc, Peso = 0.1m, Preco = 1000 };
+
     // ── ITENS MAPA 2 (IBURA) ────────────────────────────────────────────────
     
     public static ItemBase CriarCaldoCanaMutante() => new ItemBase
@@ -124,12 +173,16 @@ public class ItemBase
     {
         Nome = "Óculos Escuros do Manguebeat",
         Descricao = "Concede +2 em RAC (Sabedoria/Inteligência) e resistência a ilusões.",
-        Tipo = TipoItem.Equipamento, // Fallback se não tiver Acessorio
+        Tipo = TipoItem.Acessorio,
         BonusCA = 0,
         Peso = 0.2m,
         Preco = 300,
         ImagemArquivo = "OculosManguebeat.png"
     };
+
+    public static ItemBase CriarFlechaSangrenta() => new ItemBase { Nome = "Flecha Sangrenta", Descricao = "Munição de Ranger. Aplica o status Sangrando no alvo.", Tipo = TipoItem.Municao, Peso = 0.05m, Preco = 10, ImagemArquivo = "Mochila.png" };
+    public static ItemBase CriarFlechaVenenosa() => new ItemBase { Nome = "Flecha Venenosa", Descricao = "Munição de Ranger. Aplica o status Envenenado no alvo.", Tipo = TipoItem.Municao, Peso = 0.05m, Preco = 10, ImagemArquivo = "Mochila.png" };
+    public static ItemBase CriarFlechaLetargica() => new ItemBase { Nome = "Flecha Letárgica", Descricao = "Munição de Ranger. Aplica letargia (Atordoado).", Tipo = TipoItem.Municao, Peso = 0.05m, Preco = 15, ImagemArquivo = "Mochila.png" };
 
     public static ItemBase CriarArmaNivel4(ClassePersonagem classe)
     {

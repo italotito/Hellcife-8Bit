@@ -402,21 +402,23 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
 
     private void RecalcularCA()
     {
-        // FIX: respeita LimiteDestreza da armadura equipada
-        // Armadura leve  → sem limite (null)
-        // Armadura média → máximo +2
-        // Armadura pesada → 0 (não usa ModDes)
-        var armadura = _inventario
-            .FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Armadura);
+        var armadura = ArmaduraEquipada;
+        var capacete = CapaceteEquipado;
+        var capa = CapaEquipada;
+        var escudo = Inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Escudo);
 
+        int caArmadura = armadura != null ? armadura.Base.BonusCA : CABase;
         int modDes = ModDestreza;
+        
         if (armadura?.Base.LimiteDestreza.HasValue == true)
             modDes = Math.Min(modDes, armadura.Base.LimiteDestreza.Value);
 
-        int bonusMagico = armadura?.BonusMagico ?? 0;
+        int bonusExtra = (escudo != null ? escudo.Base.BonusCA : (UsaEscudo ? 2 : 0))
+                       + (capacete != null ? capacete.Base.BonusCA : 0)
+                       + (capa != null ? capa.Base.BonusCA : 0)
+                       + (armadura?.BonusMagico ?? 0);
 
-        ClasseArmadura = CABase + modDes + (UsaEscudo ? 2 : 0) + bonusMagico;
-        // Nota: SetField já notifica via setter privado de ClasseArmadura — sem notificação dupla.
+        ClasseArmadura = caArmadura + modDes + bonusExtra;
     }
 
     private void RecalcularVidaMaxima()
@@ -530,6 +532,13 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
     [JsonIgnore]
     public IReadOnlyList<ItemInstancia> Inventario => _inventario.AsReadOnly();
 
+    [JsonIgnore] public ItemInstancia? ArmaEquipada => _inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Arma);
+    [JsonIgnore] public ItemInstancia? ArmaduraEquipada => _inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Armadura);
+    [JsonIgnore] public ItemInstancia? CapaceteEquipado => _inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Capacete);
+    [JsonIgnore] public ItemInstancia? CapaEquipada => _inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Capa);
+    [JsonIgnore] public ItemInstancia? AcessorioEquipado => _inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Acessorio);
+    [JsonIgnore] public ItemInstancia? MunicaoEquipada => _inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Municao);
+
     /// <summary>Usado exclusivamente pela serialização JSON. Use Inventario para leitura.</summary>
     [JsonPropertyName("Inventario")]
     public List<ItemInstancia> InventarioJson
@@ -544,17 +553,41 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
 
     public void AdicionarItem(ItemInstancia item)
     {
+        // Se empilhável, tenta agrupar
+        if (item.Base.Tipo is TipoItem.Pocao or TipoItem.Municao or TipoItem.Ferramenta or TipoItem.Tesouro or TipoItem.Misc)
+        {
+            var existente = _inventario.FirstOrDefault(i => i.Base.Id == item.Base.Id);
+            if (existente != null)
+            {
+                existente.Quantidade += item.Quantidade;
+                OnPropertyChanged(nameof(Inventario));
+                return;
+            }
+        }
         _inventario.Add(item);
         OnPropertyChanged(nameof(Inventario));
-        OnPropertyChanged(nameof(PesoTotal));
-        OnPropertyChanged(nameof(EstaEncumbered));
-        if (item.Equipado && item.Base.Tipo == TipoItem.Armadura)
-            RecalcularCA(); // FIX: atualiza CA ao equipar armadura
     }
 
-    public bool RemoverItem(Guid itemInstanciaId)
+    public void EquiparItem(ItemInstancia item)
     {
-        var item = _inventario.FirstOrDefault(i => i.Id == itemInstanciaId);
+        var slotAntigo = _inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == item.Base.Tipo && i.Id != item.Id);
+        if (slotAntigo != null) slotAntigo.Equipado = false;
+        
+        item.Equipado = true;
+        RecalcularCA();
+        OnPropertyChanged(nameof(Inventario));
+    }
+
+    public void DesequiparItem(ItemInstancia item)
+    {
+        item.Equipado = false;
+        RecalcularCA();
+        OnPropertyChanged(nameof(Inventario));
+    }
+
+    public bool RemoverItem(Guid instanciaId)
+    {
+        var item = _inventario.FirstOrDefault(i => i.Id == instanciaId);
         if (item is null) return false;
         bool eraArmadura = item.Equipado && item.Base.Tipo == TipoItem.Armadura;
         _inventario.Remove(item);

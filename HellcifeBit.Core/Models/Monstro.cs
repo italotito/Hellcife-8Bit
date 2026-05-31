@@ -102,6 +102,24 @@ public class Monstro : ICriatura, ITemAtributos
     public void RemoverCondicao(CondicaoStatus c) => _condicoes.Remove(c);
     public bool TemCondicao(CondicaoStatus c) => _condicoes.Contains(c);
 
+    // ── Loot ──────────────────────────────────────────────────────────────────
+    public List<LootDrop> TabelaLoot { get; set; } = new();
+    public List<ItemInstancia> LootGerado { get; set; } = new();
+    public bool FoiSaqueado { get; set; } = false;
+
+    public List<ItemInstancia> GerarLoot()
+    {
+        var itensGerados = new List<ItemInstancia>();
+        foreach (var drop in TabelaLoot)
+        {
+            if (Random.Shared.Next(1, 101) <= drop.ChanceDrop)
+            {
+                itensGerados.Add(new ItemInstancia { Base = drop.ItemFactory() });
+            }
+        }
+        return itensGerados;
+    }
+
     // ── ICriatura ─────────────────────────────────────────────────────────────
 
     public void ReceberDano(int quantidade, TipoDano tipo)
@@ -112,7 +130,14 @@ public class Monstro : ICriatura, ITemAtributos
         else if (Resistencias.Contains(tipo)) quantidade = quantidade / 2;
 
         VidaAtual = Math.Max(0, VidaAtual - quantidade);
-        if (!EstaVivo) AdicionarCondicao(CondicaoStatus.Inconsciente);
+        if (!EstaVivo) 
+        {
+            AdicionarCondicao(CondicaoStatus.Inconsciente);
+            if (!FoiSaqueado && LootGerado.Count == 0)
+            {
+                LootGerado = GerarLoot();
+            }
+        }
     }
 
     public void Curar(int quantidade)
@@ -144,6 +169,10 @@ public class Monstro : ICriatura, ITemAtributos
                 TipoDano = TipoDano.Cortante,
                 ModificadorDano = 2
             }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarMoedaPrata, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarCaniveteCego, ChanceDrop = 20 }
         }
     };
 
@@ -169,6 +198,10 @@ public class Monstro : ICriatura, ITemAtributos
                 TipoDano = TipoDano.Perfurante,
                 ModificadorDano = 2
             }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarOssoCalcinado, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarDenteOuroFalso, ChanceDrop = 15 }
         }
     };
 
@@ -179,7 +212,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/RatodoCanal.png",
         VidaMaxima = 10, VidaAtual = 10, CR = 1,
         ClasseArmadura = 10, DadosDeVida = "1d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarFioDeCobre, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarDenteToxico, ChanceDrop = 25 }
+        }
     };
 
 
@@ -190,7 +227,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/GabiruAlado.png",
         VidaMaxima = 18, VidaAtual = 18, CR = 1,
         ClasseArmadura = 8, DadosDeVida = "1d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarAsaCouroPodre, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarGlandulaVeneno, ChanceDrop = 20 }
+        }
     };    
 
     public static Monstro CriarLaranjinha() => new()
@@ -203,6 +244,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Golpe de Cacetete", DadoDano = "1d10", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 },
             new AcaoMonstro { Nome = "Spray de Pimenta", DadoDano = "1d1", ModificadorDano = 0, TipoDano = TipoDano.Acido, BonusAtaque = 3, Descricao = "Efeito: Pode atordoar/imobilizar o alvo temporariamente." }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarSprayVazio, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarFacaSerra, ChanceDrop = 20 }
         }
     };
 
@@ -216,6 +261,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Tentáculos Abissais", DadoDano = "1d15", ModificadorDano = 2, TipoDano = TipoDano.Concussao, BonusAtaque = 5 },
             new AcaoMonstro { Nome = "Saco do Vazio", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Necrotico, BonusAtaque = 4 }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarSacoVazio, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarAmuletoTentaculos, ChanceDrop = 100 }
         }
     };
 
@@ -229,6 +278,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Golpe Furtivo", DadoDano = "1d6", ModificadorDano = 0, TipoDano = TipoDano.Perfurante, BonusAtaque = 4, Descricao = "Efeito: Tenta roubar o turno ou itens do alvo." },
             new AcaoMonstro { Nome = "Ataque Corpo a Corpo", DadoDano = "1d3", ModificadorDano = 0, TipoDano = TipoDano.Concussao, BonusAtaque = 3 }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarIsqueiroQuebrado, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarPocaoCuraPequena, ChanceDrop = 25 }
         }
     };
 
@@ -239,7 +292,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/MoradorZumbi.png",
         VidaMaxima = 30, VidaAtual = 30, CR = 3,
         ClasseArmadura = 9, DadosDeVida = "3d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d8", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d8", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarRelogioFalsificado, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarSapatoConga, ChanceDrop = 20 }
+        }
     };
 
     public static Monstro CriarMoradorZumbi2() => new()
@@ -249,7 +306,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/MoradorZumbi2.png",
         VidaMaxima = 30, VidaAtual = 30, CR = 3,
         ClasseArmadura = 9, DadosDeVida = "3d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d8", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Mordida Tóxica", DadoDano = "1d8", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 3 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarRelogioFalsificado, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarSapatoConga, ChanceDrop = 20 }
+        }
     };
 
     public static Monstro CriarPneuAmaldicoado() => new()
@@ -259,7 +320,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/PneuAmaldicoado.png",
         VidaMaxima = 15, VidaAtual = 15, CR = 1,
         ClasseArmadura = 12, DadosDeVida = "2d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarBorrachaDerretida, ChanceDrop = 75 },
+            new LootDrop { ItemFactory = ItemBase.CriarCalotaCortante, ChanceDrop = 25 }
+        }
     };
 
     public static Monstro CriarMotorAmaldicoado() => new()
@@ -269,7 +334,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/MotorAmaldicoado.png",
         VidaMaxima = 15, VidaAtual = 15, CR = 1,
         ClasseArmadura = 14, DadosDeVida = "3d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Fumaça Tóxica", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Fogo, BonusAtaque = 3 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Fumaça Tóxica", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Fogo, BonusAtaque = 3 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarVelaIgnicao, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarOleoToxico, ChanceDrop = 20 }
+        }
     };
 
     public static Monstro CriarCarangueijoInvertido() => new()
@@ -279,7 +348,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/CarangueijoInvertido.png",
         VidaMaxima = 50, VidaAtual = 50, CR = 4,
         ClasseArmadura = 20, DadosDeVida = "6d10",
-        Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Atropelamento", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarPedacoCarapaca, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarPincaEsmagadora, ChanceDrop = 30 }
+        }
     };
 
     public static Monstro CriarMutanteTentaculoso() => new()
@@ -292,6 +365,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Tentáculos Abissais", DadoDano = "1d15", ModificadorDano = 3, TipoDano = TipoDano.Acido, BonusAtaque = 6 },
             new AcaoMonstro { Nome = "Aperto Sufocante", DadoDano = "1d20", ModificadorDano = 0, TipoDano = TipoDano.Concussao, BonusAtaque = 5, Descricao = "Efeito: Asfixia o jogador temporariamente." }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarPedacoTentaculo, ChanceDrop = 90 },
+            new LootDrop { ItemFactory = ItemBase.CriarCerebroSombrio, ChanceDrop = 35 }
         }
     };
 
@@ -305,7 +382,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
         VidaMaxima = 20, VidaAtual = 20, CR = 3,
         ClasseArmadura = 11, DadosDeVida = "3d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Arranhão Infeccioso", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 4 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Arranhão Infeccioso", DadoDano = "1d6", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 4 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarPedacoCamisa, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarMucoPantano, ChanceDrop = 25 }
+        }
     };
 
     public static Monstro CriarMuricocaDengueMutante() => new()
@@ -316,7 +397,11 @@ public class Monstro : ICriatura, ITemAtributos
         VidaMaxima = 20, VidaAtual = 20, CR = 3,
         ClasseArmadura = 15, DadosDeVida = "3d6",
         Vulnerabilidades = new() { TipoDano.Fogo, TipoDano.Frio, TipoDano.Radiante, TipoDano.Necrotico, TipoDano.Acido, TipoDano.Forca, TipoDano.Psiquico, TipoDano.Trovejante, TipoDano.Eletrico },
-        Acoes = new() { new AcaoMonstro { Nome = "Picada Venenosa", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Veneno, BonusAtaque = 6 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Picada Venenosa", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Veneno, BonusAtaque = 6 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarTrombaSanguessuga, ChanceDrop = 75 },
+            new LootDrop { ItemFactory = ItemBase.CriarSangueMutante, ChanceDrop = 30 }
+        }
     };
 
     public static Monstro CriarCaramujoAbissal() => new()
@@ -326,7 +411,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/CaramujoAbissal.png",
         VidaMaxima = 25, VidaAtual = 25, CR = 4,
         ClasseArmadura = 16, DadosDeVida = "4d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Chicotada de Tentáculo", DadoDano = "1d5", ModificadorDano = 2, TipoDano = TipoDano.Veneno, BonusAtaque = 5 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Chicotada de Tentáculo", DadoDano = "1d5", ModificadorDano = 2, TipoDano = TipoDano.Veneno, BonusAtaque = 5 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarGosmaFluorescente, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarConchaProtetora, ChanceDrop = 20 }
+        }
     };
 
     public static Monstro CriarCaranguejoMangueAbissal() => new()
@@ -339,6 +428,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Pinça Blindada", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Concussao, BonusAtaque = 5 },
             new AcaoMonstro { Nome = "Olhar do Abismo", DadoDano = "1d10", ModificadorDano = 0, TipoDano = TipoDano.Psiquico, BonusAtaque = 4, Descricao = "Efeito: Exige teste de RAC." }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarPedacoCarapaca, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarOlhoCosmico, ChanceDrop = 20 }
         }
     };
 
@@ -353,6 +446,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Mordida Venenosa", DadoDano = "1d4", ModificadorDano = 1, TipoDano = TipoDano.Veneno, BonusAtaque = 5 },
             new AcaoMonstro { Nome = "Raio Laser do Vazio", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Radiante, BonusAtaque = 6 }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarFioDeCobre, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarOlhoLaser, ChanceDrop = 25 }
         }
     };
 
@@ -366,6 +463,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Mordida Voraz", DadoDano = "1d5", ModificadorDano = 2, TipoDano = TipoDano.Perfurante, BonusAtaque = 5 },
             new AcaoMonstro { Nome = "Ataque com Garras", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Cortante, BonusAtaque = 6 }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarGarraMutante, ChanceDrop = 75 },
+            new LootDrop { ItemFactory = ItemBase.CriarFragmentoRealidade, ChanceDrop = 15 }
         }
     };
 
@@ -380,6 +481,10 @@ public class Monstro : ICriatura, ITemAtributos
             new AcaoMonstro { Nome = "Esmagamento Enraizado", DadoDano = "1d10", ModificadorDano = 4, TipoDano = TipoDano.Concussao, BonusAtaque = 7 },
             new AcaoMonstro { Nome = "Chicote do Vazio", DadoDano = "1d6", ModificadorDano = 0, TipoDano = TipoDano.Necrotico, BonusAtaque = 6, Descricao = "AoE: Exige teste de FUGA. Falha aplica status Enraizado." },
             new AcaoMonstro { Nome = "Onda do Vazio", DadoDano = "1d10", ModificadorDano = 0, TipoDano = TipoDano.Psiquico, BonusAtaque = 6, Descricao = "Dano psíquico que atravessa defesas físicas." }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarRaizApocalipse, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarCascaOgroide, ChanceDrop = 100 }
         }
     };
 
@@ -391,7 +496,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/EcoDeLama.png",
         VidaMaxima = 25, VidaAtual = 25, CR = 3,
         ClasseArmadura = 11, DadosDeVida = "3d8",
-        Acoes = new() { new AcaoMonstro { Nome = "Toque Necrótico", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Necrotico, BonusAtaque = 5 } }
+        Acoes = new() { new AcaoMonstro { Nome = "Toque Necrótico", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Necrotico, BonusAtaque = 5 } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarLodoNecrotico, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarLamaSolidificada, ChanceDrop = 25 }
+        }
     };
 
     public static Monstro CriarRaizParasita() => new()
@@ -401,7 +510,11 @@ public class Monstro : ICriatura, ITemAtributos
         ImagemArquivo = "sprites/Monstros/RaizParasita.png",
         VidaMaxima = 30, VidaAtual = 30, CR = 3,
         ClasseArmadura = 13, DadosDeVida = "4d6",
-        Acoes = new() { new AcaoMonstro { Nome = "Prisão Terrestre", DadoDano = "1d4", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4, Descricao = "Exige teste de RAC." } }
+        Acoes = new() { new AcaoMonstro { Nome = "Prisão Terrestre", DadoDano = "1d4", ModificadorDano = 1, TipoDano = TipoDano.Concussao, BonusAtaque = 4, Descricao = "Exige teste de RAC." } },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarLascaMadeira, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarCipoEstrangulador, ChanceDrop = 20 }
+        }
     };
 
     public static Monstro CriarHomemDePreto() => new()
@@ -415,6 +528,10 @@ public class Monstro : ICriatura, ITemAtributos
         Acoes = new() { 
             new AcaoMonstro { Nome = "Raio do Vazio", DadoDano = "1d8", ModificadorDano = 0, TipoDano = TipoDano.Necrotico, BonusAtaque = 7, Descricao = "AoE: Onda de choque arcana. Teste de FUGA p/ metade do dano." },
             new AcaoMonstro { Nome = "Raio de Pura Malícia", DadoDano = "1d15", ModificadorDano = 3, TipoDano = TipoDano.Radiante, BonusAtaque = 8, Descricao = "Foca no jogador com maior HP." }
+        },
+        TabelaLoot = new() {
+            new LootDrop { ItemFactory = ItemBase.CriarChaveQG, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarOculosManguebeat, ChanceDrop = 100 }
         }
     };
 }
@@ -429,4 +546,10 @@ public class AcaoMonstro
     public string Descricao { get; set; } = string.Empty;
     /// <summary>Principal = ação normal, Bonus = ação bônus, Reacao = reação.</summary>
     public TipoAcao TipoAcao { get; set; } = TipoAcao.Principal;
+}
+
+public class LootDrop
+{
+    public required Func<ItemBase> ItemFactory { get; set; }
+    public int ChanceDrop { get; set; } // 0 a 100
 }

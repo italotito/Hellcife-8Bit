@@ -53,9 +53,17 @@
                 <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
                     INIMIGOS
                 </div>
-                @foreach (var m in Estado.Inimigos.Where(i => i.EstaVivo))
+                @foreach (var m in Estado.Inimigos)
                 {
-                    <FichaMonstroCard Monstro="m" IsDanificado="@(m.Nome == _alvoAnimacao)" />
+                    <div style="cursor: pointer;" @onclick="() => AbrirCorpo(m)">
+                        <FichaMonstroCard Monstro="m" IsDanificado="@(m.Nome == _alvoAnimacao)" />
+                        @if (!m.EstaVivo && !m.FoiSaqueado && m.LootGerado.Count > 0)
+                        {
+                            <div style="text-align:center; color:#a855f7; font-size:0.6rem; margin-top:-5px; margin-bottom:10px; animation:piscar 1.5s infinite;">
+                                💎 CLIQUE PARA SAQUEAR
+                            </div>
+                        }
+                    </div>
                 }
             </div>
         </div>
@@ -354,6 +362,30 @@
 
     <!-- Log de Combate -->
     <PainelLog />
+
+    @if (_corpoSendoSaqueado != null)
+    {
+        <div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; display:flex; justify-content:center; align-items:center;">
+            <div style="background:#111; border:2px solid #a855f7; border-radius:8px; padding:20px; text-align:center; box-shadow:0 0 20px #a855f7; max-width:80%;">
+                <h3 style="color:#a855f7; margin-top:0;">🎒 Saque: @_corpoSendoSaqueado.Nome</h3>
+                <ul style="list-style:none; padding:0; display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px; justify-content:center;">
+                    @foreach (var item in _corpoSendoSaqueado.LootGerado)
+                    {
+                        <li style="background:#222; padding:5px 15px; border-radius:4px; border:1px solid #444; color:#eee; font-size:0.9rem;">
+                            <img src="img/Itens/@(string.IsNullOrEmpty(item.Base.ImagemArquivo) ? "Mochila.png" : item.Base.ImagemArquivo)" alt="@item.Base.Nome" style="width:24px; height:24px; vertical-align:middle; margin-right:5px; image-rendering:pixelated;" onerror="this.src='img/Itens/Mochila.png'"/>
+                            @item.NomeExibicao
+                        </li>
+                    }
+                </ul>
+                <button class="neon-button magic" style="border-color:#a855f7; color:#a855f7;" @onclick="ColetarEspolios">
+                    [ COLETAR ESPÓLIOS ]
+                </button>
+                <button class="neon-button danger" style="margin-left:10px;" @onclick="FecharCorpo">
+                    FECHAR
+                </button>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
@@ -394,6 +426,31 @@
         {
             _alvoAnimacao = null;
             await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    // ── Loot do Corpo ─────────────────────────────────────────────────────────
+    private DungeonVTT.Core.Models.Monstro? _corpoSendoSaqueado;
+
+    private void AbrirCorpo(DungeonVTT.Core.Models.Monstro m)
+    {
+        if (!m.EstaVivo && !m.FoiSaqueado && m.LootGerado.Count > 0)
+        {
+            _corpoSendoSaqueado = m;
+        }
+    }
+
+    private void FecharCorpo()
+    {
+        _corpoSendoSaqueado = null;
+    }
+
+    private void ColetarEspolios()
+    {
+        if (_corpoSendoSaqueado != null)
+        {
+            Estado.SaquearMonstro(_corpoSendoSaqueado);
+            _corpoSendoSaqueado = null;
         }
     }
 
@@ -446,54 +503,88 @@
     {
         if (VerificarImunidadeBoss(alvo)) return;
 
-        // ── Configuração da arma por classe (D&D 5e PHB p.149) ────────────────
-        (string dado, Atributo atrib, TipoDano tipo) = pc.Classe switch
+        var arma = pc.ArmaEquipada?.Base;
+        string dado = arma?.DadoDano ?? "1d4";
+        TipoDano tipo = arma?.TipoDanoArma ?? TipoDano.Concussao;
+
+        Atributo atrib = pc.Classe switch
         {
-            ClassePersonagem.Guerreiro  => ("1d8", Atributo.Forca,    TipoDano.Cortante),   // Espada Longa
-            ClassePersonagem.Paladino   => ("1d8", Atributo.Forca,    TipoDano.Cortante),   // Espada Longa
-            ClassePersonagem.Clerigo    => ("1d6", Atributo.Forca,    TipoDano.Concussao),  // Maça
-            ClassePersonagem.Druida     => ("1d6", Atributo.Forca,    TipoDano.Concussao),  // Bordão
-            ClassePersonagem.Ladino     => ("1d6", Atributo.Destreza, TipoDano.Perfurante), // Adaga (finesse)
-            ClassePersonagem.Ranger     => ("1d8", Atributo.Destreza, TipoDano.Perfurante), // Arco Longo
-            ClassePersonagem.Bardo      => ("1d8", Atributo.Destreza, TipoDano.Perfurante), // Rapieira (finesse)
-            ClassePersonagem.Monge      => ("1d6", Atributo.Destreza, TipoDano.Concussao),  // Ataque Desarmado
-            _ => ("1d6", Atributo.Forca, TipoDano.Cortante)
+            ClassePersonagem.Ladino => Atributo.Destreza,
+            ClassePersonagem.Ranger => Atributo.Destreza,
+            ClassePersonagem.Monge => Atributo.Destreza,
+            ClassePersonagem.Bardo => Atributo.Destreza,
+            _ => arma?.EhArmaDeDistancia == true ? Atributo.Destreza : Atributo.Forca
         };
 
         int modAtrib  = pc.GetModificador(atrib);
-        int bonus     = modAtrib + pc.BonusProficiencia; // bônus de ataque (PHB p.196)
-        int modDano   = modAtrib;                         // mod de atributo vai ao dano (PHB p.196)
+        int bonus     = modAtrib + pc.BonusProficiencia;
+        int modDano   = modAtrib;
 
-        // ── Ataque Furtivo do Ladino (PHB p.96) ──────────────────────────────
-        // Quando o Ladino ataca, adiciona Xd6 extras (X = nível / 2 arredondado pra cima)
-        // Obs: em regra precisa de vantagem ou aliado adjacente; simplificamos para sempre ativo
-        if (pc.Classe == ClassePersonagem.Ladino)
-        {
-            int dadosFurtivos = (pc.Nivel + 1) / 2;
-            string dadoFurtivo = $"{dadosFurtivos}d6";
-            Estado.AdicionarLog($"🗡️ Ataque Furtivo! +{dadosFurtivos}d6 de dano extra.");
-            // Primeiro ataque normal, depois adiciona dado furtivo via ModificadorDano extra
-            Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
-            if (alvo.EstaVivo)
-                Estado.ExecutarAtaque(pc, alvo, dadoFurtivo, 99, 0, tipo); // acerto automático (furtivo já acertou)
-            return;
-        }
+        int numAtaques = pc.TemAtaqueExtra ? 2 : 1;
 
-        // ── Ataque Extra (D&D 5e Extra Attack — PHB p.72) ────────────────────
-        // Guerreiro, Paladino, Ranger no nível 5+ fazem 2 ataques por Ação
-        if (pc.TemAtaqueExtra)
+        for (int i = 0; i < numAtaques; i++)
         {
+            if (!alvo.EstaVivo) break;
+
+            if (i > 0) Estado.AdicionarLog($"⚡ {pc.Nome} realiza o ATAQUE EXTRA!");
+
+            DungeonVTT.Core.ItemInstancia? flechaUsada = null;
+            if (pc.Classe == ClassePersonagem.Ranger && arma?.EhArmaDeDistancia == true)
+            {
+                flechaUsada = pc.MunicaoEquipada;
+                if (flechaUsada != null)
+                {
+                    flechaUsada.Quantidade--;
+                    if (flechaUsada.Quantidade <= 0) pc.DesequiparItem(flechaUsada);
+                }
+            }
+
             Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+
             if (alvo.EstaVivo)
             {
-                Estado.AdicionarLog($"⚡ {pc.Nome} realiza o ATAQUE EXTRA!");
-                Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
-            }
-            return;
-        }
+                if (pc.Classe == ClassePersonagem.Ladino)
+                {
+                    if (i == 0) // Sneak attack only once
+                    {
+                        int dadosFurtivos = (pc.Nivel + 1) / 2;
+                        string dadoFurtivo = $"{dadosFurtivos}d6";
+                        Estado.AdicionarLog($"🗡️ Ataque Furtivo! +{dadosFurtivos}d6 de dano extra.");
+                        Estado.ExecutarAtaque(pc, alvo, dadoFurtivo, 99, 0, tipo);
+                    }
+                    if (!alvo.TemCondicao(CondicaoStatus.Sangrando))
+                    {
+                        alvo.AdicionarCondicao(CondicaoStatus.Sangrando);
+                        Estado.AdicionarLog($"🩸 As lâminas do Ladino rasgaram o alvo (Sangrando)!");
+                    }
+                }
 
-        // ── Ataque Simples ────────────────────────────────────────────────────
-        Estado.ExecutarAtaque(pc, alvo, dado, bonus, modDano, tipo);
+                if (flechaUsada != null)
+                {
+                    int diceSize = 4 + pc.Nivel;
+                    if (diceSize > 12) diceSize = 12;
+                    string dadoExtraArrow = $"1d{diceSize}";
+                    TipoDano tipoArrow = tipo;
+
+                    if (flechaUsada.Base.Nome.Contains("Sangrenta")) tipoArrow = TipoDano.Perfurante;
+                    else if (flechaUsada.Base.Nome.Contains("Venenosa")) tipoArrow = TipoDano.Veneno;
+                    else if (flechaUsada.Base.Nome.Contains("Letárgica")) tipoArrow = TipoDano.Psiquico;
+
+                    Estado.AdicionarLog($"🏹 Efeito da {flechaUsada.NomeExibicao} aplicado!");
+                    Estado.ExecutarAtaque(pc, alvo, dadoExtraArrow, 99, pc.Nivel, tipoArrow);
+
+                    if (flechaUsada.Base.Nome.Contains("Sangrenta") && !alvo.TemCondicao(CondicaoStatus.Sangrando))
+                        alvo.AdicionarCondicao(CondicaoStatus.Sangrando);
+                    if (flechaUsada.Base.Nome.Contains("Venenosa") && !alvo.TemCondicao(CondicaoStatus.Envenenado))
+                        alvo.AdicionarCondicao(CondicaoStatus.Envenenado);
+                    if (flechaUsada.Base.Nome.Contains("Letárgica") && !alvo.TemCondicao(CondicaoStatus.Atordoado))
+                    {
+                        alvo.AdicionarCondicao(CondicaoStatus.Atordoado);
+                        Estado.AdicionarLog("🌀 A flecha letárgica atordoou o alvo!");
+                    }
+                }
+            }
+        }
     }
 
     // ── Esquivar — D&D 5e Dodge (PHB p.192) ──────────────────────────────────

@@ -64,7 +64,7 @@ public class CombateService
                 : b.ModDesempate.CompareTo(a.ModDesempate));
 
         Logar($"️⚔️ Combate iniciado! Rodada {_rodada}.");
-        Logar($"▶ Vez de: {CriaturaDaVez?.Criatura.Nome}");
+        PrepararTurno(CriaturaDaVez!);
     }
 
     // ── Fluxo de Turnos ───────────────────────────────────────────────────────
@@ -101,7 +101,7 @@ public class CombateService
         // EstaVivo = !EstaMorto para Personagens; VidaAtual>0 para Monstros
         while (!_ordem[_indiceAtual].Criatura.EstaVivo);
 
-        Logar($"▶ Vez de: {CriaturaDaVez!.Criatura.Nome}");
+        PrepararTurno(CriaturaDaVez!);
         return CriaturaDaVez!;
     }
 
@@ -364,15 +364,31 @@ public class CombateService
     {
         entrada.AcaoPrincipalUsada = false;
         entrada.AcaoBonusUsada     = false;
-        // Reação NÃO reseta no início do turno próprio — reseta ao início da rodada
         if (entrada.Iniciativa == _ordem[0].Iniciativa)
             foreach (var e in _ordem) e.ReacaoUsada = false;
+
+        if (entrada.Criatura.EstaVivo)
+        {
+            if (entrada.Criatura.TemCondicao(CondicaoStatus.Envenenado))
+            {
+                int danoVeneno = _motor.RolarExpressao("1d6").Individuais.Sum();
+                Logar($"🤢 {entrada.Criatura.Nome} sofre {danoVeneno} de dano de Veneno!");
+                entrada.Criatura.ReceberDano(danoVeneno, TipoDano.Veneno);
+                if (!entrada.Criatura.EstaVivo) Logar($"☠ {entrada.Criatura.Nome} sucumbiu ao veneno!");
+            }
+            if (entrada.Criatura.EstaVivo && entrada.Criatura.TemCondicao(CondicaoStatus.Sangrando))
+            {
+                int danoSangue = _motor.RolarExpressao("1d4").Individuais.Sum();
+                Logar($"🩸 {entrada.Criatura.Nome} sofre {danoSangue} de dano de Sangramento!");
+                entrada.Criatura.ReceberDano(danoSangue, TipoDano.Cortante);
+                if (!entrada.Criatura.EstaVivo) Logar($"☠ {entrada.Criatura.Nome} sangrou até a morte!");
+            }
+        }
 
         if (entrada.Criatura is Personagem pc)
             pc.IniciarTurno();
 
-        Logar($"▶ Turno de {entrada.Criatura.Nome}" +
-              $" | HP: {entrada.Criatura.VidaAtual}/{entrada.Criatura.VidaMaxima}");
+        Logar($"▶ Turno de {entrada.Criatura.Nome} | HP: {entrada.Criatura.VidaAtual}/{entrada.Criatura.VidaMaxima}");
     }
 
     // ── Fim do Combate ────────────────────────────────────────────────────────

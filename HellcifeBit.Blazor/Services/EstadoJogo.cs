@@ -239,6 +239,12 @@ public class EstadoJogo
                 UltimoXPGanho = Inimigos.Where(m => !m.EstaVivo).Sum(m => m.XP);
                 HouveLevelUp = false;
 
+                // Auto-saquear corpos esquecidos
+                foreach (var inimigo in Inimigos.Where(m => !m.EstaVivo && !m.FoiSaqueado))
+                {
+                    SaquearMonstro(inimigo);
+                }
+
                 if (UltimoXPGanho > 0)
                 {
                     foreach (var jogador in Jogadores.Where(j => j.EstaVivo))
@@ -249,6 +255,25 @@ public class EstadoJogo
                 }
             }
         }
+    }
+
+    public void SaquearMonstro(Monstro morto)
+    {
+        if (morto.FoiSaqueado || morto.LootGerado.Count == 0) return;
+
+        var jogadoresVivos = Jogadores.Where(j => j.EstaVivo).ToList();
+        if (!jogadoresVivos.Any()) return;
+
+        foreach (var item in morto.LootGerado)
+        {
+            var recebedor = jogadoresVivos[Random.Shared.Next(jogadoresVivos.Count)];
+            recebedor.AdicionarItem(item);
+            AdicionarLog($"[LOOT] {recebedor.Nome} encontrou {item.NomeExibicao} no corpo de {morto.Nome}!");
+        }
+
+        morto.LootGerado.Clear();
+        morto.FoiSaqueado = true;
+        NotificarMudanca();
     }
 
     public void FazerDescansoCurto(Personagem pc)
