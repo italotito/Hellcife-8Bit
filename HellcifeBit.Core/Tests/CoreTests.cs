@@ -703,3 +703,83 @@ public class MonstroSalvaguardaTests
         Assert.Equal(7, Calcular.BonusProficienciaPorCR(21));
     }
 }
+
+// ── Novos Testes: Campanha e Features Visuais 8-Bit ───────────────────────────
+
+public class CampanhaServiceTests
+{
+    [Fact]
+    public void CriarCampanhaHellcife_Possui4MapasComEstagiosCompletos()
+    {
+        var campanha = CampanhaService.CriarCampanhaHellcife();
+
+        Assert.Equal("Hellcife: Mangue Invertido", campanha.Nome);
+        Assert.Equal(4, campanha.Mapas.Count);
+
+        // Mapa 1: Ipsep (4 estágios)
+        Assert.Contains("Ipsep", campanha.Mapas[0].Nome);
+        Assert.Equal(4, campanha.Mapas[0].Estagios.Count);
+
+        // Mapa 2: Ibura (agora com 6 estágios, incluindo a Gruta do Mangue adicionada)
+        Assert.Contains("Ibura", campanha.Mapas[1].Nome);
+        Assert.True(campanha.Mapas[1].Estagios.Count >= 5);
+
+        // Mapa 3: Lagoa do Araçá — A Floresta Sombria
+        Assert.Contains("Lagoa do Araçá", campanha.Mapas[2].Nome);
+        Assert.Equal(5, campanha.Mapas[2].Estagios.Count);
+
+        // Mapa 4: Inundação em Afogados
+        Assert.Contains("Afogados", campanha.Mapas[3].Nome);
+        Assert.Equal(5, campanha.Mapas[3].Estagios.Count);
+    }
+
+    [Fact]
+    public void Campanha_MapaConcluido_DetectaUltimoEstagio()
+    {
+        var campanha = CampanhaService.CriarCampanhaHellcife();
+        var mapa = campanha.Mapas[0];
+
+        // Avança até o último estágio
+        for (int i = 0; i < mapa.Estagios.Count - 1; i++)
+            mapa.AvancarEstagio();
+
+        Assert.True(mapa.MapaConcluido);
+    }
+}
+
+public class MotorRpgVisualTests
+{
+    private readonly MotorRpg _motor = new(seed: 123);
+
+    [Fact]
+    public void RenderizarArteDado_GeraVisual8Bit()
+    {
+        var r = _motor.Rolar(20, 1, 0);
+        string arte = r.RenderizarArteDado();
+
+        Assert.Contains("┌", arte);
+        Assert.Contains("└", arte);
+        Assert.Contains("D20", arte);
+    }
+
+    [Fact]
+    public void MargemSucesso_CalculaCorretamente()
+    {
+        var r = _motor.Rolar(20, 1, 5); // Total mínimo = 6
+        Assert.True(r.Passou(1) || !r.Passou(1)); // Executa sem exceção
+        Assert.Equal(r.Total - 15, r.MargemSucesso(15));
+    }
+
+    [Fact]
+    public void Personagem_LevelingRapido_AtingeNivelAlemDoNivel5()
+    {
+        var guerreiro = FichaService.CriarGuerreiroBasico("Thorin");
+
+        // Ganha XP para subir além do nível 5 (antigo cap de bug)
+        guerreiro.GanharXP(50000);
+
+        Assert.True(guerreiro.Nivel > 5);
+        Assert.True(guerreiro.VidaMaxima > 12);
+    }
+}
+

@@ -13,17 +13,24 @@ public class Monstro : ICriatura, ITemAtributos
     public required string Nome { get; set; }
     public string Tipo { get; set; } = "Monstro";    // ex: "Morto-Vivo", "Besta"
     public int CR { get; set; }                        // Challenge Rating
+    /// <summary>
+    /// XP concedido ao derrotar o monstro.
+    /// Calibrado para suportar leveling mais rápido e satisfatório aos heróis.
+    /// </summary>
     public int XP => CalcularXpPorCR();
     
     private int CalcularXpPorCR() => CR switch
     {
-        0 => 10,
-        1 => 50,
-        2 => 100,
-        3 => 200,
-        4 => 400,
-        5 => 600,
-        _ => 800
+        0 => 25,
+        1 => 200,
+        2 => 450,
+        3 => 750,
+        4 => 1200,
+        5 => 1800,
+        6 => 2400,
+        7 => 3100,
+        8 => 3900,
+        _ => 5000 + Math.Max(0, CR - 8) * 1000
     };
     public string ImagemArquivo { get; set; } = string.Empty;
 
@@ -109,6 +116,7 @@ public class Monstro : ICriatura, ITemAtributos
 
     public List<ItemInstancia> GerarLoot()
     {
+        FoiSaqueado = true;
         var itensGerados = new List<ItemInstancia>();
         foreach (var drop in TabelaLoot)
         {
@@ -142,8 +150,10 @@ public class Monstro : ICriatura, ITemAtributos
 
     public void Curar(int quantidade)
     {
+        if (quantidade <= 0) return;
         VidaAtual = Math.Min(VidaAtual + quantidade, VidaMaxima);
-        RemoverCondicao(CondicaoStatus.Inconsciente);
+        if (VidaAtual > 0)
+            RemoverCondicao(CondicaoStatus.Inconsciente);
     }
 
     // ── Factory ───────────────────────────────────────────────────────────────
@@ -222,7 +232,7 @@ public class Monstro : ICriatura, ITemAtributos
 
     public static Monstro CriarGabiruAlado() => new()
     {
-        Nome = "Gabirus Alado",
+        Nome = "Gabiru Alado",
         Tipo = "Besta",
         ImagemArquivo = "sprites/Monstros/GabiruAlado.png",
         VidaMaxima = 18, VidaAtual = 18, CR = 1,
@@ -341,10 +351,10 @@ public class Monstro : ICriatura, ITemAtributos
         }
     };
 
-    public static Monstro CriarCarangueijoInvertido() => new()
+    public static Monstro CriarCaranguejoInvertido() => new()
     {
-        Nome = "Carangueijo Invertido",
-        Tipo = "Aquatico",
+        Nome = "Caranguejo Invertido",
+        Tipo = "Aquático",
         ImagemArquivo = "sprites/Monstros/CarangueijoInvertido.png",
         VidaMaxima = 50, VidaAtual = 50, CR = 4,
         ClasseArmadura = 20, DadosDeVida = "6d10",
@@ -354,6 +364,9 @@ public class Monstro : ICriatura, ITemAtributos
             new LootDrop { ItemFactory = ItemBase.CriarPincaEsmagadora, ChanceDrop = 30 }
         }
     };
+
+    /// <summary>Alias para compatibilidade retroativa com código existente.</summary>
+    public static Monstro CriarCarangueijoInvertido() => CriarCaranguejoInvertido();
 
     public static Monstro CriarMutanteTentaculoso() => new()
     {
@@ -532,6 +545,237 @@ public class Monstro : ICriatura, ITemAtributos
         TabelaLoot = new() {
             new LootDrop { ItemFactory = ItemBase.CriarChaveQG, ChanceDrop = 100 },
             new LootDrop { ItemFactory = ItemBase.CriarOculosManguebeat, ChanceDrop = 100 }
+        }
+    };
+
+    // ── MONSTROS MAPA 3 (LAGOA DO ARAÇÁ - A FLORESTA SOMBRIA) ─────────────────
+
+    public static Monstro CriarGoblinSaqueador() => new()
+    {
+        Nome = "Goblin Saqueador da Lagoa",
+        Tipo = "Humanoide",
+        ImagemArquivo = "sprites/Monstros/Goblin.png",
+        VidaMaxima = 12, VidaAtual = 12, CR = 1,
+        ClasseArmadura = 13, DadosDeVida = "2d6",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Navalhada Furtiva", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Cortante, BonusAtaque = 4, Descricao = "Aplica sangramento e tenta surrupiar poções." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarDenteEsverdeado, ChanceDrop = 75 },
+            new LootDrop { ItemFactory = ItemBase.CriarPedacoPauAfiado, ChanceDrop = 30 }
+        }
+    };
+
+    public static Monstro CriarOrcGuerreiro() => new()
+    {
+        Nome = "Orc Guerreiro do Mangue",
+        Tipo = "Humanoide",
+        ImagemArquivo = "sprites/Monstros/MoradorZumbi.png",
+        VidaMaxima = 24, VidaAtual = 24, CR = 2,
+        ClasseArmadura = 14, DadosDeVida = "3d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Golpe de Machado Enferrujado", DadoDano = "1d10", ModificadorDano = 3, TipoDano = TipoDano.Cortante, BonusAtaque = 5 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarMachadoEnferrujadoMangue, ChanceDrop = 35 },
+            new LootDrop { ItemFactory = ItemBase.CriarLamaSolidificada, ChanceDrop = 60 }
+        }
+    };
+
+    public static Monstro CriarEspiritoDaFloresta() => new()
+    {
+        Nome = "Espírito da Floresta Maligno",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/MonstroTentaculoso.png",
+        VidaMaxima = 22, VidaAtual = 22, CR = 2,
+        ClasseArmadura = 13, DadosDeVida = "3d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Garra de Raiz Retorcida", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Perfurante, BonusAtaque = 4 },
+            new AcaoMonstro { Nome = "Esporo Alucinógeno", DadoDano = "1d4", ModificadorDano = 0, TipoDano = TipoDano.Veneno, BonusAtaque = 4, Descricao = "Névoa que desorienta o alvo." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarBulboToxico, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarSeivaCorrompida, ChanceDrop = 30 }
+        }
+    };
+
+    public static Monstro CriarSapoBoiCosmico() => new()
+    {
+        Nome = "Sapo-Boi Cósmico",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/RatodoCanal.png",
+        VidaMaxima = 28, VidaAtual = 28, CR = 3,
+        ClasseArmadura = 13, DadosDeVida = "4d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Língua Ácida de Longo Alcance", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Acido, BonusAtaque = 5, Descricao = "Puxa a presa e causa queimadura ácida." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarMucoPantano, ChanceDrop = 75 },
+            new LootDrop { ItemFactory = ItemBase.CriarGlandulaVeneno, ChanceDrop = 35 }
+        }
+    };
+
+    public static Monstro CriarEcoAlucinogeno() => new()
+    {
+        Nome = "Eco Alucinógeno da Névoa",
+        Tipo = "Espectro",
+        ImagemArquivo = "sprites/Monstros/EcoDeLama.png",
+        VidaMaxima = 15, VidaAtual = 15, CR = 2,
+        ClasseArmadura = 12, DadosDeVida = "2d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Sussurro do Delírio", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Psiquico, BonusAtaque = 4, Descricao = "Dano psíquico dobrado se o alvo estiver sob alucinação." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarEssenciaNevoa, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarFragmentoMemoria, ChanceDrop = 25 }
+        }
+    };
+
+    public static Monstro CriarCaranguejoAbissal() => new()
+    {
+        Nome = "Caranguejo-Abissal da Lagoa",
+        Tipo = "Aquático",
+        ImagemArquivo = "sprites/Monstros/CarangueijoInvertido.png",
+        VidaMaxima = 35, VidaAtual = 35, CR = 3,
+        ClasseArmadura = 17, DadosDeVida = "5d8",
+        Resistencias = new() { TipoDano.Cortante, TipoDano.Concussao },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Beliscão Infeccioso", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Veneno, BonusAtaque = 5 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarPedacoCarapaca, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarPincaEnvenenada, ChanceDrop = 35 }
+        }
+    };
+
+    public static Monstro CriarGolemDePedra() => new()
+    {
+        Nome = "Golem de Pedra da Lagoa",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/PneuAmaldicoado.png",
+        VidaMaxima = 45, VidaAtual = 45, CR = 4,
+        ClasseArmadura = 16, DadosDeVida = "6d8",
+        Imunidades = new() { TipoDano.Veneno, TipoDano.Psiquico },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Esmagamento Rochoso", DadoDano = "2d8", ModificadorDano = 4, TipoDano = TipoDano.Concussao, BonusAtaque = 6 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarPedregulhoMusgo, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarCoracaoPedraPulsante, ChanceDrop = 30 }
+        }
+    };
+
+    public static Monstro CriarCavaleiroAmaldicoado() => new()
+    {
+        Nome = "Cavaleiro Amaldiçoado da Floresta",
+        Tipo = "Morto-Vivo",
+        ImagemArquivo = "sprites/Monstros/Esqueleto.png",
+        VidaMaxima = 40, VidaAtual = 40, CR = 4,
+        ClasseArmadura = 16, DadosDeVida = "5d10",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Golpe de Espada do Lodo", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Cortante, BonusAtaque = 6 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarEspadaLongaLodo, ChanceDrop = 40 },
+            new LootDrop { ItemFactory = ItemBase.CriarMoedaPrata, ChanceDrop = 70 }
+        }
+    };
+
+    public static Monstro CriarGuardiaoCoracaoDeLodo() => new()
+    {
+        Nome = "Guardião do Coração de Lodo",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/ColossoDoVazio.png",
+        VidaMaxima = 120, VidaAtual = 120, CR = 6,
+        ClasseArmadura = 15, DadosDeVida = "12d10",
+        Vulnerabilidades = new() { TipoDano.Radiante, TipoDano.Fogo },
+        Resistencias = new() { TipoDano.Necrotico, TipoDano.Acido },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Tentáculos da Névoa", DadoDano = "1d12", ModificadorDano = 3, TipoDano = TipoDano.Acido, BonusAtaque = 7 },
+            new AcaoMonstro { Nome = "Pulsação do Mangue Invertido", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Necrotico, BonusAtaque = 6, Descricao = "AoE: Onda de lodo pútrido em toda a arena." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarFragmentoRealidade, ChanceDrop = 60 },
+            new LootDrop { ItemFactory = ItemBase.CriarEssenciaNevoa, ChanceDrop = 100 }
+        }
+    };
+
+    // ── MONSTROS MAPA 4 (INUNDAÇÃO EM AFOGADOS) ────────────────────────────────
+
+    public static Monstro CriarPeixeiroMutante() => new()
+    {
+        Nome = "Peixeiro Mutante do Mercado",
+        Tipo = "Humanoide",
+        ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
+        VidaMaxima = 26, VidaAtual = 26, CR = 2,
+        ClasseArmadura = 13, DadosDeVida = "3d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Golpe de Facão de Peixe", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Cortante, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Arremesso de Espinha", DadoDano = "1d4", ModificadorDano = 1, TipoDano = TipoDano.Perfurante, BonusAtaque = 4 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarEspinhaPeixeMutante, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarMoedaPrata, ChanceDrop = 40 }
+        }
+    };
+
+    public static Monstro CriarLeviataDoTejipio() => new()
+    {
+        Nome = "Leviatã do Rio Tejipió",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/MonstroTentaculoso.png",
+        VidaMaxima = 85, VidaAtual = 85, CR = 5,
+        ClasseArmadura = 15, DadosDeVida = "9d10",
+        Resistencias = new() { TipoDano.Frio, TipoDano.Acido },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Bote Hidrodinâmico", DadoDano = "2d8", ModificadorDano = 4, TipoDano = TipoDano.Perfurante, BonusAtaque = 7 },
+            new AcaoMonstro { Nome = "Jato de Lama Tóxica", DadoDano = "1d10", ModificadorDano = 2, TipoDano = TipoDano.Veneno, BonusAtaque = 6, Descricao = "Cone de esgoto alagado." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarEscamaLeviata, ChanceDrop = 90 },
+            new LootDrop { ItemFactory = ItemBase.CriarOlhoCosmico, ChanceDrop = 40 }
+        }
+    };
+
+    public static Monstro CriarHidroColossoTejipio() => new()
+    {
+        Nome = "Hidro-Colosso de Afogados",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/ColossoDoVazio.png",
+        VidaMaxima = 160, VidaAtual = 160, CR = 7,
+        ClasseArmadura = 16, DadosDeVida = "15d10",
+        Resistencias = new() { TipoDano.Concussao, TipoDano.Cortante, TipoDano.Perfurante },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Esmagamento de Comporta de Ferro", DadoDano = "2d10", ModificadorDano = 5, TipoDano = TipoDano.Concussao, BonusAtaque = 8 },
+            new AcaoMonstro { Nome = "Onda de Toró Invertido", DadoDano = "1d12", ModificadorDano = 3, TipoDano = TipoDano.Trovao, BonusAtaque = 7, Descricao = "Atinge todos os heróis com a força de uma cheia recifense." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarFitaK7Afogados, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarChaveQG, ChanceDrop = 100 }
         }
     };
 }

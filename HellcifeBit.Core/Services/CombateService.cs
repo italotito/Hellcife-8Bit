@@ -69,17 +69,23 @@ public class CombateService
 
     // ── Fluxo de Turnos ───────────────────────────────────────────────────────
 
-    /// <summary>Avança para a próxima criatura não-morta na ordem de iniciativa.</summary>
-    public EntradaIniciativa FinalizarTurno()
+    /// <summary>
+    /// Avança para a próxima criatura não-morta na ordem de iniciativa.
+    /// Retorna null se o combate terminou (sem lançar exceção como fluxo de controle).
+    /// O caller deve verificar EmCombate após esta chamada.
+    /// </summary>
+    public EntradaIniciativa? FinalizarTurno()
     {
-        // FIX: guard contra combate já encerrado
+        // Guard: combate já estava encerrado antes desta chamada
         if (!EmCombate)
-            throw new InvalidOperationException("Combate não está ativo.");
+            return null;
 
         // Verifica fim antes de avançar (ex: monstro morreu por veneno fora de ResolverAtaque)
         VerificarFimCombate();
+
+        // FIX: retornar null em vez de lançar exceção — fim de combate é fluxo normal, não erro
         if (!EmCombate)
-            throw new InvalidOperationException("Combate encerrado: todas as criaturas de um lado foram derrotadas.");
+            return null;
 
         // FIX: contador de segurança evita loop infinito
         int tentativas = 0;
@@ -95,14 +101,13 @@ public class CombateService
             if (++tentativas > limite)
             {
                 EncerrarCombate();
-                throw new InvalidOperationException("Nenhum combatente ativo encontrado. Combate encerrado.");
+                return null; // nenhum combatente ativo — encerra silenciosamente
             }
         }
-        // EstaVivo = !EstaMorto para Personagens; VidaAtual>0 para Monstros
         while (!_ordem[_indiceAtual].Criatura.EstaVivo);
 
         PrepararTurno(CriaturaDaVez!);
-        return CriaturaDaVez!;
+        return CriaturaDaVez;
     }
 
     /// <summary>
@@ -364,7 +369,10 @@ public class CombateService
     {
         entrada.AcaoPrincipalUsada = false;
         entrada.AcaoBonusUsada     = false;
-        if (entrada.Iniciativa == _ordem[0].Iniciativa)
+        entrada.JaAgiuNaRodada     = true; // FIX: marcar que a criatura está agindo nesta rodada
+
+        // FIX: comparar por referência, não por valor de Iniciativa (evita reset duplo em empates)
+        if (ReferenceEquals(entrada, _ordem[0]))
             foreach (var e in _ordem) e.ReacaoUsada = false;
 
         if (entrada.Criatura.EstaVivo)
@@ -421,7 +429,7 @@ public class CombateService
 
     private void Logar(string mensagem)
     {
-        var log = new LogCombate(mensagem, _rodada, DateTime.Now);
+        var log = new LogCombate(mensagem, _rodada, DateTime.UtcNow); // FIX: UtcNow para consistência
         AoLogar?.Invoke(log);
     }
 }

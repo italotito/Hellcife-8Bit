@@ -54,9 +54,32 @@ Bem-vindo ao **Hellcife 8-Bit**, um RPG de sobrevivência cheio de mistérios, l
   - **Pneu Amaldiçoado** sofreu um nerf, descendo o seu HP de 20 para 15.
   - **Motor Assombrado** também sofreu uma redução, caindo o seu HP máximo de 25 para 15.
 
-### 5. Correções de Sistema
-- **Iniciativa Refatorada:** O turno 1 agora respeita os valores de iniciativa rodados no d20 (Ex: um jogador que rola 22 é o primeiro a bater). A interface exibe os botões de ação corretamente antes de dar fim ao turno.
-- **Log de Combate:** Sincronizado para atualizar a interface durante a rodada de ataque. Ele agora mostra explicitamente quando um jogador ou monstro causa/recebe dano e os acertos/falhas nas rolagens de ataque, atualizando dinamicamente a UI sem perdas de evento!
+### 🌟 Major Update 3: Expansão de Campanha, Visual 8-Bit de Dados & Leveling Acelerado
+
+- **Novos Mapas Narrativos (Campanha Expandida para 4 Mapas)**:
+  - **Mapa 1: Caos do Ipsep** (4 estágios: Oficina, Praça do Boqueirão, Praça da Sudene, Avenida Recife).
+  - **Mapa 2: As Ladeiras do Pesadelo (Ibura)**: Adicionado o estágio intermediário crucial da *Gruta do Mangue* com a NPC Carocinha, totalizando 6 áreas até o topo do Ibura.
+  - **Mapa 3: Lagoa do Araçá — A Floresta Sombria**: 5 estágios baseados no documento canônico de lore (Labirinto da Névoa Alucinógena, A Encruzilhada e o Resgate da Elfa Lyra, Oásis dos Druidas [Checkpoint seguro com Pajé Ubiratã, Sheyla e Irmão Folha-Seca], Profundezas da Floresta com o Sapo-Boi Cósmico e o confronto contra o Guardião do Coração de Lodo).
+  - **Mapa 4: Inundação em Afogados**: 5 estágios cumprindo a profecia do Mago Rossi (Estação de Metrô Submersa na Linha Centro, Mercado Público de Afogados com bancas alagadas, Ponte de Ferro do Rio Tejipió com o Leviatã, Terreiro da Estação Velha [Checkpoint seguro com Pai Tobias de Xangô e DJ Tubarão], e as Comportas Abissais com o Grande Chefe Hidro-Colosso e o resgate da Fita K7 Secreta do Galo da Madrugada).
+
+- **Efeitos Visuais e Lógicos 8-Bit na Rolagem dos Dados (`MotorRpg`)**:
+  - **Arte Retrô 8-Bit**: Renderização em molduras ASCII pixel art para D20, D12, D10, D8, D6 e D4 com destaque para `★ NATURAL 20 ★` e `☠ FUMBLE ☠`.
+  - **Animação de Rolagem**: Novo método `RolarComAnimacao()` que simula o suspense da rolagem com frames intermediários de rotação do dado.
+  - **Análise D&D no Resultado**: Adicionados métodos analíticos `MargemSucesso()`, `Passou()`, `EhSucessoDecisivo()` e `EhFalhaGrave()`, além de barra visual de impacto retro.
+  - **Correção de Vantagem/Desvantagem**: Críticos e fumbles agora avaliam estritamente o `DadoEscolhido`, eliminando o bug de indicar crítico e fumble simultâneos.
+
+- **Leveling Acelerado e Balanceamento do D&D 5e**:
+  - **Evolução Contínua até Nível 20**: Corrigido o bug que bloqueava o avanço de nível a partir do nível 5. O sistema agora suporta progressão integral de 1 a 20.
+  - **Tabela de XP Reduzida em ~40%**: Requer menos experiência por nível para partidas mais ágeis e recompensadoras.
+  - **Escala de XP de Monstros Turbinada**: Concessão calibrada para todos os CRs (CR 0 = 25 XP, CR 1 = 200 XP até CR 8+ = 4000+ XP).
+  - **Fórmula de Nível Corrigida**: `NivelParaXP` ajustado para eliminar off-by-one error.
+
+- **Segurança do Servidor & Thread-Safety**:
+  - **Gerenciador de Salas Thread-Safe**: Bloqueios atômicos (`lock`) em operações concorrentes na lista de jogadores do SignalR.
+  - **Proteção do Hub**: Adicionado atributo `[Authorize]` no `GameHub`, extraindo identidade diretamente dos claims JWT autenticados.
+  - **Proteção contra Flood/XSS**: Sanitização e limitação de caracteres no envio de mensagens de log.
+  - **Migrations Determinísticas**: Hash BCrypt do seed do mestre pré-computado, evitando divergences no Entity Framework Core.
+  - **Descanso e Magias Consistentes**: Descanso Longo agora respeita as regras de conjuradores plenos, parciais (Paladino/Ranger) e não-conjuradores.
 
 ---
 *Desenvolvido no IPSEP, 2026.*

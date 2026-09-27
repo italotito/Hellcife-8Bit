@@ -29,8 +29,13 @@ public static class EfeitosCondicao
     /// Calcula vantagem/desvantagem do atacante contra o alvo considerando condições.
     /// Retorna (vantagem, desvantagem). Se ambos = true, se cancelam (rola normal).
     /// </summary>
+    /// <param name="ataqueCorpoACorpo">
+    /// true = ataque melee (5ft). false = ataque à distância.
+    /// Afeta o comportamento da condição Caído (Prone) no alvo:
+    /// corpo a corpo → vantagem | distância → desvantagem (PHB p.292)
+    /// </param>
     public static (bool vantagem, bool desvantagem) ModificadoresAtaque(
-        ICriatura atacante, ICriatura alvo)
+        ICriatura atacante, ICriatura alvo, bool ataqueCorpoACorpo = true)
     {
         bool vantagem    = false;
         bool desvantagem = false;
@@ -38,12 +43,15 @@ public static class EfeitosCondicao
         // ── Condições do ATACANTE que dão desvantagem ─────────────────────────
         if (atacante.TemCondicao(CondicaoStatus.Cego)        ||
             atacante.TemCondicao(CondicaoStatus.Envenenado)  ||
-            atacante.TemCondicao(CondicaoStatus.Assustado)   ||
-            atacante.TemCondicao(CondicaoStatus.Caido))      // Prone: desvantagem em ataques à distância
+            atacante.TemCondicao(CondicaoStatus.Assustado))
             desvantagem = true;
 
-        if (atacante.TemCondicao(CondicaoStatus.Atordoado)   ||
-            atacante.TemCondicao(CondicaoStatus.Inconsciente)||
+        // Atacante Caído (Prone): desvantagem em ataques à distância
+        if (atacante.TemCondicao(CondicaoStatus.Caido))
+            desvantagem = true;
+
+        if (atacante.TemCondicao(CondicaoStatus.Atordoado)    ||
+            atacante.TemCondicao(CondicaoStatus.Inconsciente) ||
             atacante.TemCondicao(CondicaoStatus.Paralisado))
             desvantagem = true; // mal pode atacar, mas torna explícito
 
@@ -52,14 +60,17 @@ public static class EfeitosCondicao
             alvo.TemCondicao(CondicaoStatus.Paralisado)  ||
             alvo.TemCondicao(CondicaoStatus.Petrificado) ||
             alvo.TemCondicao(CondicaoStatus.Atordoado)   ||
-            alvo.TemCondicao(CondicaoStatus.Inconsciente)||
-            alvo.TemCondicao(CondicaoStatus.Agarrado))
+            alvo.TemCondicao(CondicaoStatus.Inconsciente))
             vantagem = true;
 
-        // Caído (Prone): vantagem para ataque corpo a corpo, desvantagem para distância
-        // CombateService decide qual tipo — aqui aplicamos vantagem genericamente
+        // FIX: Caído (Prone) — PHB p.292:
+        //   Ataque corpo a corpo: VANTAGEM para o atacante
+        //   Ataque à distância:   DESVANTAGEM para o atacante
         if (alvo.TemCondicao(CondicaoStatus.Caido))
-            vantagem = true;
+        {
+            if (ataqueCorpoACorpo) vantagem    = true;
+            else                   desvantagem = true;
+        }
 
         return (vantagem, desvantagem);
     }

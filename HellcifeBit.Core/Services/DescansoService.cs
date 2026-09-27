@@ -23,6 +23,11 @@ public class DescansoService
     public int DescansoCurto(Personagem p, int dadosGastos)
     {
         if (dadosGastos <= 0) return 0;
+        if (p.EstaMorto)
+        {
+            Logar($"☠ {p.Nome} está morto e não pode realizar descanso curto.");
+            return 0;
+        }
 
         if (p.SlotsDeVida <= 0)
         {
@@ -53,7 +58,7 @@ public class DescansoService
     // ── Descanso Longo (8 horas) ─────────────────────────────────────────────
 
     /// <summary>
-    /// Recupera todo o HP, metade dos dados de vida e todos os slots de magia.
+    /// Recupera todo o HP, metade dos dados de vida e os slots de magia da classe.
     /// Só pode ser feito uma vez por dia de jogo.
     /// </summary>
     public void DescansoLongo(Personagem p)
@@ -66,12 +71,27 @@ public class DescansoService
         int dadosRecuperados = Math.Max(1, p.Nivel / 2);
         p.SlotsDeVida = Math.Min(p.Nivel, p.SlotsDeVida + dadosRecuperados);
 
-        // Recupera todos os slots de magia
-        var slotsOriginais = Calcular.SlotsDeConjurador(p.Nivel);
+        // FIX: recupera slots de magia de acordo com a classe
         p.SlotsDeMagia.Clear();
-        for (int circulo = 0; circulo < slotsOriginais.Length; circulo++)
-            if (slotsOriginais[circulo] > 0)
-                p.SlotsDeMagia[circulo + 1] = slotsOriginais[circulo];
+        if (p.Classe is ClassePersonagem.Mago or ClassePersonagem.Feiticeiro 
+                     or ClassePersonagem.Clerigo or ClassePersonagem.Druida 
+                     or ClassePersonagem.Bardo)
+        {
+            var slotsOriginais = Calcular.SlotsDeConjurador(p.Nivel);
+            for (int circulo = 0; circulo < slotsOriginais.Length; circulo++)
+                if (slotsOriginais[circulo] > 0)
+                    p.SlotsDeMagia[circulo + 1] = slotsOriginais[circulo];
+        }
+        else if (p.Classe is ClassePersonagem.Paladino or ClassePersonagem.Ranger)
+        {
+            if (p.Nivel >= 2)
+            {
+                var slotsParciais = Calcular.SlotsDeConjurador(p.Nivel / 2);
+                for (int circulo = 0; circulo < slotsParciais.Length; circulo++)
+                    if (slotsParciais[circulo] > 0)
+                        p.SlotsDeMagia[circulo + 1] = slotsParciais[circulo];
+            }
+        }
 
         // Quebra concentração (personagem dormiu)
         p.QuebrarConcentracao();

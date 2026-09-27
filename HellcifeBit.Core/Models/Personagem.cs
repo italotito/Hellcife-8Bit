@@ -56,33 +56,72 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
         int niveisGanhos = 0;
         XP += quantidade;
 
-        while (Nivel < 5 && XP >= XPParaProximoNivel(Nivel))
+        while (Nivel < 20 && XP >= XPParaProximoNivel(Nivel))
         {
             int hpAntigo = VidaMaxima;
             Nivel++;
             niveisGanhos++;
             int hpGanho = VidaMaxima - hpAntigo;
-            
+
             VidaAtual += hpGanho; // Adiciona o HP extra ganhado
 
             // Restaura slots de magia ao subir de nível
-            if (Classe == ClassePersonagem.Mago || Classe == ClassePersonagem.Feiticeiro || Classe == ClassePersonagem.Clerigo)
+            if (Classe == ClassePersonagem.Mago       ||
+                Classe == ClassePersonagem.Feiticeiro  ||
+                Classe == ClassePersonagem.Clerigo     ||
+                Classe == ClassePersonagem.Druida      ||
+                Classe == ClassePersonagem.Bardo)
             {
-                SlotsDeMagia[1] = Nivel + 1; // Simplificado para Hellcife
-                if (Nivel >= 3) SlotsDeMagia[3] = Nivel - 1;
+                // Usa a tabela oficial de slots por nível
+                var slotsNivel = Calcular.SlotsDeConjurador(Nivel);
+                SlotsDeMagia.Clear();
+                for (int circulo = 0; circulo < slotsNivel.Length; circulo++)
+                    if (slotsNivel[circulo] > 0)
+                        SlotsDeMagia[circulo + 1] = slotsNivel[circulo];
+            }
+            else if (Classe == ClassePersonagem.Paladino || Classe == ClassePersonagem.Ranger)
+            {
+                // Conjuradores parciais: ganham slots a partir do nível 2 (Paladino) / nível 2 (Ranger)
+                if (Nivel >= 2)
+                {
+                    var slotsParc = Calcular.SlotsDeConjurador(Nivel / 2);
+                    SlotsDeMagia.Clear();
+                    for (int circulo = 0; circulo < slotsParc.Length; circulo++)
+                        if (slotsParc[circulo] > 0)
+                            SlotsDeMagia[circulo + 1] = slotsParc[circulo];
+                }
             }
         }
 
         return niveisGanhos;
     }
 
-    private int XPParaProximoNivel(int nivelAtual) => nivelAtual switch
+    /// <summary>
+    /// XP necessário para avançar do nível atual para o próximo.
+    /// Valores ~40% menores que o PHB para leveling mais rápido em Hellcife.
+    /// </summary>
+    private static int XPParaProximoNivel(int nivelAtual) => nivelAtual switch
     {
-        1 => 100,
-        2 => 300,
-        3 => 600,
-        4 => 1000,
-        _ => 999999
+        1  => 180,      // PHB: 300
+        2  => 540,      // PHB: 900
+        3  => 1620,     // PHB: 2700
+        4  => 3900,     // PHB: 6500
+        5  => 8400,     // PHB: 14000
+        6  => 13800,    // PHB: 23000
+        7  => 20400,    // PHB: 34000
+        8  => 28800,    // PHB: 48000
+        9  => 38400,    // PHB: 64000
+        10 => 51000,    // PHB: 85000
+        11 => 60000,    // PHB: 100000
+        12 => 72000,    // PHB: 120000
+        13 => 84000,    // PHB: 140000
+        14 => 99000,    // PHB: 165000
+        15 => 117000,   // PHB: 195000
+        16 => 135000,   // PHB: 225000
+        17 => 159000,   // PHB: 265000
+        18 => 183000,   // PHB: 305000
+        19 => 213000,   // PHB: 355000
+        _  => int.MaxValue
     };
 
     // ── Os 6 Atributos Base ───────────────────────────────────────────────────
@@ -152,7 +191,7 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
             SetField(ref _sabedoria, Math.Clamp(value, 1, 30));
             OnPropertyChanged(nameof(ModSabedoria));
             OnPropertyChanged(nameof(SalvaguardaSabedoria));
-            OnPropertyChanged(nameof(PercepçãoPassiva));
+            OnPropertyChanged(nameof(PercepcaoPassiva));
         }
     }
 
@@ -432,7 +471,9 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
 
     public int Iniciativa => ModDestreza;
     public int Movimento { get; set; } = 30; // em pés
-    public int PercepçãoPassiva => 10 + GetPericia(TipoPericia.Percepcao);
+    public int PercepcaoPassiva => 10 + GetPericia(TipoPericia.Percepcao);
+    /// <summary>Alias para retrocompatibilidade com bindings que usavam o caractere acentuado.</summary>
+    public int PercepçãoPassiva => PercepcaoPassiva;
 
     // ── Condições ─────────────────────────────────────────────────────────────
 

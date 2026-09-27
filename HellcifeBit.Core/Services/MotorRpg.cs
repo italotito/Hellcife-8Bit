@@ -160,6 +160,36 @@ public class MotorRpg
         return resultados;
     }
 
+    // ── Animação e Efeitos Visuais ───────────────────────────────────────────
+
+    /// <summary>
+    /// Rola dados com simulação de animação/suspense visual.
+    /// Executa callbacks intermediários com valores aleatórios antes de entregar o resultado final.
+    /// </summary>
+    public ResultadoRolagem RolarComAnimacao(
+        int faces,
+        int quantidade = 1,
+        int modificador = 0,
+        string? rotulo = null,
+        Action<int[]>? onFrame = null,
+        int frames = 3,
+        int delayMs = 50)
+    {
+        if (onFrame != null && frames > 0)
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                var frameVals = new int[quantidade];
+                for (int i = 0; i < quantidade; i++)
+                    frameVals[i] = _rng.Next(1, faces + 1);
+                onFrame(frameVals);
+                if (delayMs > 0) Thread.Sleep(delayMs);
+            }
+        }
+
+        return Rolar(faces, quantidade, modificador, rotulo);
+    }
+
     // ── Internos ──────────────────────────────────────────────────────────────
 
     private void Registrar(ResultadoRolagem resultado)
@@ -170,7 +200,7 @@ public class MotorRpg
     }
 }
 
-// ── Value Objects ─────────────────────────────────────────────────────────────
+// ── Value Objects e Renderização Visual 8-Bit ─────────────────────────────────
 
 public record ResultadoRolagem
 {
@@ -183,8 +213,110 @@ public record ResultadoRolagem
     public required DateTime Timestamp { get; init; }
     public TipoVantagem TipoVantagem { get; init; } = TipoVantagem.Normal;
 
-    public bool EhCritico  => Faces == 20 && Individuais.Max() == 20;
-    public bool EhFumble   => Faces == 20 && Individuais.Min() == 1;
+    /// <summary>
+    /// O dado "escolhido" (maior com vantagem, menor com desvantagem, único no normal).
+    /// Para verificar crítico/fumble, sempre use o dado escolhido — não Max() nem Min() da lista.
+    /// </summary>
+    public int DadoEscolhido => TipoVantagem switch
+    {
+        TipoVantagem.Vantagem    => Individuais.Count > 0 ? Individuais.Max() : 0,
+        TipoVantagem.Desvantagem => Individuais.Count > 0 ? Individuais.Min() : 0,
+        _                        => Individuais.Count > 0 ? Individuais[0] : 0
+    };
+
+    /// <summary>
+    /// Crítico apenas se o dado ESCOLHIDO resultou em 20.
+    /// Corrige o bug de vantagem [20, 1] que antes reportava crítico E fumble.
+    /// </summary>
+    public bool EhCritico => Faces == 20 && DadoEscolhido == 20;
+
+    /// <summary>
+    /// Fumble apenas se o dado ESCOLHIDO resultou em 1.
+    /// </summary>
+    public bool EhFumble => Faces == 20 && DadoEscolhido == 1;
+
+    // ── Lógica Analítica D&D ──────────────────────────────────────────────────
+
+    /// <summary>Diferença entre o total rolado e a Classe de Dificuldade (CD).</summary>
+    public int MargemSucesso(int cd) => Total - cd;
+
+    /// <summary>Retorna true se o total atingiu ou superou a CD.</summary>
+    public bool Passou(int cd) => Total >= cd;
+
+    /// <summary>Superou a CD por 5 ou mais pontos (sucesso excepcional).</summary>
+    public bool EhSucessoDecisivo(int cd) => Total >= cd + 5;
+
+    /// <summary>Falhou na CD por 5 ou mais pontos (falha crítica/grave).</summary>
+    public bool EhFalhaGrave(int cd) => Total <= cd - 5;
+
+    /// <summary>Fórmula formatada: ex "18 (+3) = 21" ou "2d6 [4, 5] (+2) = 11".</summary>
+    public string FormulaFormatada
+    {
+        get
+        {
+            string dados = Individuais.Count > 1
+                ? $"[{string.Join(", ", Individuais)}]"
+                : $"{DadoEscolhido}";
+            string mod = Modificador != 0 ? $" ({(Modificador > 0 ? "+" : "")}{Modificador})" : "";
+            return $"{dados}{mod} = {Total}";
+        }
+    }
+
+    // ── Visual 8-Bit / Retrô ASCII ───────────────────────────────────────────
+
+    /// <summary>
+    /// Renderiza uma representação gráfica em estilo pixel art / 8-bit box do resultado do dado.
+    /// </summary>
+    public string RenderizarArteDado()
+    {
+        string header = Faces == 20 ? (EhCritico ? "★ CRÍTICO! ★" : EhFumble ? "☠ FUMBLE! ☠" : $"✦ D{Faces} ✦") : $"■ D{Faces} ■";
+        string valorStr = DadoEscolhido.ToString().PadLeft(2);
+
+        if (Faces == 20)
+        {
+            return
+$@"  ┌─────────────┐
+  │ {header,-11} │
+  │   [ {valorStr} ]   │
+  └─────────────┘";
+        }
+
+        return
+$@"  ┌─────────┐
+  │ {header,-7} │
+  │  [ {valorStr} ] │
+  └─────────┘";
+    }
+
+    /// <summary>
+    /// Gera um card 8-bit formatado com moldura, fórmula e barra visual de impacto.
+    /// </summary>
+    public string RenderizarCard8Bit()
+    {
+        string badge = EhCritico ? " ★ NATURAL 20 ★" :
+                       EhFumble  ? " ✗ FALHA CRÍTICA ✗" : "";
+        string modStr = Modificador != 0 ? $"{(Modificador > 0 ? "+" : "")}{Modificador}" : "0";
+        string barra = RenderizarBarraImpacto();
+
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("  ╔══════════════════════════════════════════╗");
+        sb.AppendLine($"  ║ 🎲 {Rotulo,-30}{badge,6} ║");
+        sb.AppendLine("  ╠══════════════════════════════════════════╣");
+        sb.AppendLine($"  ║ Dados: {string.Join(", ", Individuais),-12} │ Mod: {modStr,-5} │ Total: {Total,3} ║");
+        sb.AppendLine($"  ║ Força: {barra,-33} ║");
+        sb.AppendLine("  ╚══════════════════════════════════════════╝");
+        return sb.ToString();
+    }
+
+    private string RenderizarBarraImpacto(int largura = 16)
+    {
+        if (Faces <= 0) return "[N/A]";
+        int maxPossivel = (Quantidade * Faces) + Math.Max(0, Modificador);
+        if (maxPossivel <= 0) maxPossivel = 1;
+        double ratio = Math.Clamp((double)Total / maxPossivel, 0.0, 1.0);
+        int filled = (int)Math.Round(ratio * largura);
+        return $"[{new string('█', filled)}{new string('░', largura - filled)}] {(int)(ratio * 100)}%";
+    }
 
     public override string ToString()
     {
@@ -200,3 +332,4 @@ public record ResultadoRolagem
 }
 
 public enum TipoVantagem { Normal, Vantagem, Desvantagem }
+

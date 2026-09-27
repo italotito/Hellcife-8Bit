@@ -5,6 +5,7 @@ namespace DungeonVTT.Core.Models;
 
 public class Campanha
 {
+    public Guid Id { get; init; } = Guid.NewGuid();
     public string Nome { get; set; } = string.Empty;
     public List<Mapa> Mapas { get; set; } = new();
     public int MapaAtualIndex { get; set; } = 0;
@@ -16,6 +17,11 @@ public class Campanha
         if (MapaAtualIndex < Mapas.Count - 1)
             MapaAtualIndex++;
     }
+
+    /// <summary>Retorna true se todos os mapas e seus estágios finais foram concluídos.</summary>
+    public bool CampanhaConcluida => Mapas.Count > 0 && 
+                                     MapaAtualIndex >= Mapas.Count - 1 && 
+                                     (MapaAtual?.MapaConcluido ?? false);
 }
 
 public class Mapa
@@ -33,7 +39,11 @@ public class Mapa
             EstagioAtualIndex++;
     }
 
-    public bool MapaConcluido => EstagioAtualIndex >= Estagios.Count;
+    /// <summary>
+    /// Indica se o mapa atingiu ou concluiu seu estágio final.
+    /// FIX: corrigido cálculo que comparava com Estagios.Count onde índice era limitado a Count - 1.
+    /// </summary>
+    public bool MapaConcluido => Estagios.Count > 0 && EstagioAtualIndex >= Estagios.Count - 1;
 }
 
 public class Estagio

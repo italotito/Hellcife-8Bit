@@ -184,6 +184,25 @@ public class ItemBase
     public static ItemBase CriarFlechaVenenosa() => new ItemBase { Nome = "Flecha Venenosa", Descricao = "Munição de Ranger. Aplica o status Envenenado no alvo.", Tipo = TipoItem.Municao, Peso = 0.05m, Preco = 10, ImagemArquivo = "Mochila.png" };
     public static ItemBase CriarFlechaLetargica() => new ItemBase { Nome = "Flecha Letárgica", Descricao = "Munição de Ranger. Aplica letargia (Atordoado).", Tipo = TipoItem.Municao, Peso = 0.05m, Preco = 15, ImagemArquivo = "Mochila.png" };
 
+    // ── Itens e Loots da Lagoa do Araçá (A Floresta Sombria) ─────────────────
+    public static ItemBase CriarDenteEsverdeado() => new ItemBase { Nome = "Dente Esverdeado", Descricao = "Dente afiado e corrompido pela névoa da Lagoa.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 12 };
+    public static ItemBase CriarPedacoPauAfiado() => new ItemBase { Nome = "Pedaço de Pau Afiado", Descricao = "Arma tosca de madeira podre usada pelos goblins.", Tipo = TipoItem.Arma, DadoDano = "1d4", TipoDanoArma = TipoDano.Perfurante, Peso = 1.0m, Preco = 5 };
+    public static ItemBase CriarMachadoEnferrujadoMangue() => new ItemBase { Nome = "Machado Enferrujado do Mangue", Descricao = "Arma pesada Nível 2 impregnada de lama corrosiva.", Tipo = TipoItem.Arma, DadoDano = "1d10", TipoDanoArma = TipoDano.Cortante, Peso = 6.0m, Preco = 80 };
+    public static ItemBase CriarBulboToxico() => new ItemBase { Nome = "Bulbo Tóxico", Descricao = "Glândula vegetal pulsante que exala vapor roxo.", Tipo = TipoItem.Misc, Peso = 0.3m, Preco = 25 };
+    public static ItemBase CriarSeivaCorrompida() => new ItemBase { Nome = "Frasco de Seiva Corrompida", Descricao = "Consumível: pode ser esfregada na arma para conceder dano venenoso.", Tipo = TipoItem.Pocao, Peso = 0.2m, Preco = 45 };
+    public static ItemBase CriarPedregulhoMusgo() => new ItemBase { Nome = "Pedregulho com Musgo Cósmico", Descricao = "Fragmento de rocha fluorescente do labirinto.", Tipo = TipoItem.Tesouro, Peso = 1.5m, Preco = 35 };
+    public static ItemBase CriarCoracaoPedraPulsante() => new ItemBase { Nome = "Coração de Pedra Pulsante", Descricao = "Acessório lendário do Golem: concede +5 de HP Máximo.", Tipo = TipoItem.Acessorio, Peso = 2.0m, Preco = 250 };
+    public static ItemBase CriarEspadaLongaLodo() => new ItemBase { Nome = "Espada Longa Coberta de Lodo", Descricao = "Arma Nível 3 que pertenceu a um cavaleiro errante da Lagoa.", Tipo = TipoItem.Arma, DadoDano = "1d8", TipoDanoArma = TipoDano.Cortante, Peso = 3.5m, Preco = 180 };
+    public static ItemBase CriarEssenciaNevoa() => new ItemBase { Nome = "Essência da Névoa Engarrafada", Descricao = "Gás condensado ciano e roxo. Muito valioso para alquimistas.", Tipo = TipoItem.Tesouro, Peso = 0.2m, Preco = 90 };
+    public static ItemBase CriarFragmentoMemoria() => new ItemBase { Nome = "Fragmento de Memória", Descricao = "Cristal que sussurra lembranças antigas. Concede +1 em Salvaguardas Mentais.", Tipo = TipoItem.Acessorio, Peso = 0.1m, Preco = 200 };
+    public static ItemBase CriarPincaEnvenenada() => new ItemBase { Nome = "Pinça Envenenada", Descricao = "Garra de caranguejo abissal transformada em arma de punho Nível 2.", Tipo = TipoItem.Arma, DadoDano = "1d6", TipoDanoArma = TipoDano.Veneno, Peso = 2.5m, Preco = 95 };
+    public static ItemBase CriarPocaoPurificacao() => new ItemBase { Nome = "Poção de Purificação do Araçá", Descricao = "Elixir sagrado do Irmão Folha-Seca: remove condições venenosas e alucinações.", Tipo = TipoItem.Pocao, Peso = 0.3m, Preco = 40 };
+
+    // ── Itens e Loots da Inundação em Afogados ─────────────────────────────────
+    public static ItemBase CriarEspinhaPeixeMutante() => new ItemBase { Nome = "Espinha de Peixe Mutante", Descricao = "Adaga afiada forjada com espinha de bagre do Tejipió.", Tipo = TipoItem.Arma, DadoDano = "1d4", TipoDanoArma = TipoDano.Perfurante, Peso = 0.3m, Preco = 18 };
+    public static ItemBase CriarEscamaLeviata() => new ItemBase { Nome = "Escama de Leviatã do Tejipió", Descricao = "Carapaça hidrodinâmica escura. Material valioso de armadura.", Tipo = TipoItem.Misc, Peso = 1.0m, Preco = 120 };
+    public static ItemBase CriarFitaK7Afogados() => new ItemBase { Nome = "Fita K7 Secreta do Galo da Madrugada", Descricao = "A lendária Fita K7 buscada pelo Mago Rossi. Contém o frevo proibido que sela o portal.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 1000 };
+
     public static ItemBase CriarArmaNivel4(ClassePersonagem classe)
     {
         string nomeArma = "Arma Nível 4";

@@ -55,7 +55,11 @@ public enum TipoDano
     Psiquico,
     Trovao,
     Forca,
-    Arcano
+    Arcano,
+    // Aliases para nomenclatura padrão D&D 5e
+    Frio = Gelo,
+    Eletrico = Raio,
+    Trovejante = Trovao
 }
 
 public enum TipoItem

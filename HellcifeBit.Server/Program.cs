@@ -8,24 +8,43 @@ using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuração do SQLite
+// ── Banco de Dados (SQLite) ───────────────────────────────────────────────────
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("Connection string 'DefaultConnection' não configurada!")));
 
-// Autenticação JWT
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "MinhaChaveSecretaMuitoSegura12345";
+// ── Autenticação JWT ──────────────────────────────────────────────────────────
+// FIX: lança exceção se a chave não estiver configurada — sem fallback silencioso para chave pública
+var jwtKey = builder.Configuration["Jwt:Key"]
+    ?? throw new InvalidOperationException(
+        "JWT Key não configurada! Defina 'Jwt:Key' em appsettings.json ou variável de ambiente.");
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
+            ValidateIssuer           = true,
+            ValidateAudience         = true,
+            ValidateLifetime         = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+            ValidIssuer              = builder.Configuration["Jwt:Issuer"],
+            ValidAudience            = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey         = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+
+        // FIX: permite que o SignalR receba o token JWT via query string (WebSocket)
+        // Sem isso, conexões WebSocket não conseguem se autenticar via Bearer token.
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var accessToken = context.Request.Query["access_token"];
+                var path        = context.HttpContext.Request.Path;
+                if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/gamehub"))
+                    context.Token = accessToken;
+                return Task.CompletedTask;
+            }
         };
     });
 
@@ -35,26 +54,46 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddSingleton<GerenciadorSalas>();
 
-// CORS para desenvolvimento
+// ── CORS ──────────────────────────────────────────────────────────────────────
+// FIX: CORS restritivo por ambiente. Em Development: qualquer origem.
+// Em Production: adicione as origens reais em appsettings.Production.json.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:5000", "https://localhost:5001"]; // fallback dev only
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("CorsPolicy",
-        builder => builder
-        .AllowAnyMethod()
-        .AllowAnyHeader()
-        .SetIsOriginAllowed((host) => true)
-        .AllowCredentials());
+    options.AddPolicy("CorsPolicy", policy =>
+    {
+        if (builder.Environment.IsDevelopment())
+        {
+            // Em dev, qualquer origem local é permitida
+            policy.SetIsOriginAllowed(origin => new Uri(origin).Host == "localhost")
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
+        }
+        else
+        {
+            policy.WithOrigins(allowedOrigins)
+                  .AllowAnyMethod()
+                  .AllowAnyHeader()
+                  .AllowCredentials();
+        }
+    });
 });
 
 var app = builder.Build();
 
-// Garantir criação do banco de dados e aplicar seed
+// ── Inicialização do Banco ────────────────────────────────────────────────────
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    // Usa EnsureCreated em dev (sem migrations ativas).
+    // Em produção com migrations: trocar por db.Database.Migrate()
     db.Database.EnsureCreated();
 }
 
+// ── Pipeline HTTP ─────────────────────────────────────────────────────────────
 app.UseCors("CorsPolicy");
 app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();

@@ -77,6 +77,8 @@ public static class Calcular
 
     // ── XP por Nível ─────────────────────────────────────────────────────────
 
+    // _xpPorNivel[i] = XP mínimo para estar no nível (i+1)
+    // Índice 0 = nível 1 (0 XP), índice 1 = nível 2 (300 XP), ..., índice 19 = nível 20 (355000 XP)
     private static readonly int[] _xpPorNivel =
         [0, 300, 900, 2700, 6500, 14000, 23000, 34000,
          48000, 64000, 85000, 100000, 120000, 140000, 165000,
@@ -84,14 +86,20 @@ public static class Calcular
 
     public static int XpParaProximoNivel(int nivelAtual)
     {
+        if (nivelAtual <= 0) return _xpPorNivel[0]; // guard: nível inválido retorna threshold do nível 1
         if (nivelAtual >= 20) return int.MaxValue;
         return _xpPorNivel[nivelAtual];
     }
 
+    /// <summary>
+    /// Retorna o nível correspondente ao XP total acumulado.
+    /// A tabela _xpPorNivel[0] = 0 (nível 1), _xpPorNivel[1] = 300 (nível 2), etc.
+    /// </summary>
     public static int NivelParaXP(int xp)
     {
+        if (xp < 0) return 1;
         for (int i = _xpPorNivel.Length - 1; i >= 0; i--)
-            if (xp >= _xpPorNivel[i]) return i + 1;
+            if (xp >= _xpPorNivel[i]) return i + 1; // índice 0 = nível 1, índice 1 = nível 2...
         return 1;
     }
 

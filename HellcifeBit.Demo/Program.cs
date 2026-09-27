@@ -20,6 +20,23 @@ combate.AoLogar  += log => LogMsg(log.Mensagem);
 magia.AoLogar    += LogMsg;
 descanso.AoLogar += LogMsg;
 
+// ── Efeitos Visuais 8-Bit de Rolagem de Dados ─────────────────────────────────
+motor.AoRolar += rolagem =>
+{
+    if (rolagem.EhCritico)
+    {
+        Console.ForegroundColor = ConsoleColor.Green;
+        Console.WriteLine(rolagem.RenderizarArteDado());
+        Console.ResetColor();
+    }
+    else if (rolagem.EhFumble)
+    {
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.WriteLine(rolagem.RenderizarArteDado());
+        Console.ResetColor();
+    }
+};
+
 // ── Heróis ────────────────────────────────────────────────────────────────────
 var thorin  = FichaService.CriarGuerreiroBasico("Thorin");
 var gandalf = FichaService.CriarMagoBasico("Gandalf");
@@ -73,7 +90,7 @@ while (combate.EmCombate)
             break;
 
         case Personagem pc:
-            TurnoPersonagem(pc, thorin, gandalf, grak, kragg);
+            TurnoPersonagem(pc, thorin, gandalf, grak, kragg, combate, magia, motor);
             break;
 
         case Monstro m when !m.EstaVivo:
@@ -81,15 +98,15 @@ while (combate.EmCombate)
             break;
 
         case Monstro m:
-            TurnoMonstro(m, thorin, gandalf);
+            TurnoMonstro(m, thorin, gandalf, combate);
             break;
     }
 
     Thread.Sleep(180);
     if (!combate.EmCombate) break;
 
-    try { combate.FinalizarTurno(); }
-    catch (InvalidOperationException) { break; }
+    var proximo = combate.FinalizarTurno();
+    if (proximo == null || !combate.EmCombate) break;
 }
 
 // ── Resultado ─────────────────────────────────────────────────────────────────
@@ -124,24 +141,21 @@ if (Environment.UserInteractive && !Console.IsInputRedirected)
 
 static void TurnoPersonagem(Personagem pc,
     Personagem thorin, Personagem gandalf,
-    Monstro grak, Monstro kragg)
+    Monstro grak, Monstro kragg,
+    CombateService combate, MagiaService magia, MotorRpg motor)
 {
     var inimigos = AlvosVivos(grak, kragg);
     if (inimigos.Count == 0) return;
 
     if (pc == gandalf)
     {
-        var motor2 = new MotorRpg(); // motor local só para dardos extras
-        var magia2 = new MagiaService(motor2);
-        magia2.AoLogar += LogMsg;
-
         // Prioridade 1: curar aliado ferido (<40% HP)
         var ferido = new[] { thorin, gandalf }
             .FirstOrDefault(a => a.EstaVivo && !a.EstaMorrendo
                               && a.VidaAtual < (int)(a.VidaMaxima * 0.4));
         if (ferido != null && gandalf.SlotsDeMagia.TryGetValue(1, out int s) && s > 0)
         {
-            magia2.Conjurar(gandalf, Feitico.CurarFerimentos(), 1, alvo: ferido);
+            magia.Conjurar(gandalf, Feitico.CurarFerimentos(), 1, alvo: ferido);
             return;
         }
 
@@ -155,7 +169,7 @@ static void TurnoPersonagem(Personagem pc,
             int totalDano = 0;
             for (int i = 1; i <= 3; i++)
             {
-                int d = motor2.Rolar(4, 1, 1, $"Dardo {i}").Total;
+                int d = motor.Rolar(4, 1, 1, $"Dardo {i}").Total;
                 totalDano += d;
                 LogMsg($"   🎯 Dardo {i}: {d} de dano de força.");
             }
@@ -166,36 +180,21 @@ static void TurnoPersonagem(Personagem pc,
         }
 
         // Prioridade 3: Raio de Gelo (truque)
-        magia2.Conjurar(gandalf, Feitico.RaioDeGelo(), 0, alvo: alvo);
+        magia.Conjurar(gandalf, Feitico.RaioDeGelo(), 0, alvo: alvo);
         return;
     }
 
-    // Guerreiro: ataque corpo a corpo
+    // Guerreiro: ataque corpo a corpo no encontro principal
     var alvoG = inimigos[0];
-    var combate2 = new CombateService(new MotorRpg());
-    combate2.AoLogar += log => LogMsg(log.Mensagem);
-    combate2.IniciarEncontro([pc, alvoG]);
-
-    // Resolve ataque direto via método estático de conveniência
-    AttackerAttacks(pc, alvoG);
-}
-
-static void AttackerAttacks(Personagem pc, ICriatura alvo)
-{
-    // Recria um micro-motor só para este ataque (mantém estado externo limpo)
-    var m = new MotorRpg();
-    var c = new CombateService(m);
-    c.AoLogar += log => LogMsg(log.Mensagem);
-    c.IniciarEncontro([pc, alvo]);
-    c.ResolverAtaque(
-        atacante: pc, alvo: alvo,
+    combate.ResolverAtaque(
+        atacante: pc, alvo: alvoG,
         dadoDano: "1d8",
         bonusAtaque: pc.ModForca + pc.BonusProficiencia,
         modificadorDano: pc.ModForca,
         tipoDano: TipoDano.Cortante);
 }
 
-static void TurnoMonstro(Monstro m, Personagem thorin, Personagem gandalf)
+static void TurnoMonstro(Monstro m, Personagem thorin, Personagem gandalf, CombateService combate)
 {
     var alvos = AlvosVivos(thorin, gandalf);
     if (alvos.Count == 0) return;
@@ -204,12 +203,7 @@ static void TurnoMonstro(Monstro m, Personagem thorin, Personagem gandalf)
     var alvo = alvos.MinBy(c => c.VidaAtual)!;
     var acao = m.Acoes[0];
 
-    // Usa micro-combate para o ataque
-    var mot = new MotorRpg();
-    var cmb = new CombateService(mot);
-    cmb.AoLogar += log => LogMsg(log.Mensagem);
-    cmb.IniciarEncontro([m, alvo]);
-    cmb.ResolverAtaque(
+    combate.ResolverAtaque(
         atacante: m, alvo: alvo,
         dadoDano: acao.DadoDano,
         bonusAtaque: acao.BonusAtaque,

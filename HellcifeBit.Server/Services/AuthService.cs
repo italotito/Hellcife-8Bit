@@ -45,15 +45,25 @@ public class AuthService
 
         var user = new UsuarioJogo
         {
-            NomeReal = req.NomeReal,
-            Apelido = req.Apelido,
-            Email = req.Email,
+            NomeReal  = req.NomeReal,
+            Apelido   = req.Apelido,
+            Email     = req.Email,
             SenhaHash = BCrypt.Net.BCrypt.HashPassword(req.Senha),
-            IsMestre = false
+            IsMestre  = false
         };
 
         _context.Usuarios.Add(user);
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException)
+        {
+            // FIX: captura race condition — outro request registrou o mesmo email/apelido
+            // entre o AnyAsync e o SaveChangesAsync (violação de índice único)
+            return (false, "Email ou apelido já em uso (conflito de registro simultâneo).");
+        }
 
         return (true, string.Empty);
     }
@@ -65,21 +75,24 @@ public class AuthService
 
     private string GenerateJwtToken(UsuarioJogo user)
     {
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
+        var jwtKeyValue = _config["Jwt:Key"]
+            ?? throw new InvalidOperationException("JWT Key não configurada.");
+
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKeyValue));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new Claim(ClaimTypes.Name, user.Apelido),
-            new Claim("IsMestre", user.IsMestre.ToString())
+            new Claim("is_mestre", user.IsMestre ? "true" : "false") // FIX: lowercase para consistência
         };
 
         var token = new JwtSecurityToken(
-            issuer: _config["Jwt:Issuer"],
-            audience: _config["Jwt:Audience"],
-            claims: claims,
-            expires: DateTime.Now.AddDays(7),
+            issuer:            _config["Jwt:Issuer"],
+            audience:          _config["Jwt:Audience"],
+            claims:            claims,
+            expires:           DateTime.UtcNow.AddDays(7), // FIX: UtcNow em vez de Now
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);

@@ -19,7 +19,8 @@ public class CampanhaService
             Descricao = "O bairro do Ipsep foi a primeira vítima do Mangue Invertido. As ruas normais viraram labirintos sob a influência de ondas sonoras e esgoto tóxico."
         };
 
-        var rnd = new Random();
+        // FIX: usar Random.Shared (thread-safe) em vez de new Random()
+        var rnd = Random.Shared;
 
         // Estágio 1: Oficina do Marquinhos
         var estagio1 = new Estagio
@@ -86,14 +87,17 @@ public class CampanhaService
         mapaIpsep.Estagios.Add(estagio4);
 
         campanha.Mapas.Add(mapaIpsep);
-        
-        AdicionarMapaIbura(campanha, rnd);
+
+        AdicionarMapaIbura(campanha);
+        AdicionarMapaLagoaDoAraca(campanha);
+        AdicionarMapaInundacaoAfogados(campanha);
 
         return campanha;
     }
 
-    private static void AdicionarMapaIbura(Campanha campanha, Random rnd)
+    private static void AdicionarMapaIbura(Campanha campanha)
     {
+        var rnd = Random.Shared;
         var mapaIbura = new Mapa
         {
             Nome = "Mapa 2: As Ladeiras do Pesadelo (Ibura)",
@@ -161,7 +165,28 @@ public class CampanhaService
             Inimigos = new List<Monstro>() // Checkpoint seguro
         };
 
-        // Estágio 5: Area do Boss (Homem de Preto)
+        // Estágio 4: Gruta do Mangue (entre o Checkpoint e o Boss)
+        // FIX: estágio que faltava — narrativa ia de Área 3 direto para Área 5 (boss)
+        var estagio4 = new Estagio
+        {
+            Nome = "Área 4: Gruta do Mangue",
+            Descricao = "Uma caverna formada pelas raízes do mangue invertido. Criaturas das profundezas do Capibaribe corrompido guardam o caminho para o topo. O cheiro de esgoto místico é sufocante.",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome = "Carocinha",
+                    Descricao = "Uma vendedora de tapioca que conhece todos os segredos da gruta.",
+                    Dialogo = "Ei, psiu! Aqui, debaixo da barraca! Aquele homem de preto passou por aqui ontem de madrugada. Ele carregava umas fitas K7 velhas e murmurava palavras estranhas. Cuidado com os Caranguejos lá na frente!"
+                }
+            },
+            Inimigos = GerarInimigosAleatorios(
+                Random.Shared,
+                new Func<Monstro>[] { Monstro.CriarCaranguejoInvertido, Monstro.CriarGabiruAlado })
+        };
+
+        // Estágio 5 (Boss): Area do Boss (Homem de Preto)
         var estagio5 = new Estagio
         {
             Nome = "Área 5: O Topo do Ibura",
@@ -172,8 +197,8 @@ public class CampanhaService
             {
                 new Npc { Nome = "Mago Rossi", Descricao = "Sábio arcano.", Dialogo = "Aquele era apenas um peão de Vampiro Valança. O epicentro é o Museu de Arte do Nordeste. Encontrem as fitas K7!" }
             },
-            Inimigos = new List<Monstro> 
-            { 
+            Inimigos = new List<Monstro>
+            {
                 Monstro.CriarHomemDePreto(),
                 Monstro.CriarEcoDeLama(),
                 Monstro.CriarRaizParasita()
@@ -185,6 +210,7 @@ public class CampanhaService
         mapaIbura.Estagios.Add(estagio2_2);
         mapaIbura.Estagios.Add(estagio2_3);
         mapaIbura.Estagios.Add(estagio3);
+        mapaIbura.Estagios.Add(estagio4); // FIX: estágio 4 adicionado
         mapaIbura.Estagios.Add(estagio5);
 
         campanha.Mapas.Add(mapaIbura);
@@ -192,7 +218,7 @@ public class CampanhaService
 
     private static List<Monstro> GerarInimigosAleatorios(Random rnd, Func<Monstro>[] poolInimigos)
     {
-        int qtd = rnd.Next(1, 3); // 1 a 2 monstros
+        int qtd = rnd.Next(2, 5); // FIX: aumentado para 2-4 inimigos (antes era 1-2, muito fácil)
         var inimigos = new List<Monstro>();
         for (int i = 0; i < qtd; i++)
         {
@@ -201,13 +227,324 @@ public class CampanhaService
         return inimigos;
     }
 
-    private static Monstro CriarGabiruDoCanal() => Monstro.CriarGabiruAlado();
-    private static Monstro CriarLaranjinha() => Monstro.CriarLaranjinha();
-    private static Monstro CriarMiniBossPirinho() => Monstro.CriarMiniBossPirinho();
-    private static Monstro CriarNoiaDoXie() => Monstro.CriarNoiaDoXie();
-    private static Monstro CriarMoradorZumbi() => Monstro.CriarMoradorZumbi();
-    private static Monstro CriarMoradorZumbi2() => Monstro.CriarMoradorZumbi2();
-    private static Monstro CriarPneuAmaldicoado() => Monstro.CriarPneuAmaldicoado();
-    private static Monstro CriarMotorAmaldicoado() => Monstro.CriarMotorAmaldicoado();
+    // ── Mapa 3: Lagoa do Araçá — A Floresta Sombria ─────────────────────────
+
+    /// <summary>
+    /// Mapa 3: Lagoa do Araçá — A Floresta Sombria.
+    /// Baseado integralmente no documento "Expansão de Lore_ Mapa Lagoa do Araçá.odt".
+    /// A lagoa foi corrompida por lodo cósmico e névoa alucinógena ciano/roxo.
+    /// Contém o labirinto vivo, o resgate de Lyra, o Oásis dos Druidas e o Coração de Lodo.
+    /// </summary>
+    private static void AdicionarMapaLagoaDoAraca(Campanha campanha)
+    {
+        var rnd = Random.Shared;
+
+        var mapaAraca = new Mapa
+        {
+            Nome      = "Mapa 3: Lagoa do Araçá — A Floresta Sombria",
+            Descricao = "O que antes era um refúgio natural da Zona Sul foi tragado pelo delírio cósmico. " +
+                        "As águas da Lagoa do Araçá borbulham com lodo alienígena e exalam uma névoa espessa e alucinógena em tons de ciano e roxo. " +
+                        "As raízes dos manguezais se ergueram formando uma floresta labiríntica opressiva cujas árvores pulsam como veias doentes. " +
+                        "Uma rede neural fúngica conecta a Lagoa ao Marco Zero — e no seu coração, o pesadelo aguarda."
+        };
+
+        // Estágio 1: O Labirinto da Névoa Alucinógena
+        var estAraca1 = new Estagio
+        {
+            Nome        = "Área 1: O Labirinto da Névoa Alucinógena",
+            Descricao   = "A névoa tóxica ciano e roxa obscurece o caminho e confunde a percepção da party. " +
+                          "As árvores de mangue parecem se mover quando ninguém está olhando e sussurros desorientadores ecoam entre as raízes.",
+            ImagemFundo = "/img/mapas/Mapa_Boqueirao_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/mp_.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Pescador Assombrado",
+                    Descricao = "Um antigo frequentador da lagoa, agora vendo vultos e temendo a névoa.",
+                    Dialogo   = "Não olhem para as luzes roxas no meio dos arbustos! A névoa sussurra seu nome e quando você percebe... seus pés já viraram raízes!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarEspiritoDaFloresta(),
+                Monstro.CriarEcoAlucinogeno(),
+                Monstro.CriarRatoDoCanal()
+            }
+        };
+
+        // Estágio 2: A Encruzilhada — O Resgate da Elfa Lyra
+        var estAraca2 = new Estagio
+        {
+            Nome        = "Área 2: A Encruzilhada — O Resgate de Lyra",
+            Descricao   = "Após navegar pelas curvas do labirinto vivo, a névoa se dissipa por um breve instante. " +
+                          "Lyra, uma Elfa da Floresta com vestes de folhas luminescentes, está cercada por saqueadores corrompidos pela lama!",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Lyra, Elfa da Floresta",
+                    Descricao = "Guerreira e batedora com pinturas tribais fosforescentes.",
+                    Dialogo   = "Pelos espíritos das marés, ajudem-me! Derrotem esses saqueadores e eu guiarei vocês até o nosso refúgio secreto: o Oásis dos Druidas!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarGoblinSaqueador(),
+                Monstro.CriarOrcGuerreiro(),
+                Monstro.CriarGoblin()
+            }
+        };
+
+        // Estágio 3: O Oásis dos Druidas (Ponto Seguro)
+        var estAraca3 = new Estagio
+        {
+            Nome        = "Área 3: O Oásis dos Druidas (Ponto Seguro)",
+            Descricao   = "Um santuário livre do nevoeiro tóxico, iluminado por reflexos vibrantes de verde-esmeralda e azul-cristalino. " +
+                          "Aqui os heróis podem descansar, purificar suas mentes e receber os ensinamentos dos mestres do mangue.",
+            ImagemFundo = "/img/mapas/Mapa_Sudene_Dia.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Pajé Ubiratã",
+                    Descricao = "Shaman ancestral e líder do oásis, coberto de pinturas luminescentes.",
+                    Dialogo   = "O Mangue Invertido não é um lugar: é uma infecção dimensional! As raízes são as veias negras invocadas por Vampiro Valança. Recebam a Bênção do Araçá e protejam suas almas contra o delírio psíquico!"
+                },
+                new Npc
+                {
+                    Nome      = "Sheyla, a Dríade da Água",
+                    Descricao = "Espírito elemental límpido que resiste à poluição do lodo.",
+                    Dialogo   = "As raízes formam uma rede neural que conecta toda a cidade ao Marco Zero. Para secar essa podridão, vocês devem ir ao centro do labirinto e destruir o 'Coração de Lodo'. Só então o caminho para Afogados se abrirá!"
+                },
+                new Npc
+                {
+                    Nome      = "Irmão Folha-Seca",
+                    Descricao = "Druida curandeiro cego que prepara bálsamos com ervas raras.",
+                    Dialogo   = "Bebam do elixir de purificação e descansem. A floresta além deste oásis abriga feras que não conhecem o medo."
+                }
+            },
+            Inimigos = new List<Monstro>() // Checkpoint Seguro de Descanso
+        };
+
+        // Estágio 4: As Profundezas da Floresta de Mangue
+        var estAraca4 = new Estagio
+        {
+            Nome        = "Área 4: As Profundezas da Floresta de Mangue",
+            Descricao   = "As copas colossais das árvores mutantes cobrem completamente o céu. " +
+                          "A terra estremece com os passos pesados de autômatos de pedra e sapos gigantescos que espreitam nos charcos venenosos.",
+            ImagemFundo = "/img/mapas/Mapa_MarcoZero_Invertido2.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Guia Fluvial do Araçá",
+                    Descricao = "Um druida com capa de junco que indica a direção das pulsações arcanas.",
+                    Dialogo   = "O chão está quente e o ar tem gosto de ferrugem... O Coração de Lodo está logo à frente. Cuidado com a língua ácida do Sapo-Boi!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarSapoBoiCosmico(),
+                Monstro.CriarGolemDePedra(),
+                Monstro.CriarCaranguejoAbissal()
+            }
+        };
+
+        // Estágio 5: O Coração de Lodo (Chefe da Floresta)
+        var estAraca5 = new Estagio
+        {
+            Nome          = "Área 5: O Coração de Lodo — O Núcleo do Delírio",
+            Descricao     = "No centro da Lagoa, uma massa monumental de raízes negras e lama fluorescente pulsa como um coração enfermo. " +
+                            "O Guardião do Coração de Lodo emerge da crosta salobra para defender a semente da infecção dimensional!",
+            ImagemFundo   = "/img/mapas/Mapa_AvenidaRecife_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/AvenidaRecife-Boss.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Lyra, Elfa da Floresta",
+                    Descricao = "Lyra chega para assistir o grupo no momento decisivo.",
+                    Dialogo   = "Destruam o núcleo! Quando o coração de lodo parar de bater, a névoa alucinógena cairá e poderemos avançar rumo à inundação em Afogados!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarGuardiaoCoracaoDeLodo(),
+                Monstro.CriarCavaleiroAmaldicoado(),
+                Monstro.CriarEcoAlucinogeno()
+            }
+        };
+
+        mapaAraca.Estagios.Add(estAraca1);
+        mapaAraca.Estagios.Add(estAraca2);
+        mapaAraca.Estagios.Add(estAraca3);
+        mapaAraca.Estagios.Add(estAraca4);
+        mapaAraca.Estagios.Add(estAraca5);
+
+        campanha.Mapas.Add(mapaAraca);
+    }
+
+    // ── Mapa 4: Inundação em Afogados ─────────────────────────────────────────
+
+    /// <summary>
+    /// Mapa 4: Inundação em Afogados.
+    /// Conforme as diretrizes profetizadas pelo Mago Rossi no final do Ibura:
+    /// O grupo deve adentrar a enchente colossal da bacia de Afogados para resgatar
+    /// a Fita K7 Secreta do Galo da Madrugada e evitar que o Galo Invertido desperte.
+    /// </summary>
+    private static void AdicionarMapaInundacaoAfogados(Campanha campanha)
+    {
+        var rnd = Random.Shared;
+
+        var mapaAfogados = new Mapa
+        {
+            Nome      = "Mapa 4: Inundação em Afogados",
+            Descricao = "O toró abissal anunciado pelo Mago Rossi desabou sobre o bairro de Afogados. " +
+                        "As águas turvas do Rio Tejipió transbordaram, cobrindo os trilhos do metrô, o mercado e as pontes com uma torrente de esgoto cósmico. " +
+                        "Navegando entre vagões submersos e bancas alagadas, os aventureiros devem recuperar a Fita K7 Secreta do Galo da Madrugada " +
+                        "antes que Vampiro Valança conclua o ritual definitivo de inversão."
+        };
+
+        // Estágio 1: A Estação de Metrô Submersa (Linha Centro)
+        var estAfogados1 = new Estagio
+        {
+            Nome        = "Área 1: A Estação de Metrô Submersa",
+            Descricao   = "A Linha Centro do Metrô virou um canal subterrâneo de lama e detritos. " +
+                          "Vagões enferrujados descarrilaram e passageiros infectados vagam pelos trilhos com água pela cintura.",
+            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Seu Vavá do Bilhete",
+                    Descricao = "Antigo operador da estação, segurando um rádio de pilha que emite estática e frevos antigos.",
+                    Dialogo   = "Cuidado com os trilhos, pessoal! A água tá no peito e tem coisa com dente de serra nadando entre os dormentes. O Mago Rossi me avisou que vocês vinham atrás da Fita K7!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarMoradorInfectado(),
+                Monstro.CriarRatoDoCanal(),
+                Monstro.CriarGabiruAlado()
+            }
+        };
+
+        // Estágio 2: O Mercado Público de Afogados (Bancas Alagadas)
+        var estAfogados2 = new Estagio
+        {
+            Nome        = "Área 2: O Mercado Público de Afogados",
+            Descricao   = "As históricas bancas de vísceras, ervas e peixes estão debaixo d'água. " +
+                          "Peixeiros mutantes brandem facões enferrujados e crustáceos vorazes emboscam quem tenta atravessar os corredores inundados.",
+            ImagemFundo = "/img/mapas/Mapa_Boqueirao_Invertido.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Dona Mocinha das Ervas",
+                    Descricao = "Famosa raizeira de Afogados, abrigada no topo de um balcão de madeira.",
+                    Dialogo   = "Levem esse banho de descarrego e arruda, meus filhos! Esse cheiro de peixe podre não é deste mundo: o rio Tejipió virou a própria boca da escuridão!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarPeixeiroMutante(),
+                Monstro.CriarCaranguejoInvertido(),
+                Monstro.CriarNoiaDoXie()
+            }
+        };
+
+        // Estágio 3: A Ponte de Ferro sobre o Rio Tejipió (Mini-Boss)
+        var estAfogados3 = new Estagio
+        {
+            Nome          = "Área 3: A Ponte de Ferro do Rio Tejipió",
+            Descricao     = "A antiga estrutura de ferro geme sob a pressão da cheia violenta. " +
+                            "Das profundezas do rio barrento surge o Leviatã do Tejipió — uma serpente mutante colossal com dentes pontiagudos de arraia!",
+            ImagemFundo   = "/img/mapas/Mapa_Sudene_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/f_b_c_d_e_f_e_c_bmp_.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Mestre Zezinho Barqueiro",
+                    Descricao = "Pescador veterano guiando uma canoa de alumínio contra a correnteza.",
+                    Dialogo   = "Essa serpente afundou três barcas hoje cedo! Se vocês não derrubarem o bicho agora, a ponte cai e Afogados é varrida do mapa!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarLeviataDoTejipio(),
+                Monstro.CriarCaramujoAbissal()
+            }
+        };
+
+        // Estágio 4: O Terreiro da Estação Velha (Checkpoint Seguro)
+        var estAfogados4 = new Estagio
+        {
+            Nome        = "Área 4: O Terreiro da Estação Velha",
+            Descricao   = "Uma elevação de terra firme preservada pelas tochas de azeite de dendê e o som firme dos atabaques. " +
+                          "A água escura não consegue invadir este solo sagrado de acolhimento e refazimento.",
+            ImagemFundo = "/img/mapas/Mapa_Sudene_Dia.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Pai Tobias de Xangô",
+                    Descricao = "Sacerdote com guias coloridas que empunha o machado de justiça contra a corrupção do mangue.",
+                    Dialogo   = "Kaô Kabecilê! A justiça e o fogo sagrado não permitirão que o lodo apague a nossa esperança. Bebam desta água benta e preparem seus corações: as comportas guardam o segredo do Galo da Madrugada!"
+                },
+                new Npc
+                {
+                    Nome      = "DJ Tubarão",
+                    Descricao = "Produtor musical que conseguiu interceptar a fita magnética com um walkman reforçado.",
+                    Dialogo   = "Eu sintonizei a frequência! A Fita K7 que o Mago Rossi precisa tá trancada na casa de máquinas das comportas. Ela emite o ritmo que comanda as comportas!"
+                }
+            },
+            Inimigos = new List<Monstro>() // Checkpoint Seguro
+        };
+
+        // Estágio 5: As Comportas Abissais da Bacia do Tejipió (Grande Chefe)
+        var estAfogados5 = new Estagio
+        {
+            Nome          = "Área 5: As Comportas Abissais da Bacia do Tejipió",
+            Descricao     = "No paredão de concreto onde as águas da cheia encontram o vórtice do Mangue Invertido, " +
+                            "o Hidro-Colosso de Afogados ruge com a força de cem marés. " +
+                            "A Fita K7 Secreta do Galo da Madrugada pulsa no seu núcleo biomecânico!",
+            ImagemFundo   = "/img/mapas/Mapa_MarcoZero_InvertidoFull.png",
+            VideoCutscene = "img/mapas/Cenas/Anime_essa_imagem_mantendo_o.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome      = "Mago Rossi (Projeção Espectral)",
+                    Descricao = "O mago manifesta-se através de estática e centelhas azuis.",
+                    Dialogo   = "Vocês chegaram ao ápice da enchente! Destruam o Hidro-Colosso e peguem a Fita K7! É com essa melodia que impediremos o despertar do Galo Invertido no Marco Zero!"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarHidroColossoTejipio(),
+                Monstro.CriarPeixeiroMutante(),
+                Monstro.CriarRaizParasita()
+            }
+        };
+
+        mapaAfogados.Estagios.Add(estAfogados1);
+        mapaAfogados.Estagios.Add(estAfogados2);
+        mapaAfogados.Estagios.Add(estAfogados3);
+        mapaAfogados.Estagios.Add(estAfogados4);
+        mapaAfogados.Estagios.Add(estAfogados5);
+
+        campanha.Mapas.Add(mapaAfogados);
+    }
+
+    // ── Helpers privados ─────────────────────────────────────────────────────
+
+    private static Monstro CriarGabiruDoCanal()    => Monstro.CriarGabiruAlado();
+    private static Monstro CriarLaranjinha()        => Monstro.CriarLaranjinha();
+    private static Monstro CriarMiniBossPirinho()   => Monstro.CriarMiniBossPirinho();
+    private static Monstro CriarPneuAmaldicoado()   => Monstro.CriarPneuAmaldicoado();
+    private static Monstro CriarMotorAmaldicoado()  => Monstro.CriarMotorAmaldicoado();
     private static Monstro CriarMonstroMutanteTentaculoso() => Monstro.CriarMutanteTentaculoso();
 }
