@@ -607,6 +607,9 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
         }
         _inventario.Add(item);
         OnPropertyChanged(nameof(Inventario));
+        OnPropertyChanged(nameof(PesoTotal));
+        OnPropertyChanged(nameof(EstaEncumbered));
+        if (item.Equipado) RecalcularCA();
     }
 
     public void EquiparItem(ItemInstancia item)
