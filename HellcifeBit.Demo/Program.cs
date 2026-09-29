@@ -85,7 +85,7 @@ while (combate.EmCombate)
             break;
 
         case Personagem pc when pc.EstaMorrendo:
-            LogMsg($"💀  {pc.Nome} está agonizando — teste de morte!");
+            LogMsg($"💀  {pc.Nome} está agonizando - teste de morte!");
             combate.RealizarTesteDeMorte(pc);
             break;
 
@@ -303,7 +303,7 @@ static void DesenharTitulo()
   ██║  ██║███████╗███████╗███████╗╚██████╗██║██║     ███████╗██████╔╝██║   ██║   
   ╚═╝  ╚═╝╚══════╝╚══════╝╚══════╝ ╚═════╝╚═╝╚═╝     ╚══════╝╚═════╝ ╚═╝   ╚═╝   
 
-              ️⚔️  Virtual Tabletop RPG — D&D 5e Engine Demo  ️⚔️
+              ️⚔️  Virtual Tabletop RPG - D&D 5e Engine Demo  ️⚔️
     ");
     Console.ResetColor();
     Console.WriteLine("  ┌── ENCONTRO: Taverna das Sombras (Dificuldade: Média) ────────────┐");

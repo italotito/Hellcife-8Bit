@@ -31,8 +31,8 @@ public class CampanhaService
             VideoCutscene = "img/mapas/Cenas/Borracharia-Monstros.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Marquinhos Mecânico", Descricao = "Mecânico desesperado.", Dialogo = "Socorro, Magão me ajuda aqui!! Sai daí, Têca!! E cadê Siro pelo amor de Deus???"},
-                new Npc { Nome = "Magão", Descricao = "Auxiliar assustado.", Dialogo = "E eu sei lá onde ta Siro, Marquinho.Eu vou fazer uma reza braba aqui pra a gente não morrer!" }
+                new Npc { Nome = "Marquinhos Mecânico", Descricao = "Mecânico desesperado.", Dialogo = "Socorro, Magão me ajuda aqui!! Sai daí, Têca!! E cadê Siro pelo amor de Deus???", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon1.png" },
+                new Npc { Nome = "Magão", Descricao = "Auxiliar assustado.", Dialogo = "E eu sei lá onde ta Siro, Marquinho.Eu vou fazer uma reza braba aqui pra a gente não morrer!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon2.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { CriarPneuAmaldicoado, CriarMotorAmaldicoado })
         };
@@ -46,7 +46,7 @@ public class CampanhaService
             VideoCutscene = "img/mapas/Cenas/Boqueirao-Monstros.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Psica", Descricao = "Psica observando a loucura como se nada acontecesse.", Dialogo = "Eita miséria... isso tá pior do que eu pensava. Oh tamanho daquele Gabiru ali!" }
+                new Npc { Nome = "Psica", Descricao = "Psica observando a loucura como se nada acontecesse.", Dialogo = "Eita miséria... isso tá pior do que eu pensava. Oh tamanho daquele Gabiru ali!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon3.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { CriarGabiruDoCanal, CriarLaranjinha })
         };
@@ -59,7 +59,7 @@ public class CampanhaService
             ImagemFundo = "/img/mapas/Mapa_Sudene_Invertido.png",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Shiro", Descricao = "Um mendigo piadista bem peculiar.", Dialogo = "E ai galerinha!!Dizem que lá no Ibura existe um Oráculo... Mas olha o tamanho desse bicho dos tentáculos saindo do ralo!" }
+                new Npc { Nome = "Shiro", Descricao = "Um mendigo piadista bem peculiar.", Dialogo = "E ai galerinha!!Dizem que lá no Ibura existe um Oráculo... Mas olha o tamanho desse bicho dos tentáculos saindo do ralo!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon4.png" }
             },
             Inimigos = new List<Monstro>
             {
@@ -91,6 +91,8 @@ public class CampanhaService
         AdicionarMapaIbura(campanha);
         AdicionarMapaLagoaDoAraca(campanha);
         AdicionarMapaInundacaoAfogados(campanha);
+        AdicionarMapaCaisEstelita(campanha);
+        AdicionarMapaMuseuNordeste(campanha);
 
         return campanha;
     }
@@ -110,6 +112,7 @@ public class CampanhaService
             Nome = "Área 1: Ibura de Baixo (Sesi)",
             Descricao = "As antigas instalações do Sesi agora são um enorme pântano de água barrenta e salobra repleta de corrupção cósmica.",
             ImagemFundo = "/img/mapas/Mapa_Sesi_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/Sesi-Monstros.mp4",
             Npcs = new List<Npc>(),
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { Monstro.CriarMoradorInfectado, Monstro.CriarMuricocaDengueMutante, Monstro.CriarCaramujoAbissal, Monstro.CriarCaranguejoMangueAbissal })
         };
@@ -120,10 +123,10 @@ public class CampanhaService
             Nome = "Área 2: Ladeira da Cohab (Fase 1)",
             Descricao = "A subida íngreme da UR-1 coberta por raízes distorcidas. Um mendigo estranho aparece das sombras e avisa que o segredo está no topo, antes de sumir...",
             ImagemFundo = "/img/mapas/Mapa_Ladeira_Invertido.png",
-            VideoCutscene = "img/mapas/Cenas/Ladeira-Intro.mp4",
+            VideoCutscene = "img/mapas/Cenas/Ibura-Ladeira.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Mendigo Misterioso", Descricao = "Figura encapuzada e encardida de lama.", Dialogo = "O segredo do Mangue Invertido está lá em cima... subam se tiverem coragem!" }
+                new Npc { Nome = "Mendigo Misterioso", Descricao = "Figura encapuzada e encardida de lama.", Dialogo = "O segredo do Mangue Invertido está lá em cima... subam se tiverem coragem!", ImagemArquivo = "img/sprites/Monstros/HomemDePreto.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { Monstro.CriarGabiruMutanteVoador })
         };
@@ -136,7 +139,7 @@ public class CampanhaService
             ImagemFundo = "/img/mapas/Mapa_Ladeira_Invertido.png",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Shiro", Descricao = "Ele sobreviveu até aqui!", Dialogo = "Socorro! Eu não sei como vim parar aqui, essas feras tão malucas!" }
+                new Npc { Nome = "Shiro", Descricao = "Ele sobreviveu até aqui!", Dialogo = "Socorro! Eu não sei como vim parar aqui, essas feras tão malucas!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon4.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { Monstro.CriarAberracaoDoVazio })
         };
@@ -147,7 +150,7 @@ public class CampanhaService
             Nome = "Área 2: Ladeira da Cohab (Fase 3)",
             Descricao = "O Mendigo se revela como o Homem de Preto, invoca o Colosso do Vazio e foge por um portal arcano!",
             ImagemFundo = "/img/mapas/Mapa_Ladeira_Invertido.png",
-            VideoCutscene = "img/mapas/Cenas/HomemDePreto-Reveal.mp4",
+            VideoCutscene = "img/mapas/Cenas/bit_videogif.mp4",
             Npcs = new List<Npc>(),
             Inimigos = new List<Monstro> { Monstro.CriarColossoDoVazio() }
         };
@@ -160,7 +163,7 @@ public class CampanhaService
             ImagemFundo = "/img/mapas/Mapa_CasaFlyer.png",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Seu Aderbal", Descricao = "Avô do Flyer, adora um dominó.", Dialogo = "Eita que vocês tão só a carcaça. Sentem aí, vamos bater um dominó enquanto vocês descansam." }
+                new Npc { Nome = "Seu Aderbal", Descricao = "Avô do Flyer, adora um dominó.", Dialogo = "Eita que vocês tão só a carcaça. Sentem aí, vamos bater um dominó enquanto vocês descansam.", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon5.png" }
             },
             Inimigos = new List<Monstro>() // Checkpoint seguro
         };
@@ -178,7 +181,8 @@ public class CampanhaService
                 {
                     Nome = "Carocinha",
                     Descricao = "Uma vendedora de tapioca que conhece todos os segredos da gruta.",
-                    Dialogo = "Ei, psiu! Aqui, debaixo da barraca! Aquele homem de preto passou por aqui ontem de madrugada. Ele carregava umas fitas K7 velhas e murmurava palavras estranhas. Cuidado com os Caranguejos lá na frente!"
+                    Dialogo = "Ei, psiu! Aqui, debaixo da barraca! Aquele homem de preto passou por aqui ontem de madrugada. Ele carregava umas fitas K7 velhas e murmurava palavras estranhas. Cuidado com os Caranguejos lá na frente!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon6.png"
                 }
             },
             Inimigos = GerarInimigosAleatorios(
@@ -192,10 +196,10 @@ public class CampanhaService
             Nome = "Área 5: O Topo do Ibura",
             Descricao = "O Homem de Preto flutua no ponto mais alto, envolto em um escudo arcano. O embate final do mapa começa!",
             ImagemFundo = "/img/mapas/Mapa_TopoIbura.png",
-            VideoCutscene = "img/mapas/Cenas/BossFight-Ibura.mp4",
+            VideoCutscene = "img/mapas/Cenas/MarcoZero-Invertido-Spawn.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Mago Rossi", Descricao = "Sábio arcano.", Dialogo = "Aquele era apenas um peão de Vampiro Valança. O epicentro é o Museu de Arte do Nordeste. Encontrem as fitas K7!" }
+                new Npc { Nome = "Mago Rossi", Descricao = "Sábio arcano.", Dialogo = "Aquele era apenas um peão de Vampiro Valança. O epicentro é o Museu de Arte do Nordeste. Encontrem as fitas K7!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon7.png" }
             },
             Inimigos = new List<Monstro>
             {
@@ -227,10 +231,10 @@ public class CampanhaService
         return inimigos;
     }
 
-    // ── Mapa 3: Lagoa do Araçá — A Floresta Sombria ─────────────────────────
+    // ── Mapa 3: Lagoa do Araçá - A Floresta Sombria ─────────────────────────
 
     /// <summary>
-    /// Mapa 3: Lagoa do Araçá — A Floresta Sombria.
+    /// Mapa 3: Lagoa do Araçá - A Floresta Sombria.
     /// Baseado integralmente no documento "Expansão de Lore_ Mapa Lagoa do Araçá.odt".
     /// A lagoa foi corrompida por lodo cósmico e névoa alucinógena ciano/roxo.
     /// Contém o labirinto vivo, o resgate de Lyra, o Oásis dos Druidas e o Coração de Lodo.
@@ -241,11 +245,11 @@ public class CampanhaService
 
         var mapaAraca = new Mapa
         {
-            Nome      = "Mapa 3: Lagoa do Araçá — A Floresta Sombria",
+            Nome      = "Mapa 3: Lagoa do Araçá - A Floresta Sombria",
             Descricao = "O que antes era um refúgio natural da Zona Sul foi tragado pelo delírio cósmico. " +
                         "As águas da Lagoa do Araçá borbulham com lodo alienígena e exalam uma névoa espessa e alucinógena em tons de ciano e roxo. " +
                         "As raízes dos manguezais se ergueram formando uma floresta labiríntica opressiva cujas árvores pulsam como veias doentes. " +
-                        "Uma rede neural fúngica conecta a Lagoa ao Marco Zero — e no seu coração, o pesadelo aguarda."
+                        "Uma rede neural fúngica conecta a Lagoa ao Marco Zero - e no seu coração, o pesadelo aguarda."
         };
 
         // Estágio 1: O Labirinto da Névoa Alucinógena
@@ -260,9 +264,10 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Pescador Assombrado",
-                    Descricao = "Um antigo frequentador da lagoa, agora vendo vultos e temendo a névoa.",
-                    Dialogo   = "Não olhem para as luzes roxas no meio dos arbustos! A névoa sussurra seu nome e quando você percebe... seus pés já viraram raízes!"
+                    Nome          = "Pescador Assombrado",
+                    Descricao     = "Um antigo frequentador da lagoa, agora vendo vultos e temendo a névoa.",
+                    Dialogo       = "Não olhem para as luzes roxas no meio dos arbustos! A névoa sussurra seu nome e quando você percebe... seus pés já viraram raízes!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon13.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -273,10 +278,10 @@ public class CampanhaService
             }
         };
 
-        // Estágio 2: A Encruzilhada — O Resgate da Elfa Lyra
+        // Estágio 2: A Encruzilhada - O Resgate da Elfa Lyra
         var estAraca2 = new Estagio
         {
-            Nome        = "Área 2: A Encruzilhada — O Resgate de Lyra",
+            Nome        = "Área 2: A Encruzilhada - O Resgate de Lyra",
             Descricao   = "Após navegar pelas curvas do labirinto vivo, a névoa se dissipa por um breve instante. " +
                           "Lyra, uma Elfa da Floresta com vestes de folhas luminescentes, está cercada por saqueadores corrompidos pela lama!",
             ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
@@ -284,9 +289,10 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Lyra, Elfa da Floresta",
-                    Descricao = "Guerreira e batedora com pinturas tribais fosforescentes.",
-                    Dialogo   = "Pelos espíritos das marés, ajudem-me! Derrotem esses saqueadores e eu guiarei vocês até o nosso refúgio secreto: o Oásis dos Druidas!"
+                    Nome          = "Lyra, Elfa da Floresta",
+                    Descricao     = "Guerreira e batedora com pinturas tribais fosforescentes.",
+                    Dialogo       = "Pelos espíritos das marés, ajudem-me! Derrotem esses saqueadores e eu guiarei vocês até o nosso refúgio secreto: o Oásis dos Druidas!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon12.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -308,21 +314,24 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Pajé Ubiratã",
-                    Descricao = "Shaman ancestral e líder do oásis, coberto de pinturas luminescentes.",
-                    Dialogo   = "O Mangue Invertido não é um lugar: é uma infecção dimensional! As raízes são as veias negras invocadas por Vampiro Valança. Recebam a Bênção do Araçá e protejam suas almas contra o delírio psíquico!"
+                    Nome          = "Pajé Ubiratã",
+                    Descricao     = "Shaman ancestral e líder do oásis, coberto de pinturas luminescentes.",
+                    Dialogo       = "O Mangue Invertido não é um lugar: é uma infecção dimensional! As raízes são as veias negras invocadas por Vampiro Valança. Recebam a Bênção do Araçá e protejam suas almas contra o delírio psíquico!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon8.png"
                 },
                 new Npc
                 {
-                    Nome      = "Sheyla, a Dríade da Água",
-                    Descricao = "Espírito elemental límpido que resiste à poluição do lodo.",
-                    Dialogo   = "As raízes formam uma rede neural que conecta toda a cidade ao Marco Zero. Para secar essa podridão, vocês devem ir ao centro do labirinto e destruir o 'Coração de Lodo'. Só então o caminho para Afogados se abrirá!"
+                    Nome          = "Sheyla, a Dríade da Água",
+                    Descricao     = "Espírito elemental límpido que resiste à poluição do lodo.",
+                    Dialogo       = "As raízes formam uma rede neural que conecta toda a cidade ao Marco Zero. Para secar essa podridão, vocês devem ir ao centro do labirinto e destruir o 'Coração de Lodo'. Só então o caminho para Afogados se abrirá!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon9.png"
                 },
                 new Npc
                 {
-                    Nome      = "Irmão Folha-Seca",
-                    Descricao = "Druida curandeiro cego que prepara bálsamos com ervas raras.",
-                    Dialogo   = "Bebam do elixir de purificação e descansem. A floresta além deste oásis abriga feras que não conhecem o medo."
+                    Nome          = "Irmão Folha-Seca",
+                    Descricao     = "Druida curandeiro cego que prepara bálsamos com ervas raras.",
+                    Dialogo       = "Bebam do elixir de purificação e descansem. A floresta além deste oásis abriga feras que não conhecem o medo.",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon10.png"
                 }
             },
             Inimigos = new List<Monstro>() // Checkpoint Seguro de Descanso
@@ -339,9 +348,10 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Guia Fluvial do Araçá",
-                    Descricao = "Um druida com capa de junco que indica a direção das pulsações arcanas.",
-                    Dialogo   = "O chão está quente e o ar tem gosto de ferrugem... O Coração de Lodo está logo à frente. Cuidado com a língua ácida do Sapo-Boi!"
+                    Nome          = "Guia Fluvial do Araçá",
+                    Descricao     = "Um druida com capa de junco que indica a direção das pulsações arcanas.",
+                    Dialogo       = "O chão está quente e o ar tem gosto de ferrugem... O Coração de Lodo está logo à frente. Cuidado com a língua ácida do Sapo-Boi!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon11.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -355,7 +365,7 @@ public class CampanhaService
         // Estágio 5: O Coração de Lodo (Chefe da Floresta)
         var estAraca5 = new Estagio
         {
-            Nome          = "Área 5: O Coração de Lodo — O Núcleo do Delírio",
+            Nome          = "Área 5: O Coração de Lodo - O Núcleo do Delírio",
             Descricao     = "No centro da Lagoa, uma massa monumental de raízes negras e lama fluorescente pulsa como um coração enfermo. " +
                             "O Guardião do Coração de Lodo emerge da crosta salobra para defender a semente da infecção dimensional!",
             ImagemFundo   = "/img/mapas/Mapa_AvenidaRecife_Invertido.png",
@@ -364,9 +374,10 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Lyra, Elfa da Floresta",
-                    Descricao = "Lyra chega para assistir o grupo no momento decisivo.",
-                    Dialogo   = "Destruam o núcleo! Quando o coração de lodo parar de bater, a névoa alucinógena cairá e poderemos avançar rumo à inundação em Afogados!"
+                    Nome          = "Lyra, Elfa da Floresta",
+                    Descricao     = "Lyra chega para assistir o grupo no momento decisivo.",
+                    Dialogo       = "Destruam o núcleo! Quando o coração de lodo parar de bater, a névoa alucinógena cairá e poderemos avançar rumo à inundação em Afogados!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon12.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -418,9 +429,10 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Seu Vavá do Bilhete",
-                    Descricao = "Antigo operador da estação, segurando um rádio de pilha que emite estática e frevos antigos.",
-                    Dialogo   = "Cuidado com os trilhos, pessoal! A água tá no peito e tem coisa com dente de serra nadando entre os dormentes. O Mago Rossi me avisou que vocês vinham atrás da Fita K7!"
+                    Nome          = "Seu Vavá do Bilhete",
+                    Descricao     = "Antigo operador da estação, segurando um rádio de pilha que emite estática e frevos antigos.",
+                    Dialogo       = "Cuidado com os trilhos, pessoal! A água tá no peito e tem coisa com dente de serra nadando entre os dormentes. O Mago Rossi me avisou que vocês vinham atrás da Fita K7!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon14.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -442,9 +454,10 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Dona Mocinha das Ervas",
-                    Descricao = "Famosa raizeira de Afogados, abrigada no topo de um balcão de madeira.",
-                    Dialogo   = "Levem esse banho de descarrego e arruda, meus filhos! Esse cheiro de peixe podre não é deste mundo: o rio Tejipió virou a própria boca da escuridão!"
+                    Nome          = "Dona Mocinha das Ervas",
+                    Descricao     = "Famosa raizeira de Afogados, abrigada no topo de um balcão de madeira.",
+                    Dialogo       = "Levem esse banho de descarrego e arruda, meus filhos! Esse cheiro de peixe podre não é deste mundo: o rio Tejipió virou a própria boca da escuridão!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon15.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -460,16 +473,17 @@ public class CampanhaService
         {
             Nome          = "Área 3: A Ponte de Ferro do Rio Tejipió",
             Descricao     = "A antiga estrutura de ferro geme sob a pressão da cheia violenta. " +
-                            "Das profundezas do rio barrento surge o Leviatã do Tejipió — uma serpente mutante colossal com dentes pontiagudos de arraia!",
+                            "Das profundezas do rio barrento surge o Leviatã do Tejipió - uma serpente mutante colossal com dentes pontiagudos de arraia!",
             ImagemFundo   = "/img/mapas/Mapa_Sudene_Invertido.png",
             VideoCutscene = "img/mapas/Cenas/f_b_c_d_e_f_e_c_bmp_.mp4",
             Npcs = new List<Npc>
             {
                 new Npc
                 {
-                    Nome      = "Mestre Zezinho Barqueiro",
-                    Descricao = "Pescador veterano guiando uma canoa de alumínio contra a correnteza.",
-                    Dialogo   = "Essa serpente afundou três barcas hoje cedo! Se vocês não derrubarem o bicho agora, a ponte cai e Afogados é varrida do mapa!"
+                    Nome          = "Mestre Zezinho Barqueiro",
+                    Descricao     = "Pescador veterano guiando uma canoa de alumínio contra a correnteza.",
+                    Dialogo       = "Essa serpente afundou três barcas hoje cedo! Se vocês não derrubarem o bicho agora, a ponte cai e Afogados é varrida do mapa!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon16.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -490,15 +504,17 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Pai Tobias de Xangô",
-                    Descricao = "Sacerdote com guias coloridas que empunha o machado de justiça contra a corrupção do mangue.",
-                    Dialogo   = "Kaô Kabecilê! A justiça e o fogo sagrado não permitirão que o lodo apague a nossa esperança. Bebam desta água benta e preparem seus corações: as comportas guardam o segredo do Galo da Madrugada!"
+                    Nome          = "Pai Tobias de Xangô",
+                    Descricao     = "Sacerdote com guias coloridas que empunha o machado de justiça contra a corrupção do mangue.",
+                    Dialogo       = "Kaô Kabecilê! A justiça e o fogo sagrado não permitirão que o lodo apague a nossa esperança. Bebam desta água benta e preparem seus corações: as comportas guardam o segredo do Galo da Madrugada!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon17.png"
                 },
                 new Npc
                 {
-                    Nome      = "DJ Tubarão",
-                    Descricao = "Produtor musical que conseguiu interceptar a fita magnética com um walkman reforçado.",
-                    Dialogo   = "Eu sintonizei a frequência! A Fita K7 que o Mago Rossi precisa tá trancada na casa de máquinas das comportas. Ela emite o ritmo que comanda as comportas!"
+                    Nome          = "DJ Tubarão",
+                    Descricao     = "Produtor musical que conseguiu interceptar a fita magnética com um walkman reforçado.",
+                    Dialogo       = "Eu sintonizei a frequência! A Fita K7 que o Mago Rossi precisa tá trancada na casa de máquinas das comportas. Ela emite o ritmo que comanda as comportas!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon18.png"
                 }
             },
             Inimigos = new List<Monstro>() // Checkpoint Seguro
@@ -517,9 +533,10 @@ public class CampanhaService
             {
                 new Npc
                 {
-                    Nome      = "Mago Rossi (Projeção Espectral)",
-                    Descricao = "O mago manifesta-se através de estática e centelhas azuis.",
-                    Dialogo   = "Vocês chegaram ao ápice da enchente! Destruam o Hidro-Colosso e peguem a Fita K7! É com essa melodia que impediremos o despertar do Galo Invertido no Marco Zero!"
+                    Nome          = "Mago Rossi (Projeção Espectral)",
+                    Descricao     = "O mago manifesta-se através de estática e centelhas azuis.",
+                    Dialogo       = "Vocês chegaram ao ápice da enchente! Destruam o Hidro-Colosso e peguem a Fita K7! É com essa melodia que impediremos o despertar do Galo Invertido no Marco Zero!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon7.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -537,6 +554,315 @@ public class CampanhaService
         mapaAfogados.Estagios.Add(estAfogados5);
 
         campanha.Mapas.Add(mapaAfogados);
+    }
+
+    // ── Mapa 5: Cais José Estelita - A Frequência Eletromagnética do Mangue ───
+
+    /// <summary>
+    /// Mapa 5: Cais José Estelita - A Frequência Eletromagnética do Mangue.
+    /// Mistura Cyberpunk Manguebeat com Stranger Things nos armazéns e ferrovias do porto.
+    /// Os heróis enfrentam interferência de rádio, guindastes elétricos e Vampiro Valança.
+    /// </summary>
+    private static void AdicionarMapaCaisEstelita(Campanha campanha)
+    {
+        var mapaCais = new Mapa
+        {
+            Nome      = "Mapa 5: Cais José Estelita - A Frequência do Mangue",
+            Descricao = "O antigo porto ferroviário da Bacia do Pina foi tomado pela faceta mais industrial do Mangue Invertido. " +
+                        "Cabos de alta tensão estalam névoa ciano e roxa sobre os trilhos abandonados da RFFSA e os guindastes enferrujados se movem sozinhos. " +
+                        "Vampiro Valança montou sua torre transmissora de rádio pirata no telhado do Armazém Principal, transmitindo o frevo da destruição."
+        };
+
+        // Estágio 1: Portão do Cais
+        var estCais1 = new Estagio
+        {
+            Nome        = "Área 1: Portão da Ferrovia Portuária",
+            Descricao   = "O imponente portão de ferro da antiga Rede Ferroviária está retorcido por lodo cristalizado. " +
+                          "Lâmpadas de vapor de sódio piscam em código Morse enquanto vigias zumbificados patrulham os trilhos.",
+            ImagemFundo = "/img/mapas/Mapa_CaisEstelita.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Biu do Portão",
+                    Descricao     = "Ex-vigia noturno da RFFSA usando fones de ouvido gigantes com fita isolante para abafar a estática cósmica.",
+                    Dialogo       = "Psiu! Abaixem a cabeça! O homem de capa preta tá na cabine do guindaste olhando tudo. Toda vez que aquela fita roda no gravador gigante, os trilhos tremem sozinhos... Peguem esse pé-de-cabra e forcem a tranca lateral!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon19.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarVigiaRffsa(),
+                Monstro.CriarGabiruFibraOptica(),
+                Monstro.CriarLaranjinha()
+            }
+        };
+
+        // Estágio 2: Labirinto dos Containers
+        var estCais2 = new Estagio
+        {
+            Nome        = "Área 2: Labirinto dos Containers",
+            Descricao   = "Containers marítimos empilhados em alturas impossíveis formam um labirinto opressivo de metal enferrujado. " +
+                          "Um caranguejo titânico blindado com chapas de navio rasteja pelo topo das pilhas.",
+            ImagemFundo = "/img/mapas/Mapa_MarcoZero_Invertido2.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "DJ Zé Corisco",
+                    Descricao     = "DJ recifense com jaqueta jeans e óculos neon, barricado com sua mesa de som em um container vermelho.",
+                    Dialogo       = "Entrem rápido antes que aquela pata de siri amasse essa lata! Valança montou o transmissor mestre no Armazém 10! Se vocês me derem cobertura, eu ligo as caixas e solto um contra-baixo que estoura a blindagem do bicho!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon20.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarCaranguejoBlindadoContainers(),
+                Monstro.CriarNoiaDoXie(),
+                Monstro.CriarMoradorInfectado()
+            }
+        };
+
+        // Estágio 3: Praça dos Guindastes (Mini-Boss)
+        var estCais3 = new Estagio
+        {
+            Nome          = "Área 3: Praça dos Guindastes Elétricos",
+            Descricao     = "Três guindastes monumentais tiveram seus motores fundidos a massas orgânicas de lodo. " +
+                            "O Supervisor Soares, agora transformado em um autômato de alta voltagem, comanda os ganchos esmagadores!",
+            ImagemFundo   = "/img/mapas/Mapa_Sudene_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/mp_.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Engenheiro Parêa",
+                    Descricao     = "Engenheiro elétrico ferido amarrado próximo a um transformador.",
+                    Dialogo       = "O sistema sofreu uma possessão simbiótica! Soares virou um transformador vivo! Destruam os condutores de alta tensão antes que os ganchos moam vocês!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon21.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarSupervisorSoares(),
+                Monstro.CriarMotorAmaldicoado()
+            }
+        };
+
+        // Estágio 4: Museu do Trem Abandonado (Checkpoint Seguro)
+        var estCais4 = new Estagio
+        {
+            Nome        = "Área 4: Museu do Trem Abandonado",
+            Descricao   = "Um velho vagão-restaurante de madeira da década de 40 transformado em santuário acolhedor. " +
+                          "Candeeiros a querosene e o cheiro reconfortante de café passado e caldo de cana neutralizam o cheiro de ferrugem.",
+            ImagemFundo = "/img/mapas/Mapa_Sudene_Dia.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Mestra Glorinha",
+                    Descricao     = "Historiadora do porto que guarda os segredos das ferrovias e das fitas magnéticas.",
+                    Dialogo       = "Vampiro Valança se alimenta da repetição - como uma fita K7 presa num rebobinador infinito. No telhado do armazém, rompam as torres de caixas acústicas antes de atacar a forma dele!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon22.png"
+                },
+                new Npc
+                {
+                    Nome          = "Seu Zequinha",
+                    Descricao     = "Vendedor veterano com seu moedor manual de cana de açúcar.",
+                    Dialogo       = "Caldo de cana fresquinho com limão galego, heróis! Benzido com três gotas de cachaça pura e reza de São Jorge. Bebam para restaurar suas forças!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon23.png"
+                }
+            },
+            Inimigos = new List<Monstro>() // Checkpoint Seguro
+        };
+
+        // Estágio 5: Telhado do Armazém Principal (Grande Boss)
+        var estCais5 = new Estagio
+        {
+            Nome          = "Área 5: Telhado do Armazém - O Concerto da Meia-Noite",
+            Descricao     = "Uma muralha sônica de 15 metros com amplificadores valvulados e caixas de trio elétrico. " +
+                            "Vampiro Valança flutua sob auroras púrpuras entoando a canção do apocalipse!",
+            ImagemFundo   = "/img/mapas/Mapa_CaisEstelita.png",
+            VideoCutscene = "img/mapas/Cenas/bit_videogif.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Vampiro Valança",
+                    Descricao     = "O elegante antagonista em paletó roxo de seda e óculos de aviador, microfone com fio de serpente.",
+                    Dialogo       = "Recife... minha linda Hellcife! Ouçam esse compasso! Vocês nadaram na lama e acharam que podiam me silenciar? Quem não souber o refrão dessa fita, vai dançar até virar pó de mangue!",
+                    ImagemArquivo = "img/sprites/Monstros/VampiroValanca.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarVampiroValancaTransmissor(),
+                Monstro.CriarEcoDeLama(),
+                Monstro.CriarMutanteTentaculoso()
+            }
+        };
+
+        mapaCais.Estagios.Add(estCais1);
+        mapaCais.Estagios.Add(estCais2);
+        mapaCais.Estagios.Add(estCais3);
+        mapaCais.Estagios.Add(estCais4);
+        mapaCais.Estagios.Add(estCais5);
+
+        campanha.Mapas.Add(mapaCais);
+    }
+
+    // ── Mapa 6: Museu de Arte do Nordeste - O Epicentro das Fitas K7 ──────────
+
+    /// <summary>
+    /// Mapa 6: Museu de Arte do Nordeste - O Epicentro das Fitas K7.
+    /// O ápice do horror cósmico lovecraftiano fundido à cultura e ao folclore popular de Pernambuco.
+    /// Contém esculturas de barro possuídas, passistas espectrais, a Quimera de Nanquim e o Caranguejo Cósmico Primordial.
+    /// </summary>
+    private static void AdicionarMapaMuseuNordeste(Campanha campanha)
+    {
+        var mapaMuseu = new Mapa
+        {
+            Nome      = "Mapa 6: Museu de Arte do Nordeste - O Epicentro das Fitas K7",
+            Descricao = "O imponente casarão neoclássico do Museu foi dobrado no espaço pela fenda dimensional. " +
+                        "As esculturas de barro, carrancas e xilogravuras de cordel ganharam vida monstruosa sob o comando do Toca-Fitas do Juízo. " +
+                        "Aqui repousa a lendária Fita Master de Cromo Cósmico - a chave definitiva para abrir o portal do Marco Zero."
+        };
+
+        // Estágio 1: Passarela das Esculturas de Barro
+        var estMuseu1 = new Estagio
+        {
+            Nome        = "Área 1: Passarela das Esculturas de Barro",
+            Descricao   = "As escadarias de mármore estão tomadas por dezenas de estátuas de cerâmica com olhos de breu brilhante. " +
+                          "Bacamarteiros e tocadores de pífano de barro disparam estilhaços afiados contra quem ousa se aproximar.",
+            ImagemFundo = "/img/mapas/Mapa_MuseuNordeste.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Mestre Vitalino Fantasma",
+                    Descricao     = "O venerável mestre do barro manifesta-se em aura translúcida com suas espátulas de madeira.",
+                    Dialogo       = "Meus olhos de barro choram ao ver o que fizeram com minha gente de argila... Quebrem o barro encantado! Eles não são meus filhos, são cascas vazias moldadas pelo pesadelo!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon24.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarBacamarteiroBarro(),
+                Monstro.CriarTrioForroSombras(),
+                Monstro.CriarPneuAmaldicoado()
+            }
+        };
+
+        // Estágio 2: Galeria do Frevo Invertido
+        var estMuseu2 = new Estagio
+        {
+            Nome        = "Área 2: Galeria do Frevo Invertido",
+            Descricao   = "O salão nobre de assoalho encerado reverbera metais tocando um frevo acelerado e invertido. " +
+                          "Passistas espectrais com sombrinhas de aço pontiagudas executam saltos mortais acrobáticos no ar.",
+            ImagemFundo = "/img/mapas/Mapa_Boqueirao_Invertido.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Capiba das Trevas",
+                    Descricao     = "A sombra do grande compositor pernambucano tocando um piano de cauda que verte lodo negro.",
+                    Dialogo       = "No frevo invertido, a ponta do pé finca na terra e a alma desce pro abismo! Vocês querem a chave da Galeria dos Cordéis? Provem que o ritmo dos seus corações é mais forte que a minha marcha fúnebre!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon25.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarPassistaFrevoEspectral(),
+                Monstro.CriarCaranguejoAbissal(),
+                Monstro.CriarGabiruAlado()
+            }
+        };
+
+        // Estágio 3: Cofre das Gravuras Arcanas (Mini-Boss)
+        var estMuseu3 = new Estagio
+        {
+            Nome          = "Área 3: Cofre das Gravuras Arcanas",
+            Descricao     = "A biblioteca de cordéis centenários ganhou vida. As ilustrações entalhadas em xilogravura se descolaram do papel, " +
+                            "unindo-se para formar a lendária Quimera de Nanquim e Cordel!",
+            ImagemFundo   = "/img/mapas/Mapa_Sudene_Invertido.png",
+            VideoCutscene = "img/mapas/Cenas/f_b_c_d_e_f_e_c_bmp_.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Folheteiro Arcano",
+                    Descricao     = "Poeta de cordel entalhando versos proféticos em sua matriz de madeira.",
+                    Dialogo       = "A fera de nanquim e fel desceu da parede escura! Se vocês cortarem a linha da rima, a besta se desfaz em tinta manchada!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon26.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarQuimeraNanquimCordel(),
+                Monstro.CriarRaizParasita()
+            }
+        };
+
+        // Estágio 4: O Jardim Secreto da Rainha Dona Santa (Checkpoint Seguro)
+        var estMuseu4 = new Estagio
+        {
+            Nome        = "Área 4: O Jardim Secreto de Dona Santa",
+            Descricao   = "O claustro a céu aberto está protegido por um manto cintilante de fitas coloridas e estandartes dourados. " +
+                          "O baque sagrado dos tambores alfaias do Maracatu Nação Elefante neutraliza completamente o nevoeiro do museu.",
+            ImagemFundo = "/img/mapas/Mapa_Sudene_Dia.png",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Rainha Dona Santa",
+                    Descricao     = "A matriarca espiritual do Maracatu Elefante em manto bordado e coroa sagrada.",
+                    Dialogo       = "Entrem, meus guerreiros. Sob a bênção do Baque Virado, nenhuma sombra de Valança tocará seus corpos. No terraço está a Primeira Lama do mundo: o Caranguejo Cósmico Primordial. Bebam da água benta e ergam os estandartes!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon27.png"
+                },
+                new Npc
+                {
+                    Nome          = "Mestre Caboclo de Lança",
+                    Descricao     = "Guerreiro com gola de espelhos e lança untada de azeite de dendê e pólvora.",
+                    Dialogo       = "Minha guiada tá apontada pro coração da fera! Levem o axé da nossa nação para a batalha final!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon28.png"
+                }
+            },
+            Inimigos = new List<Monstro>() // Checkpoint Seguro
+        };
+
+        // Estágio 5: O Santuário Cósmico - O Toca-Fitas do Juízo (Grande Chefe Supremo)
+        var estMuseu5 = new Estagio
+        {
+            Nome          = "Área 5: O Santuário Cósmico - O Toca-Fitas do Juízo",
+            Descricao     = "Na cúpula de vidro arrebentada sob o céu cósmico em redemoinho, " +
+                            "o monumental Toca-Fitas do Juízo gira a Fita Master de Cromo. " +
+                            "Do poço de lodo primordial ergue-se o Caranguejo Cósmico Primordial - a fonte do Mangue Invertido!",
+            ImagemFundo   = "/img/mapas/Mapa_MuseuNordeste.png",
+            VideoCutscene = "img/mapas/Cenas/Anime_essa_imagem_mantendo_o.mp4",
+            Npcs = new List<Npc>
+            {
+                new Npc
+                {
+                    Nome          = "Mago Rossi",
+                    Descricao     = "O mestre arcano em sua forma física completa empunhando seu cajado de São Salvador.",
+                    Dialogo       = "Vocês conseguiram as fitas dos cinco bairros! Agora destruam a carapaça do Caranguejo Cósmico e peguem a Fita Master! Só com ela entraremos no Marco Zero para enfrentar o Galo da Madrugada Invertido!",
+                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon7.png"
+                }
+            },
+            Inimigos = new List<Monstro>
+            {
+                Monstro.CriarCaranguejoCosmicoPrimordial(),
+                Monstro.CriarColossoDoVazio(),
+                Monstro.CriarHomemDePreto()
+            }
+        };
+
+        mapaMuseu.Estagios.Add(estMuseu1);
+        mapaMuseu.Estagios.Add(estMuseu2);
+        mapaMuseu.Estagios.Add(estMuseu3);
+        mapaMuseu.Estagios.Add(estMuseu4);
+        mapaMuseu.Estagios.Add(estMuseu5);
+
+        campanha.Mapas.Add(mapaMuseu);
     }
 
     // ── Helpers privados ─────────────────────────────────────────────────────

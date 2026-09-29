@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Hellcifebit.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1c344d9e18bd991d691df2cb2896a6f6070060f4")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+13ba089dd7dffc04ac609c68c22aae2791a677ac")]
 [assembly: System.Reflection.AssemblyProductAttribute("Hellcifebit.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Hellcifebit.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -81,5 +81,29 @@ Bem-vindo ao **Hellcife 8-Bit**, um RPG de sobrevivência cheio de mistérios, l
   - **Migrations Determinísticas**: Hash BCrypt do seed do mestre pré-computado, evitando divergences no Entity Framework Core.
   - **Descanso e Magias Consistentes**: Descanso Longo agora respeita as regras de conjuradores plenos, parciais (Paladino/Ranger) e não-conjuradores.
 
+### 📼 Major Update 4: O Cais Estelita e o Epicentro das Fitas K7 (Mapas 5 e 6)
+
+- **Mapa 5: Cais José Estelita — A Frequência do Mangue (5 Estágios)**:
+  - **Área 1: Portão do Cais**: Ponto de entrada industrial com guarita de segurança corroída pela ferrugem espectral. Encontro com o NPC *Biu do Portão* alertando sobre o toque de recolher espectral. Combate contra *Vigia da RFFSA Corrompido*.
+  - **Área 2: Labirinto dos Containers**: Pilhas labirínticas de contêineres marítimos com estática dimensional. Encontro com o NPC *DJ Zé Corisco* mixando fitas no topo de uma cabine. Combate contra *Caranguejo Blindado dos Containers* e *Gabirus de Fibra Óptica*.
+  - **Área 3: Praça dos Guindastes (Mini-Boss)**: Guindastes portuários gigantescos manipulados por tentáculos de lodo negro. Confronto contra o Mini-Boss *Supervisor Soares (Ciborgue de Sucata Portuária)* e suas garras hidráulicas de 2d10 de impacto.
+  - **Área 4: Museu do Trem Abandonado (Checkpoint Seguro)**: Zona segura entre vagões históricos da *Great Western of Brazil*. NPCs *Mestra Glorinha do Coco* e *Seu Zequinha do Caldo de Cana*, oferecendo descanso, cura e venda de itens e elixires artesanais.
+  - **Área 5: Telhado do Armazém Principal (Boss Fight)**: Antena pirata gigante irradiando pulso sonoro dimensional sob a Bacia do Pina. Confronto contra o Grande Boss *Vampiro Valança (Transmissor do Mangue)* e suas caixas acústicas amaldiçoadas. Recompensa épica: **Fita K7 do Cais (Lado B Proibido)**.
+
+- **Mapa 6: Museu de Arte do Nordeste — O Epicentro das Fitas K7 (5 Estágios)**:
+  - **Área 1: Passarela das Esculturas de Barro**: Galeria aberta onde estátuas de barro ganham vida sob o comando do NPC *Mestre Vitalino Fantasma*, alertando que o barro tomou forma do pesadelo. Combate contra *Bacamarteiros de Barro Cozido*.
+  - **Área 2: Galeria do Frevo Invertido**: Salão de pisos espelhados e estandartes rasgados, ecoando um frevo acelerado e dissonante regido pelo NPC *Capiba das Trevas*. Combate contra *Passistas de Frevo Espectral* com sombrinhas de lâminas afiadas.
+  - **Área 3: Cofre das Gravuras Arcanas (Mini-Boss)**: Biblioteca de cordéis e prensas manuais escorrendo tinta preta dimensional. NPC *Folheteiro Arcano das Sombras*. Combate contra o temível Mini-Boss *Quimera de Nanquim e Cordel* (sopro de tinta tóxica e garras de xilogravura).
+  - **Área 4: O Jardim Secreto das Esculturas (Checkpoint Seguro)**: Pátio interno protegido por círculos arcanos de maracatu. NPCs *Rainha Dona Santa (Espírito Guardião)* e o guerreiro místico *Caboclo de Lança*, além da presença espectral do *Mago Rossi*. Cura completa e reabastecimento antes do embate supremo.
+  - **Área 5: O Santuário Cósmico — O Grande Toca-Fitas do Juízo (Grande Chefe Final do Epicentro)**: A nave central do museu fundida ao abismo cósmico, onde a fita master reverbera a frequência do Mangue Invertido. Confronto contra o terrível **Caranguejo Cósmico Primordial (Avatar do Mangue Abissal - CR 8, 175 HP)**, com Pinças Colossais, Casco Dimensional e Pulso de Microfonia Cósmica. Recompensa lendária: **Fita Master de Cromo Cósmico** — a chave para o confronto final em Recife Antigo contra o *Galo da Madrugada Invertido*.
+
+- **Novos Equipamentos & Itens Lendários**:
+  - *Pé de Cabra do Biu* (+1 Ataque, dano contundente com bônus de abertura de estruturas).
+  - *Microfone de Cromo Abissal* (Foco Arcano/Bárdico +2 com dano de Trovão sônico).
+  - *Paletó de Seda do Vampiro* (Armadura Rara CA 14 + Des, com resistência a dano necrótico).
+  - *Espátula de Mestre Vitalino* (+2 Ataque, inflige efeito de lentidão de argila).
+  - *Sombrinha de Aço do Passista* (Arma ágil e escudo simultâneo, +1 CA e acertos críticos com sangramento).
+  - *Fita K7 do Cais (Lado B Proibido)* e *Fita Master de Cromo Cósmico* (Itens de missão essenciais que desbloqueiam frequências sonoras que anulam estática de portais dimensionais).
+
 ---
 *Desenvolvido no IPSEP, 2026.*

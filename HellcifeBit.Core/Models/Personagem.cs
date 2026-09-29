@@ -446,7 +446,7 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
         var capa = CapaEquipada;
         var escudo = Inventario.FirstOrDefault(i => i.Equipado && i.Base.Tipo == TipoItem.Escudo);
 
-        int caArmadura = armadura != null ? armadura.Base.BonusCA : CABase;
+        int caArmadura = (armadura != null && armadura.Base.BonusCA > 0) ? armadura.Base.BonusCA : CABase;
         int modDes = ModDestreza;
         
         if (armadura?.Base.LimiteDestreza.HasValue == true)

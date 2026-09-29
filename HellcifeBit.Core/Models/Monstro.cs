@@ -474,7 +474,7 @@ public class Monstro : ICriatura, ITemAtributos
         VidaMaxima = 35, VidaAtual = 35, CR = 4,
         ClasseArmadura = 12, DadosDeVida = "4d10",
         Acoes = new() { 
-            new AcaoMonstro { Nome = "Mordida Voraz", DadoDano = "1d5", ModificadorDano = 2, TipoDano = TipoDano.Perfurante, BonusAtaque = 5 },
+            new AcaoMonstro { Nome = "Mordida Voraz", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Perfurante, BonusAtaque = 5 },
             new AcaoMonstro { Nome = "Ataque com Garras", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Cortante, BonusAtaque = 6 }
         },
         TabelaLoot = new() {
@@ -776,6 +776,204 @@ public class Monstro : ICriatura, ITemAtributos
         {
             new LootDrop { ItemFactory = ItemBase.CriarFitaK7Afogados, ChanceDrop = 100 },
             new LootDrop { ItemFactory = ItemBase.CriarChaveQG, ChanceDrop = 100 }
+        }
+    };
+
+    // ── MONSTROS MAPA 5 (CAIS JOSÉ ESTELITA) ──────────────────────────────────
+
+    public static Monstro CriarVigiaRffsa() => new()
+    {
+        Nome = "Vigia Corrompido da RFFSA",
+        Tipo = "Morto-Vivo",
+        ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
+        VidaMaxima = 28, VidaAtual = 28, CR = 2,
+        ClasseArmadura = 14, DadosDeVida = "4d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Cacetete Eletrificado", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Raio, BonusAtaque = 5 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarBobinaFioCobre, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarPeDeCabraBiu, ChanceDrop = 25 }
+        }
+    };
+
+    public static Monstro CriarGabiruFibraOptica() => new()
+    {
+        Nome = "Gabiru de Fibra Óptica",
+        Tipo = "Besta",
+        ImagemArquivo = "sprites/Monstros/RatodoCanal.png",
+        VidaMaxima = 20, VidaAtual = 20, CR = 2,
+        ClasseArmadura = 13, DadosDeVida = "3d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Mordida com Descarga Estática", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Raio, BonusAtaque = 4 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarFioDeCobre, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarDenteToxico, ChanceDrop = 30 }
+        }
+    };
+
+    public static Monstro CriarCaranguejoBlindadoContainers() => new()
+    {
+        Nome = "Caranguejo Blindado dos Containers",
+        Tipo = "Aquático",
+        ImagemArquivo = "sprites/Monstros/CarangueijoInvertido.png",
+        VidaMaxima = 55, VidaAtual = 55, CR = 4,
+        ClasseArmadura = 18, DadosDeVida = "7d10",
+        Resistencias = new() { TipoDano.Cortante, TipoDano.Perfurante },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Pinça Hidráulica", DadoDano = "1d10", ModificadorDano = 3, TipoDano = TipoDano.Concussao, BonusAtaque = 6, Descricao = "Esmaga blindagens e armaduras." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarChapaAco, ChanceDrop = 85 },
+            new LootDrop { ItemFactory = ItemBase.CriarCaboP10Dourado, ChanceDrop = 30 }
+        }
+    };
+
+    public static Monstro CriarSupervisorSoares() => new()
+    {
+        Nome = "Supervisor Soares - O Autômato do Cais",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/SupervisorSoares.png",
+        VidaMaxima = 75, VidaAtual = 75, CR = 5,
+        ClasseArmadura = 16, DadosDeVida = "8d10",
+        Imunidades = new() { TipoDano.Raio, TipoDano.Veneno },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Golpe de Cabo de Alta Tensão", DadoDano = "1d10", ModificadorDano = 3, TipoDano = TipoDano.Raio, BonusAtaque = 6 },
+            new AcaoMonstro { Nome = "Chamado dos Guindastes", DadoDano = "2d8", ModificadorDano = 2, TipoDano = TipoDano.Concussao, BonusAtaque = 6, Descricao = "Gancho esmagador despenca sobre o alvo." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarGanchoAcoPorto, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarEngrenagemBronze, ChanceDrop = 80 }
+        }
+    };
+
+    public static Monstro CriarVampiroValancaTransmissor() => new()
+    {
+        Nome = "Vampiro Valança - Forma Transmissora",
+        Tipo = "Morto-Vivo",
+        ImagemArquivo = "sprites/Monstros/VampiroValanca.png",
+        VidaMaxima = 140, VidaAtual = 140, CR = 7,
+        ClasseArmadura = 16, DadosDeVida = "14d8",
+        Resistencias = new() { TipoDano.Necrotico, TipoDano.Frio, TipoDano.Psiquico },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Palhetada de Som Cortante", DadoDano = "2d8", ModificadorDano = 3, TipoDano = TipoDano.Trovao, BonusAtaque = 7 },
+            new AcaoMonstro { Nome = "Drenagem Melódica", DadoDano = "1d10", ModificadorDano = 2, TipoDano = TipoDano.Necrotico, BonusAtaque = 7, Descricao = "Drena a vitalidade do alvo e regenera o Vampiro." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarMicrofoneCromoAbissal, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarPaletoSedaVampiro, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarFitaK7CaisLadoB, ChanceDrop = 100 }
+        }
+    };
+
+    // ── MONSTROS MAPA 6 (MUSEU DE ARTE DO NORDESTE) ───────────────────────────
+
+    public static Monstro CriarBacamarteiroBarro() => new()
+    {
+        Nome = "Bacamarteiro de Barro Possuído",
+        Tipo = "Constructo",
+        ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
+        VidaMaxima = 26, VidaAtual = 26, CR = 2,
+        ClasseArmadura = 15, DadosDeVida = "4d8",
+        Vulnerabilidades = new() { TipoDano.Concussao },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Tiro de Estilhaços de Cerâmica", DadoDano = "1d8", ModificadorDano = 2, TipoDano = TipoDano.Perfurante, BonusAtaque = 5 }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarPedacoArgilaCozida, ChanceDrop = 80 },
+            new LootDrop { ItemFactory = ItemBase.CriarEspatulaMestreVitalino, ChanceDrop = 25 }
+        }
+    };
+
+    public static Monstro CriarTrioForroSombras() => new()
+    {
+        Nome = "Trio de Forró das Sombras",
+        Tipo = "Espectro",
+        ImagemArquivo = "sprites/Monstros/EcoDeLama.png",
+        VidaMaxima = 22, VidaAtual = 22, CR = 2,
+        ClasseArmadura = 12, DadosDeVida = "3d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Melodia Hipnótica do Fole", DadoDano = "1d6", ModificadorDano = 2, TipoDano = TipoDano.Psiquico, BonusAtaque = 4, Descricao = "Ondas sônicas que desorientam o alvo." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarSedaColoridaRasgada, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarMoedaPrata, ChanceDrop = 50 }
+        }
+    };
+
+    public static Monstro CriarPassistaFrevoEspectral() => new()
+    {
+        Nome = "Passista Espectral de Frevo",
+        Tipo = "Morto-Vivo",
+        ImagemArquivo = "sprites/Monstros/MoradorZumbi.png",
+        VidaMaxima = 30, VidaAtual = 30, CR = 3,
+        ClasseArmadura = 16, DadosDeVida = "5d8",
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Golpe com Sombrinha Pontiaguda", DadoDano = "1d8", ModificadorDano = 3, TipoDano = TipoDano.Perfurante, BonusAtaque = 6, Descricao = "Ataque rápido com salto acrobático." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarSombrinhaAcoPassista, ChanceDrop = 40 },
+            new LootDrop { ItemFactory = ItemBase.CriarSedaColoridaRasgada, ChanceDrop = 80 }
+        }
+    };
+
+    public static Monstro CriarQuimeraNanquimCordel() => new()
+    {
+        Nome = "A Quimera de Nanquim e Cordel",
+        Tipo = "Monstruosidade",
+        ImagemArquivo = "sprites/Monstros/QuimeraNanquimCordel.png",
+        VidaMaxima = 95, VidaAtual = 95, CR = 6,
+        ClasseArmadura = 16, DadosDeVida = "10d10",
+        Vulnerabilidades = new() { TipoDano.Fogo },
+        Resistencias = new() { TipoDano.Cortante, TipoDano.Perfurante },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Garra de Tinta Ácida", DadoDano = "2d6", ModificadorDano = 3, TipoDano = TipoDano.Acido, BonusAtaque = 7 },
+            new AcaoMonstro { Nome = "Rajada de Páginas Cortantes", DadoDano = "2d8", ModificadorDano = 2, TipoDano = TipoDano.Cortante, BonusAtaque = 6, Descricao = "Lâminas de papel afiado de cordel." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarMatrizXilogravura, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarTintaNegraEncantada, ChanceDrop = 90 }
+        }
+    };
+
+    public static Monstro CriarCaranguejoCosmicoPrimordial() => new()
+    {
+        Nome = "O Caranguejo Cósmico Primordial",
+        Tipo = "Aberração",
+        ImagemArquivo = "sprites/Monstros/CarangueijoInvertidoBoss.png",
+        VidaMaxima = 190, VidaAtual = 190, CR = 8,
+        ClasseArmadura = 17, DadosDeVida = "18d10",
+        Resistencias = new() { TipoDano.Concussao, TipoDano.Cortante, TipoDano.Perfurante, TipoDano.Frio },
+        Acoes = new()
+        {
+            new AcaoMonstro { Nome = "Pinça Esmagadora de Muralhas", DadoDano = "2d10", ModificadorDano = 4, TipoDano = TipoDano.Concussao, BonusAtaque = 8 },
+            new AcaoMonstro { Nome = "Cuspe de Lodo Temporal", DadoDano = "2d8", ModificadorDano = 3, TipoDano = TipoDano.Acido, BonusAtaque = 7, Descricao = "Reduz o movimento do alvo." },
+            new AcaoMonstro { Nome = "Olhar do Vazio do Mangue", DadoDano = "3d8", ModificadorDano = 0, TipoDano = TipoDano.Psiquico, BonusAtaque = 7, Descricao = "Onda psíquica primordial do Toca-Fitas do Juízo." }
+        },
+        TabelaLoot = new()
+        {
+            new LootDrop { ItemFactory = ItemBase.CriarFitaMasterCromoCosmico, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarFragmentoRealidade, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarRaizApocalipse, ChanceDrop = 100 }
         }
     };
 }

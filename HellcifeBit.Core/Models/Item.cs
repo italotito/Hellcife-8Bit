@@ -203,6 +203,26 @@ public class ItemBase
     public static ItemBase CriarEscamaLeviata() => new ItemBase { Nome = "Escama de Leviatã do Tejipió", Descricao = "Carapaça hidrodinâmica escura. Material valioso de armadura.", Tipo = TipoItem.Misc, Peso = 1.0m, Preco = 120 };
     public static ItemBase CriarFitaK7Afogados() => new ItemBase { Nome = "Fita K7 Secreta do Galo da Madrugada", Descricao = "A lendária Fita K7 buscada pelo Mago Rossi. Contém o frevo proibido que sela o portal.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 1000 };
 
+    // ── Itens e Loots do Mapa 5: Cais José Estelita ───────────────────────────
+    public static ItemBase CriarPeDeCabraBiu() => new ItemBase { Nome = "Pé-de-Cabra Reforçado do Biu", Descricao = "Arma Nível 2 forjada na oficina da RFFSA. +2 para arrombar trancas.", Tipo = TipoItem.Arma, DadoDano = "1d6", TipoDanoArma = TipoDano.Concussao, Peso = 2.0m, Preco = 110 };
+    public static ItemBase CriarCaboP10Dourado() => new ItemBase { Nome = "Cabo P10 Dourado de Zé Corisco", Descricao = "Acessório: condutor acústico que concede +1 em testes de concentração mágica e salvaguardas contra atordoamento.", Tipo = TipoItem.Acessorio, Peso = 0.3m, Preco = 220 };
+    public static ItemBase CriarGanchoAcoPorto() => new ItemBase { Nome = "Gancho de Aço Forjado a Fogo", Descricao = "Arma pesada Nível 3 retirada do guindaste do Cais. Permite puxar alvos médios.", Tipo = TipoItem.Arma, DadoDano = "1d8", TipoDanoArma = TipoDano.Perfurante, Peso = 4.5m, Preco = 280 };
+    public static ItemBase CriarMicrofoneCromoAbissal() => new ItemBase { Nome = "Microfone de Cromo Abissal", Descricao = "Foco Arcano/Cajado Nível 3 de Vampiro Valança: concede +2 em ataques mágicos e +1d6 de dano de Trovão.", Tipo = TipoItem.Arma, DadoDano = "1d8", TipoDanoArma = TipoDano.Trovao, Peso = 1.8m, Preco = 650 };
+    public static ItemBase CriarPaletoSedaVampiro() => new ItemBase { Nome = "Paletó de Seda do Vampiro", Descricao = "Armadura Leve Nível 3: CA 13 + Modificador de Destreza. Concede resistência a dano Psíquico.", Tipo = TipoItem.Armadura, BonusCA = 13, LimiteDestreza = null, Peso = 2.0m, Preco = 500 };
+    public static ItemBase CriarFitaK7CaisLadoB() => new ItemBase { Nome = "Fita K7 do Cais (Lado B Proibido)", Descricao = "Fita de cromo gravada com a frequência de transmissão pirata de Vampiro Valança.", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 800 };
+    public static ItemBase CriarBobinaFioCobre() => new ItemBase { Nome = "Bobina de Fio de Cobre", Descricao = "Material eletrotécnico raro retirado dos transformadores do cais.", Tipo = TipoItem.Misc, Peso = 0.8m, Preco = 45 };
+    public static ItemBase CriarChapaAco() => new ItemBase { Nome = "Chapa de Aço Naval", Descricao = "Placa espessa de blindagem dos containers.", Tipo = TipoItem.Misc, Peso = 3.0m, Preco = 60 };
+    public static ItemBase CriarEngrenagemBronze() => new ItemBase { Nome = "Engrenagem de Bronze Pesada", Descricao = "Peça mecânica dos guindastes elétricos.", Tipo = TipoItem.Tesouro, Peso = 1.2m, Preco = 50 };
+
+    // ── Itens e Loots do Mapa 6: Museu de Arte do Nordeste ───────────────────
+    public static ItemBase CriarEspatulaMestreVitalino() => new ItemBase { Nome = "Espátula de Modelar do Mestre", Descricao = "Ferramenta sagrada do Mestre Vitalino: permite reparar armaduras e escudos em descansos curtos.", Tipo = TipoItem.Ferramenta, Peso = 0.2m, Preco = 350 };
+    public static ItemBase CriarSombrinhaAcoPassista() => new ItemBase { Nome = "Sombrinha de Aço do Passista", Descricao = "Arma Nível 3 ágil: 1d6 perfurante com ponta de agulha. Concede +1 na CA quando empunhada com uma mão livre.", Tipo = TipoItem.Arma, DadoDano = "1d6", TipoDanoArma = TipoDano.Perfurante, Peso = 1.2m, Preco = 320 };
+    public static ItemBase CriarMatrizXilogravura() => new ItemBase { Nome = "Matriz de Xilogravura Protetora", Descricao = "Amuleto entalhado em cedro sagrado: concede resistência a dano cortante e perfurante 1 vez por combate.", Tipo = TipoItem.Acessorio, Peso = 0.4m, Preco = 400 };
+    public static ItemBase CriarFitaMasterCromoCosmico() => new ItemBase { Nome = "Fita Master de Cromo Cósmico", Descricao = "A relíquia sonora primordial resgatada do Toca-Fitas do Juízo. É a chave que abre a fenda do Marco Zero!", Tipo = TipoItem.Tesouro, Peso = 0.1m, Preco = 2000 };
+    public static ItemBase CriarPedacoArgilaCozida() => new ItemBase { Nome = "Pedaço de Argila Sagrada", Descricao = "Material puro de Caruaru abençoado pelas rezadeiras.", Tipo = TipoItem.Misc, Peso = 0.5m, Preco = 40 };
+    public static ItemBase CriarSedaColoridaRasgada() => new ItemBase { Nome = "Seda Colorida Rasgada", Descricao = "Tecido encantado que flutuava nas galerias do frevo.", Tipo = TipoItem.Misc, Peso = 0.1m, Preco = 30 };
+    public static ItemBase CriarTintaNegraEncantada() => new ItemBase { Nome = "Frasco de Tinta Negra de Cordel", Descricao = "Nanquim alquímico usado nos rituais de manifestação gráfica.", Tipo = TipoItem.Misc, Peso = 0.3m, Preco = 85 };
+
     public static ItemBase CriarArmaNivel4(ClassePersonagem classe)
     {
         string nomeArma = "Arma Nível 4";

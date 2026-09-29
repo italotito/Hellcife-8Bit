@@ -62,4 +62,5 @@ public class Npc
     public string Descricao { get; set; } = string.Empty;
     public string Dialogo { get; set; } = string.Empty;
     public bool AjudaDisponivel { get; set; } = true;
+    public string? ImagemArquivo { get; set; }
 }

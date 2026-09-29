@@ -193,9 +193,9 @@ public class MagiaService
         }
 
         int mod = alvo is ITemAtributos a ? a.GetSalvaguarda(atributo) : 0;
-        var rolagem = _motor.RolarD20(mod, $"Salvaguarda {atributo} — {alvo.Nome}");
+        var rolagem = _motor.RolarD20(mod, $"Salvaguarda {atributo} - {alvo.Nome}");
         bool passou = rolagem.Total >= cd;
-        Logar($"🎲 {alvo.Nome} salvaguarda {atributo}: {rolagem.Total} vs CD {cd} — {(passou ? "PASSOU" : "FALHOU")}");
+        Logar($"🎲 {alvo.Nome} salvaguarda {atributo}: {rolagem.Total} vs CD {cd} - {(passou ? "PASSOU" : "FALHOU")}");
         return passou;
     }
 
@@ -211,7 +211,7 @@ public class MagiaService
 
         int cd = Math.Max(10, danoSofrido / 2);
         int mod = conjurador.ModConstituicao;
-        var rolagem = _motor.RolarD20(mod, $"Concentração — {conjurador.Nome}");
+        var rolagem = _motor.RolarD20(mod, $"Concentração - {conjurador.Nome}");
         bool manteve = rolagem.Total >= cd;
 
         if (manteve)

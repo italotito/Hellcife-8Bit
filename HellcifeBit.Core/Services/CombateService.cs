@@ -45,7 +45,7 @@ public class CombateService
         foreach (var c in criaturas.Where(x => x.EstaVivo))
         {
             int modIniciativa = c is ITemAtributos a ? a.ModDestreza : 0;
-            var rolagem = _motor.RolarD20(modIniciativa, $"Iniciativa — {c.Nome}");
+            var rolagem = _motor.RolarD20(modIniciativa, $"Iniciativa - {c.Nome}");
 
             _ordem.Add(new EntradaIniciativa
             {
@@ -119,14 +119,14 @@ public class CombateService
         if (!personagem.EstaMorrendo)
             return ResultadoTesteMorte.NaoAplicavel;
 
-        var rolagem = _motor.RolarD20(0, $"Teste de Morte — {personagem.Nome}");
+        var rolagem = _motor.RolarD20(0, $"Teste de Morte - {personagem.Nome}");
 
         if (rolagem.EhFumble) // Natural 1 = 2 falhas
         {
             personagem.RegistrarFalhaMorte();
             personagem.RegistrarFalhaMorte();
             if (personagem.EstaMorto)
-                Logar($"☠ {personagem.Nome}: NATURAL 1! 2 falhas — MORREU.");
+                Logar($"☠ {personagem.Nome}: NATURAL 1! 2 falhas - MORREU.");
             else
                 Logar($"🩸 {personagem.Nome}: NATURAL 1! 2 falhas ({personagem.FalhasMorte}/3).");
             return ResultadoTesteMorte.Falha;
@@ -143,18 +143,18 @@ public class CombateService
         {
             personagem.RegistrarSucessoMorte();
             if (personagem.Estabilizado)
-                Logar($"💚 {personagem.Nome}: Teste de Morte — SUCESSO! Estabilizado.");
+                Logar($"💚 {personagem.Nome}: Teste de Morte - SUCESSO! Estabilizado.");
             else
-                Logar($"💚 {personagem.Nome}: Teste de Morte — SUCESSO! ({personagem.SucessosMorte}/3).");
+                Logar($"💚 {personagem.Nome}: Teste de Morte - SUCESSO! ({personagem.SucessosMorte}/3).");
             return ResultadoTesteMorte.Sucesso;
         }
         else
         {
             personagem.RegistrarFalhaMorte();
             if (personagem.EstaMorto)
-                Logar($"☠ {personagem.Nome}: Teste de Morte — FALHA FATAL! Morreu.");
+                Logar($"☠ {personagem.Nome}: Teste de Morte - FALHA FATAL! Morreu.");
             else
-                Logar($"🩸 {personagem.Nome}: Teste de Morte — FALHA! ({personagem.FalhasMorte}/3).");
+                Logar($"🩸 {personagem.Nome}: Teste de Morte - FALHA! ({personagem.FalhasMorte}/3).");
             return ResultadoTesteMorte.Falha;
         }
     }
@@ -301,11 +301,11 @@ public class CombateService
 
         // INTEGRAÇÃO: desvantagem em testes por condição (envenenado, assustado, exausto)
         var rolagem = EfeitosCondicao.DesvantagemEmTestes(criatura)
-            ? _motor.RolarComDesvantagem(mod, $"Salvaguarda {atributo} — {criatura.Nome}")
-            : _motor.RolarD20(mod, $"Salvaguarda {atributo} — {criatura.Nome}");
+            ? _motor.RolarComDesvantagem(mod, $"Salvaguarda {atributo} - {criatura.Nome}")
+            : _motor.RolarD20(mod, $"Salvaguarda {atributo} - {criatura.Nome}");
 
         bool passou = rolagem.Total >= CD;
-        Logar($"🎲 {criatura.Nome} salvaguarda {atributo}: {rolagem.Total} vs CD {CD} — {(passou ? "PASSOU" : "FALHOU")}.");
+        Logar($"🎲 {criatura.Nome} salvaguarda {atributo}: {rolagem.Total} vs CD {CD} - {(passou ? "PASSOU" : "FALHOU")}.");
         return passou;
     }
 

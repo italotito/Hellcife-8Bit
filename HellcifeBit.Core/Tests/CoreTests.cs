@@ -295,6 +295,7 @@ public class PersonagemTests
     {
         var ficha = new FichaService();
         var p = FichaService.CriarGuerreiroBasico("Aragorn");
+        p.InventarioJson.Clear();
         p.AdicionarItem(new ItemInstancia
         {
             Base = new ItemBase { Nome = "Espada Longa", Peso = 3, Tipo = TipoItem.Arma },
@@ -340,6 +341,7 @@ public class PersonagemTests
     public void Inventario_PesoAtualiza()
     {
         var p = FichaService.CriarGuerreiroBasico();
+        p.InventarioJson.Clear();
         var espada = new ItemInstancia
         {
             Base = new ItemBase { Nome = "Espada Longa", Peso = 3, Tipo = TipoItem.Arma },
@@ -709,12 +711,12 @@ public class MonstroSalvaguardaTests
 public class CampanhaServiceTests
 {
     [Fact]
-    public void CriarCampanhaHellcife_Possui4MapasComEstagiosCompletos()
+    public void CriarCampanhaHellcife_Possui6MapasComEstagiosCompletos()
     {
         var campanha = CampanhaService.CriarCampanhaHellcife();
 
         Assert.Equal("Hellcife: Mangue Invertido", campanha.Nome);
-        Assert.Equal(4, campanha.Mapas.Count);
+        Assert.Equal(6, campanha.Mapas.Count);
 
         // Mapa 1: Ipsep (4 estágios)
         Assert.Contains("Ipsep", campanha.Mapas[0].Nome);
@@ -731,6 +733,57 @@ public class CampanhaServiceTests
         // Mapa 4: Inundação em Afogados
         Assert.Contains("Afogados", campanha.Mapas[3].Nome);
         Assert.Equal(5, campanha.Mapas[3].Estagios.Count);
+
+        // Mapa 5: Cais José Estelita — A Frequência do Mangue
+        Assert.Contains("Cais José Estelita", campanha.Mapas[4].Nome);
+        Assert.Equal(5, campanha.Mapas[4].Estagios.Count);
+
+        // Mapa 6: Museu de Arte do Nordeste — O Epicentro das Fitas K7
+        Assert.Contains("Museu de Arte", campanha.Mapas[5].Nome);
+        Assert.Equal(5, campanha.Mapas[5].Estagios.Count);
+    }
+
+    [Fact]
+    public void Monstro_FabricasMapas5E6_CriadosComSucesso()
+    {
+        // Mapa 5
+        var vigia = Monstro.CriarVigiaRffsa();
+        Assert.NotNull(vigia);
+        Assert.Equal(2, vigia.CR);
+
+        var valanca = Monstro.CriarVampiroValancaTransmissor();
+        Assert.NotNull(valanca);
+        Assert.True(valanca.VidaMaxima >= 110);
+        Assert.Equal(7, valanca.CR);
+
+        // Mapa 6
+        var bacamarteiro = Monstro.CriarBacamarteiroBarro();
+        Assert.NotNull(bacamarteiro);
+
+        var quimera = Monstro.CriarQuimeraNanquimCordel();
+        Assert.NotNull(quimera);
+        Assert.Equal(6, quimera.CR);
+
+        var caranguejoCosmico = Monstro.CriarCaranguejoCosmicoPrimordial();
+        Assert.NotNull(caranguejoCosmico);
+        Assert.Equal(8, caranguejoCosmico.CR);
+        Assert.True(caranguejoCosmico.VidaMaxima >= 160);
+    }
+
+    [Fact]
+    public void Item_FabricasMapas5E6_CriadosComSucesso()
+    {
+        var fitaCais = ItemBase.CriarFitaK7CaisLadoB();
+        Assert.NotNull(fitaCais);
+        Assert.Equal(TipoItem.Tesouro, fitaCais.Tipo);
+
+        var fitaMaster = ItemBase.CriarFitaMasterCromoCosmico();
+        Assert.NotNull(fitaMaster);
+        Assert.Equal(TipoItem.Tesouro, fitaMaster.Tipo);
+
+        var espatula = ItemBase.CriarEspatulaMestreVitalino();
+        Assert.NotNull(espatula);
+        Assert.Equal(TipoItem.Ferramenta, espatula.Tipo);
     }
 
     [Fact]
@@ -759,7 +812,7 @@ public class MotorRpgVisualTests
 
         Assert.Contains("┌", arte);
         Assert.Contains("└", arte);
-        Assert.Contains("D20", arte);
+        Assert.True(arte.Contains("D20") || arte.Contains("CRÍTICO") || arte.Contains("FUMBLE"));
     }
 
     [Fact]

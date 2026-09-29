@@ -52,18 +52,26 @@
                         <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1;">
                             @foreach (var npc in estagio.Npcs)
                             {
-                                <div style="background:rgba(0,255,255,0.05);border-left:4px solid var(--texto-ciano);padding:12px; border-radius: 0 4px 4px 0; height: 100%;">
-                                    <h4 style="color:var(--texto-ciano);font-size:0.75rem;margin:0 0 5px 0;">@npc.Nome</h4>
-                                    <p style="color:var(--texto-cinza);font-size:0.6rem;margin:0 0 8px 0;">@npc.Descricao</p>
-                                    <p style="color:var(--texto-branco);font-size:0.65rem;font-style:italic; line-height:1.4;">"@npc.Dialogo"</p>
-                                    
-                                    @if (npc.AjudaDisponivel)
+                                <div style="background:rgba(0,255,255,0.05);border-left:4px solid var(--texto-ciano);padding:12px; border-radius: 0 4px 4px 0; height: 100%; display: flex; gap: 12px; align-items: flex-start;">
+                                    @if (!string.IsNullOrEmpty(npc.ImagemArquivo))
                                     {
-                                        <button class="neon-button" style="margin-top:10px;padding:5px 10px;font-size:0.55rem;"
-                                                @onclick="() => FalarComNpc(npc)">
-                                            [ AJUDAR MORADOR ]
-                                        </button>
+                                        <img src="@npc.ImagemArquivo" alt="@npc.Nome" 
+                                             style="width: 52px; height: 52px; border-radius: 4px; border: 1px solid var(--texto-ciano); box-shadow: 0 0 8px rgba(0,255,255,0.3); image-rendering: pixelated; flex-shrink: 0; background: rgba(0,0,0,0.6); object-fit: cover;" 
+                                             onerror="this.style.display='none';" />
                                     }
+                                    <div style="flex-grow: 1;">
+                                        <h4 style="color:var(--texto-ciano);font-size:0.75rem;margin:0 0 5px 0;">@npc.Nome</h4>
+                                        <p style="color:var(--texto-cinza);font-size:0.6rem;margin:0 0 8px 0;">@npc.Descricao</p>
+                                        <p style="color:var(--texto-branco);font-size:0.65rem;font-style:italic; line-height:1.4;">"@npc.Dialogo"</p>
+                                        
+                                        @if (npc.AjudaDisponivel)
+                                        {
+                                            <button class="neon-button" style="margin-top:10px;padding:5px 10px;font-size:0.55rem;"
+                                                    @onclick="() => FalarComNpc(npc)">
+                                                [ AJUDAR MORADOR ]
+                                            </button>
+                                        }
+                                    </div>
                                 </div>
                             }
                         </div>
