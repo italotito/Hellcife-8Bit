@@ -590,7 +590,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Espírito da Floresta Maligno",
         Tipo = "Aberração",
-        ImagemArquivo = "sprites/Monstros/MonstroTentaculoso.png",
+        ImagemArquivo = "sprites/Monstros/EspiritoDaFloresta.png",
         VidaMaxima = 22, VidaAtual = 22, CR = 2,
         ClasseArmadura = 13, DadosDeVida = "3d8",
         Acoes = new()
@@ -601,6 +601,7 @@ public class Monstro : ICriatura, ITemAtributos
         TabelaLoot = new()
         {
             new LootDrop { ItemFactory = ItemBase.CriarBulboToxico, ChanceDrop = 70 },
+            new LootDrop { ItemFactory = ItemBase.CriarGarraRetorcidaPulsante, ChanceDrop = 60 },
             new LootDrop { ItemFactory = ItemBase.CriarSeivaCorrompida, ChanceDrop = 30 }
         }
     };
@@ -609,7 +610,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Sapo-Boi Cósmico",
         Tipo = "Besta",
-        ImagemArquivo = "sprites/Monstros/RatodoCanal.png",
+        ImagemArquivo = "sprites/Monstros/SapoBoiCosmico.png",
         VidaMaxima = 28, VidaAtual = 28, CR = 3,
         ClasseArmadura = 13, DadosDeVida = "4d8",
         Acoes = new()
@@ -664,7 +665,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Golem de Pedra da Lagoa",
         Tipo = "Constructo",
-        ImagemArquivo = "sprites/Monstros/PneuAmaldicoado.png",
+        ImagemArquivo = "sprites/Monstros/GolemDePedra.png",
         VidaMaxima = 45, VidaAtual = 45, CR = 4,
         ClasseArmadura = 16, DadosDeVida = "6d8",
         Imunidades = new() { TipoDano.Veneno, TipoDano.Psiquico },
@@ -683,7 +684,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Cavaleiro Amaldiçoado da Floresta",
         Tipo = "Morto-Vivo",
-        ImagemArquivo = "sprites/Monstros/Esqueleto.png",
+        ImagemArquivo = "sprites/Monstros/CavaleiroAmaldicoado.png",
         VidaMaxima = 40, VidaAtual = 40, CR = 4,
         ClasseArmadura = 16, DadosDeVida = "5d10",
         Acoes = new()
@@ -693,6 +694,7 @@ public class Monstro : ICriatura, ITemAtributos
         TabelaLoot = new()
         {
             new LootDrop { ItemFactory = ItemBase.CriarEspadaLongaLodo, ChanceDrop = 40 },
+            new LootDrop { ItemFactory = ItemBase.CriarMalhaAcoDerretida, ChanceDrop = 50 },
             new LootDrop { ItemFactory = ItemBase.CriarMoedaPrata, ChanceDrop = 70 }
         }
     };
@@ -724,7 +726,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Peixeiro Mutante do Mercado",
         Tipo = "Humanoide",
-        ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
+        ImagemArquivo = "sprites/Monstros/PeixeiroMutante.png",
         VidaMaxima = 26, VidaAtual = 26, CR = 2,
         ClasseArmadura = 13, DadosDeVida = "3d8",
         Acoes = new()
@@ -743,7 +745,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Leviatã do Rio Tejipió",
         Tipo = "Besta",
-        ImagemArquivo = "sprites/Monstros/MonstroTentaculoso.png",
+        ImagemArquivo = "sprites/Monstros/LeviataTejipio.png",
         VidaMaxima = 85, VidaAtual = 85, CR = 5,
         ClasseArmadura = 15, DadosDeVida = "9d10",
         Resistencias = new() { TipoDano.Frio, TipoDano.Acido },
@@ -763,7 +765,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Hidro-Colosso de Afogados",
         Tipo = "Constructo",
-        ImagemArquivo = "sprites/Monstros/ColossoDoVazio.png",
+        ImagemArquivo = "sprites/Monstros/HidroColossoTejipio.png",
         VidaMaxima = 160, VidaAtual = 160, CR = 7,
         ClasseArmadura = 16, DadosDeVida = "15d10",
         Resistencias = new() { TipoDano.Concussao, TipoDano.Cortante, TipoDano.Perfurante },
@@ -775,6 +777,7 @@ public class Monstro : ICriatura, ITemAtributos
         TabelaLoot = new()
         {
             new LootDrop { ItemFactory = ItemBase.CriarFitaK7Afogados, ChanceDrop = 100 },
+            new LootDrop { ItemFactory = ItemBase.CriarTurbinaComportaTejipio, ChanceDrop = 100 },
             new LootDrop { ItemFactory = ItemBase.CriarChaveQG, ChanceDrop = 100 }
         }
     };
@@ -785,7 +788,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Vigia Corrompido da RFFSA",
         Tipo = "Morto-Vivo",
-        ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
+        ImagemArquivo = "sprites/Monstros/VigiaRffsa.png",
         VidaMaxima = 28, VidaAtual = 28, CR = 2,
         ClasseArmadura = 14, DadosDeVida = "4d8",
         Acoes = new()
@@ -803,7 +806,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Gabiru de Fibra Óptica",
         Tipo = "Besta",
-        ImagemArquivo = "sprites/Monstros/RatodoCanal.png",
+        ImagemArquivo = "sprites/Monstros/GabiruFibraOptica.png",
         VidaMaxima = 20, VidaAtual = 20, CR = 2,
         ClasseArmadura = 13, DadosDeVida = "3d8",
         Acoes = new()
@@ -821,7 +824,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Caranguejo Blindado dos Containers",
         Tipo = "Aquático",
-        ImagemArquivo = "sprites/Monstros/CarangueijoInvertido.png",
+        ImagemArquivo = "sprites/Monstros/CaranguejoBlindadoContainers.png",
         VidaMaxima = 55, VidaAtual = 55, CR = 4,
         ClasseArmadura = 18, DadosDeVida = "7d10",
         Resistencias = new() { TipoDano.Cortante, TipoDano.Perfurante },
@@ -883,7 +886,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Bacamarteiro de Barro Possuído",
         Tipo = "Constructo",
-        ImagemArquivo = "sprites/Monstros/MoradorInfectado.png",
+        ImagemArquivo = "sprites/Monstros/BacamarteiroBarro.png",
         VidaMaxima = 26, VidaAtual = 26, CR = 2,
         ClasseArmadura = 15, DadosDeVida = "4d8",
         Vulnerabilidades = new() { TipoDano.Concussao },
@@ -920,7 +923,7 @@ public class Monstro : ICriatura, ITemAtributos
     {
         Nome = "Passista Espectral de Frevo",
         Tipo = "Morto-Vivo",
-        ImagemArquivo = "sprites/Monstros/MoradorZumbi.png",
+        ImagemArquivo = "sprites/Monstros/PassistaFrevoEspectral.png",
         VidaMaxima = 30, VidaAtual = 30, CR = 3,
         ClasseArmadura = 16, DadosDeVida = "5d8",
         Acoes = new()

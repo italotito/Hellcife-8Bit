@@ -55,22 +55,34 @@
                                 <div style="background:rgba(0,255,255,0.05);border-left:4px solid var(--texto-ciano);padding:12px; border-radius: 0 4px 4px 0; height: 100%; display: flex; gap: 12px; align-items: flex-start;">
                                     @if (!string.IsNullOrEmpty(npc.ImagemArquivo))
                                     {
-                                        <img src="@npc.ImagemArquivo" alt="@npc.Nome" 
-                                             style="width: 52px; height: 52px; border-radius: 4px; border: 1px solid var(--texto-ciano); box-shadow: 0 0 8px rgba(0,255,255,0.3); image-rendering: pixelated; flex-shrink: 0; background: rgba(0,0,0,0.6); object-fit: cover;" 
-                                             onerror="this.style.display='none';" />
+                                        <div style="cursor: pointer; text-align: center;" title="Clique para ver o Card colecionável" @onclick="() => AbrirCardNpc(npc)">
+                                            <img src="@npc.ImagemArquivo" alt="@npc.Nome" 
+                                                 style="width: 54px; height: 54px; border-radius: 4px; border: 1px solid var(--texto-ciano); box-shadow: 0 0 8px rgba(0,255,255,0.3); image-rendering: pixelated; flex-shrink: 0; background: rgba(0,0,0,0.6); object-fit: cover;" 
+                                                 onerror="this.style.display='none';" />
+                                            <span style="display:block; font-size: 0.45rem; color: var(--texto-ciano); margin-top: 2px;">[ CARD ]</span>
+                                        </div>
                                     }
                                     <div style="flex-grow: 1;">
                                         <h4 style="color:var(--texto-ciano);font-size:0.75rem;margin:0 0 5px 0;">@npc.Nome</h4>
                                         <p style="color:var(--texto-cinza);font-size:0.6rem;margin:0 0 8px 0;">@npc.Descricao</p>
                                         <p style="color:var(--texto-branco);font-size:0.65rem;font-style:italic; line-height:1.4;">"@npc.Dialogo"</p>
                                         
-                                        @if (npc.AjudaDisponivel)
-                                        {
-                                            <button class="neon-button" style="margin-top:10px;padding:5px 10px;font-size:0.55rem;"
-                                                    @onclick="() => FalarComNpc(npc)">
-                                                [ AJUDAR MORADOR ]
-                                            </button>
-                                        }
+                                        <div style="display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap;">
+                                            @if (npc.AjudaDisponivel)
+                                            {
+                                                <button class="neon-button" style="padding:4px 8px;font-size:0.55rem;"
+                                                        @onclick="() => FalarComNpc(npc)">
+                                                    [ AJUDAR MORADOR ]
+                                                </button>
+                                            }
+                                            @if (!string.IsNullOrEmpty(npc.ImagemCard))
+                                            {
+                                                <button class="neon-button secondary" style="padding:4px 8px;font-size:0.55rem;"
+                                                        @onclick="() => AbrirCardNpc(npc)">
+                                                    [ VER CARD ]
+                                                </button>
+                                            }
+                                        </div>
                                     </div>
                                 </div>
                             }
@@ -108,11 +120,31 @@
             </button>
         </div>
     }
+
+    @if (npcCardAberto != null)
+    {
+        <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.85); backdrop-filter: blur(4px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 99999;"
+             @onclick="FecharCardNpc">
+            <div style="position: relative; animation: fadeIn 0.2s ease-out; text-align: center;" @onclick:stopPropagation="true">
+                <img src="@npcCardAberto.ImagemCard" alt="@npcCardAberto.Nome"
+                     style="width: 280px; max-width: 90vw; height: auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 255, 0.6), 0 0 50px rgba(0, 0, 0, 0.9); image-rendering: pixelated;" />
+                <div style="margin-top: 15px;">
+                    <button class="neon-button danger" style="padding: 6px 16px; font-size: 0.65rem;" @onclick="FecharCardNpc">
+                        [ FECHAR CARD ]
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @code {
     private bool exibindoCutscene = false;
     private DungeonVTT.Core.Models.Estagio? estagioRenderizado;
+    private DungeonVTT.Core.Models.Npc? npcCardAberto;
+
+    private void AbrirCardNpc(DungeonVTT.Core.Models.Npc npc) => npcCardAberto = npc;
+    private void FecharCardNpc() => npcCardAberto = null;
 
     protected override void OnInitialized()
     {

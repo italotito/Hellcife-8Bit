@@ -31,8 +31,8 @@ public class CampanhaService
             VideoCutscene = "img/mapas/Cenas/Borracharia-Monstros.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Marquinhos Mecânico", Descricao = "Mecânico desesperado.", Dialogo = "Socorro, Magão me ajuda aqui!! Sai daí, Têca!! E cadê Siro pelo amor de Deus???", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon1.png" },
-                new Npc { Nome = "Magão", Descricao = "Auxiliar assustado.", Dialogo = "E eu sei lá onde ta Siro, Marquinho.Eu vou fazer uma reza braba aqui pra a gente não morrer!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon2.png" }
+                new Npc { Nome = "Marquinhos Mecânico", Descricao = "Mecânico desesperado.", Dialogo = "Socorro, Magão me ajuda aqui!! Sai daí, Têca!! E cadê Siro pelo amor de Deus???", ImagemArquivo = "img/sprites/NPC/MarquinhosMecanico.png" },
+                new Npc { Nome = "Magão", Descricao = "Auxiliar assustado.", Dialogo = "E eu sei lá onde ta Siro, Marquinho.Eu vou fazer uma reza braba aqui pra a gente não morrer!", ImagemArquivo = "img/sprites/NPC/Magao.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { CriarPneuAmaldicoado, CriarMotorAmaldicoado })
         };
@@ -46,7 +46,7 @@ public class CampanhaService
             VideoCutscene = "img/mapas/Cenas/Boqueirao-Monstros.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Psica", Descricao = "Psica observando a loucura como se nada acontecesse.", Dialogo = "Eita miséria... isso tá pior do que eu pensava. Oh tamanho daquele Gabiru ali!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon3.png" }
+                new Npc { Nome = "Psica", Descricao = "Psica observando a loucura como se nada acontecesse.", Dialogo = "Eita miséria... isso tá pior do que eu pensava. Oh tamanho daquele Gabiru ali!", ImagemArquivo = "img/sprites/NPC/Psica.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { CriarGabiruDoCanal, CriarLaranjinha })
         };
@@ -59,7 +59,7 @@ public class CampanhaService
             ImagemFundo = "/img/mapas/Mapa_Sudene_Invertido.png",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Shiro", Descricao = "Um mendigo piadista bem peculiar.", Dialogo = "E ai galerinha!!Dizem que lá no Ibura existe um Oráculo... Mas olha o tamanho desse bicho dos tentáculos saindo do ralo!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon4.png" }
+                new Npc { Nome = "Shiro", Descricao = "Um mendigo piadista bem peculiar.", Dialogo = "E ai galerinha!!Dizem que lá no Ibura existe um Oráculo... Mas olha o tamanho desse bicho dos tentáculos saindo do ralo!", ImagemArquivo = "img/sprites/NPC/Shiro.png" }
             },
             Inimigos = new List<Monstro>
             {
@@ -126,7 +126,7 @@ public class CampanhaService
             VideoCutscene = "img/mapas/Cenas/Ibura-Ladeira.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Mendigo Misterioso", Descricao = "Figura encapuzada e encardida de lama.", Dialogo = "O segredo do Mangue Invertido está lá em cima... subam se tiverem coragem!", ImagemArquivo = "img/sprites/Monstros/HomemDePreto.png" }
+                new Npc { Nome = "Mendigo Misterioso", Descricao = "Figura encapuzada e encardida de lama.", Dialogo = "O segredo do Mangue Invertido está lá em cima... subam se tiverem coragem!", ImagemArquivo = "img/sprites/NPC/MendigoMisterioso.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { Monstro.CriarGabiruMutanteVoador })
         };
@@ -139,7 +139,7 @@ public class CampanhaService
             ImagemFundo = "/img/mapas/Mapa_Ladeira_Invertido.png",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Shiro", Descricao = "Ele sobreviveu até aqui!", Dialogo = "Socorro! Eu não sei como vim parar aqui, essas feras tão malucas!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon4.png" }
+                new Npc { Nome = "Shiro", Descricao = "Ele sobreviveu até aqui!", Dialogo = "Socorro! Eu não sei como vim parar aqui, essas feras tão malucas!", ImagemArquivo = "img/sprites/NPC/Shiro.png" }
             },
             Inimigos = GerarInimigosAleatorios(rnd, new Func<Monstro>[] { Monstro.CriarAberracaoDoVazio })
         };
@@ -163,7 +163,7 @@ public class CampanhaService
             ImagemFundo = "/img/mapas/Mapa_CasaFlyer.png",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Seu Aderbal", Descricao = "Avô do Flyer, adora um dominó.", Dialogo = "Eita que vocês tão só a carcaça. Sentem aí, vamos bater um dominó enquanto vocês descansam.", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon5.png" }
+                new Npc { Nome = "Seu Aderbal", Descricao = "Avô do Flyer, adora um dominó.", Dialogo = "Eita que vocês tão só a carcaça. Sentem aí, vamos bater um dominó enquanto vocês descansam.", ImagemArquivo = "img/sprites/NPC/SeuAderbal.png" }
             },
             Inimigos = new List<Monstro>() // Checkpoint seguro
         };
@@ -182,7 +182,7 @@ public class CampanhaService
                     Nome = "Carocinha",
                     Descricao = "Uma vendedora de tapioca que conhece todos os segredos da gruta.",
                     Dialogo = "Ei, psiu! Aqui, debaixo da barraca! Aquele homem de preto passou por aqui ontem de madrugada. Ele carregava umas fitas K7 velhas e murmurava palavras estranhas. Cuidado com os Caranguejos lá na frente!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon6.png"
+                    ImagemArquivo = "img/sprites/NPC/Carocinha.png"
                 }
             },
             Inimigos = GerarInimigosAleatorios(
@@ -199,7 +199,7 @@ public class CampanhaService
             VideoCutscene = "img/mapas/Cenas/MarcoZero-Invertido-Spawn.mp4",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Mago Rossi", Descricao = "Sábio arcano.", Dialogo = "Aquele era apenas um peão de Vampiro Valança. O epicentro é o Museu de Arte do Nordeste. Encontrem as fitas K7!", ImagemArquivo = "img/sprites/NPC/HALFLING/Icon7.png" }
+                new Npc { Nome = "Mago Rossi", Descricao = "Sábio arcano.", Dialogo = "Aquele era apenas um peão de Vampiro Valança. O epicentro é o Museu de Arte do Nordeste. Encontrem as fitas K7!", ImagemArquivo = "img/sprites/NPC/MagoRossi.png" }
             },
             Inimigos = new List<Monstro>
             {
@@ -267,7 +267,7 @@ public class CampanhaService
                     Nome          = "Pescador Assombrado",
                     Descricao     = "Um antigo frequentador da lagoa, agora vendo vultos e temendo a névoa.",
                     Dialogo       = "Não olhem para as luzes roxas no meio dos arbustos! A névoa sussurra seu nome e quando você percebe... seus pés já viraram raízes!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon13.png"
+                    ImagemArquivo = "img/sprites/NPC/PescadorAssombrado.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -292,7 +292,8 @@ public class CampanhaService
                     Nome          = "Lyra, Elfa da Floresta",
                     Descricao     = "Guerreira e batedora com pinturas tribais fosforescentes.",
                     Dialogo       = "Pelos espíritos das marés, ajudem-me! Derrotem esses saqueadores e eu guiarei vocês até o nosso refúgio secreto: o Oásis dos Druidas!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon12.png"
+                    ImagemArquivo = "img/sprites/NPC/LyraElfa.png",
+                    AjudaDisponivel = true
                 }
             },
             Inimigos = new List<Monstro>
@@ -317,21 +318,31 @@ public class CampanhaService
                     Nome          = "Pajé Ubiratã",
                     Descricao     = "Shaman ancestral e líder do oásis, coberto de pinturas luminescentes.",
                     Dialogo       = "O Mangue Invertido não é um lugar: é uma infecção dimensional! As raízes são as veias negras invocadas por Vampiro Valança. Recebam a Bênção do Araçá e protejam suas almas contra o delírio psíquico!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon8.png"
+                    ImagemArquivo = "img/sprites/NPC/PajeUbirata.png",
+                    AjudaDisponivel = true
                 },
                 new Npc
                 {
                     Nome          = "Sheyla, a Dríade da Água",
                     Descricao     = "Espírito elemental límpido que resiste à poluição do lodo.",
                     Dialogo       = "As raízes formam uma rede neural que conecta toda a cidade ao Marco Zero. Para secar essa podridão, vocês devem ir ao centro do labirinto e destruir o 'Coração de Lodo'. Só então o caminho para Afogados se abrirá!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon9.png"
+                    ImagemArquivo = "img/sprites/NPC/SheylaDriade.png"
                 },
                 new Npc
                 {
                     Nome          = "Irmão Folha-Seca",
                     Descricao     = "Druida curandeiro cego que prepara bálsamos com ervas raras.",
                     Dialogo       = "Bebam do elixir de purificação e descansem. A floresta além deste oásis abriga feras que não conhecem o medo.",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon10.png"
+                    ImagemArquivo = "img/sprites/NPC/IrmaoFolhaSeca.png",
+                    AjudaDisponivel = true
+                },
+                new Npc
+                {
+                    Nome          = "Lyra, Elfa da Floresta",
+                    Descricao     = "Resgatada das garras dos saqueadores, vigia o santuário e auxilia o grupo.",
+                    Dialogo       = "Vocês nos salvaram! Descansem no Oásis, heróis. Quando estiverem prontos, o Guia Fluvial os levará até o coração das trevas.",
+                    ImagemArquivo = "img/sprites/NPC/LyraElfa.png",
+                    AjudaDisponivel = true
                 }
             },
             Inimigos = new List<Monstro>() // Checkpoint Seguro de Descanso
@@ -351,7 +362,7 @@ public class CampanhaService
                     Nome          = "Guia Fluvial do Araçá",
                     Descricao     = "Um druida com capa de junco que indica a direção das pulsações arcanas.",
                     Dialogo       = "O chão está quente e o ar tem gosto de ferrugem... O Coração de Lodo está logo à frente. Cuidado com a língua ácida do Sapo-Boi!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon11.png"
+                    ImagemArquivo = "img/sprites/NPC/GuiaFluvialAraca.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -377,7 +388,7 @@ public class CampanhaService
                     Nome          = "Lyra, Elfa da Floresta",
                     Descricao     = "Lyra chega para assistir o grupo no momento decisivo.",
                     Dialogo       = "Destruam o núcleo! Quando o coração de lodo parar de bater, a névoa alucinógena cairá e poderemos avançar rumo à inundação em Afogados!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon12.png"
+                    ImagemArquivo = "img/sprites/NPC/LyraElfa.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -432,7 +443,7 @@ public class CampanhaService
                     Nome          = "Seu Vavá do Bilhete",
                     Descricao     = "Antigo operador da estação, segurando um rádio de pilha que emite estática e frevos antigos.",
                     Dialogo       = "Cuidado com os trilhos, pessoal! A água tá no peito e tem coisa com dente de serra nadando entre os dormentes. O Mago Rossi me avisou que vocês vinham atrás da Fita K7!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon14.png"
+                    ImagemArquivo = "img/sprites/NPC/SeuVavaBilhete.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -457,7 +468,8 @@ public class CampanhaService
                     Nome          = "Dona Mocinha das Ervas",
                     Descricao     = "Famosa raizeira de Afogados, abrigada no topo de um balcão de madeira.",
                     Dialogo       = "Levem esse banho de descarrego e arruda, meus filhos! Esse cheiro de peixe podre não é deste mundo: o rio Tejipió virou a própria boca da escuridão!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon15.png"
+                    ImagemArquivo = "img/sprites/NPC/DonaMocinhaErvas.png",
+                    AjudaDisponivel = true
                 }
             },
             Inimigos = new List<Monstro>
@@ -483,7 +495,7 @@ public class CampanhaService
                     Nome          = "Mestre Zezinho Barqueiro",
                     Descricao     = "Pescador veterano guiando uma canoa de alumínio contra a correnteza.",
                     Dialogo       = "Essa serpente afundou três barcas hoje cedo! Se vocês não derrubarem o bicho agora, a ponte cai e Afogados é varrida do mapa!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon16.png"
+                    ImagemArquivo = "img/sprites/NPC/MestreZezinhoBarqueiro.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -507,14 +519,15 @@ public class CampanhaService
                     Nome          = "Pai Tobias de Xangô",
                     Descricao     = "Sacerdote com guias coloridas que empunha o machado de justiça contra a corrupção do mangue.",
                     Dialogo       = "Kaô Kabecilê! A justiça e o fogo sagrado não permitirão que o lodo apague a nossa esperança. Bebam desta água benta e preparem seus corações: as comportas guardam o segredo do Galo da Madrugada!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon17.png"
+                    ImagemArquivo = "img/sprites/NPC/PaiTobiasXango.png",
+                    AjudaDisponivel = true
                 },
                 new Npc
                 {
                     Nome          = "DJ Tubarão",
                     Descricao     = "Produtor musical que conseguiu interceptar a fita magnética com um walkman reforçado.",
                     Dialogo       = "Eu sintonizei a frequência! A Fita K7 que o Mago Rossi precisa tá trancada na casa de máquinas das comportas. Ela emite o ritmo que comanda as comportas!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon18.png"
+                    ImagemArquivo = "img/sprites/NPC/DJTubarao.png"
                 }
             },
             Inimigos = new List<Monstro>() // Checkpoint Seguro
@@ -536,7 +549,7 @@ public class CampanhaService
                     Nome          = "Mago Rossi (Projeção Espectral)",
                     Descricao     = "O mago manifesta-se através de estática e centelhas azuis.",
                     Dialogo       = "Vocês chegaram ao ápice da enchente! Destruam o Hidro-Colosso e peguem a Fita K7! É com essa melodia que impediremos o despertar do Galo Invertido no Marco Zero!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon7.png"
+                    ImagemArquivo = "img/sprites/NPC/MagoRossiEspectral.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -587,7 +600,7 @@ public class CampanhaService
                     Nome          = "Biu do Portão",
                     Descricao     = "Ex-vigia noturno da RFFSA usando fones de ouvido gigantes com fita isolante para abafar a estática cósmica.",
                     Dialogo       = "Psiu! Abaixem a cabeça! O homem de capa preta tá na cabine do guindaste olhando tudo. Toda vez que aquela fita roda no gravador gigante, os trilhos tremem sozinhos... Peguem esse pé-de-cabra e forcem a tranca lateral!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon19.png"
+                    ImagemArquivo = "img/sprites/NPC/BiuPortao.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -612,7 +625,7 @@ public class CampanhaService
                     Nome          = "DJ Zé Corisco",
                     Descricao     = "DJ recifense com jaqueta jeans e óculos neon, barricado com sua mesa de som em um container vermelho.",
                     Dialogo       = "Entrem rápido antes que aquela pata de siri amasse essa lata! Valança montou o transmissor mestre no Armazém 10! Se vocês me derem cobertura, eu ligo as caixas e solto um contra-baixo que estoura a blindagem do bicho!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon20.png"
+                    ImagemArquivo = "img/sprites/NPC/DJZeCorisco.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -638,7 +651,7 @@ public class CampanhaService
                     Nome          = "Engenheiro Parêa",
                     Descricao     = "Engenheiro elétrico ferido amarrado próximo a um transformador.",
                     Dialogo       = "O sistema sofreu uma possessão simbiótica! Soares virou um transformador vivo! Destruam os condutores de alta tensão antes que os ganchos moam vocês!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon21.png"
+                    ImagemArquivo = "img/sprites/NPC/EngenheiroParea.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -662,14 +675,14 @@ public class CampanhaService
                     Nome          = "Mestra Glorinha",
                     Descricao     = "Historiadora do porto que guarda os segredos das ferrovias e das fitas magnéticas.",
                     Dialogo       = "Vampiro Valança se alimenta da repetição - como uma fita K7 presa num rebobinador infinito. No telhado do armazém, rompam as torres de caixas acústicas antes de atacar a forma dele!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon22.png"
+                    ImagemArquivo = "img/sprites/NPC/MestraGlorinha.png"
                 },
                 new Npc
                 {
                     Nome          = "Seu Zequinha",
                     Descricao     = "Vendedor veterano com seu moedor manual de cana de açúcar.",
                     Dialogo       = "Caldo de cana fresquinho com limão galego, heróis! Benzido com três gotas de cachaça pura e reza de São Jorge. Bebam para restaurar suas forças!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon23.png"
+                    ImagemArquivo = "img/sprites/NPC/SeuZequinhaCaldoCana.png"
                 }
             },
             Inimigos = new List<Monstro>() // Checkpoint Seguro
@@ -690,7 +703,7 @@ public class CampanhaService
                     Nome          = "Vampiro Valança",
                     Descricao     = "O elegante antagonista em paletó roxo de seda e óculos de aviador, microfone com fio de serpente.",
                     Dialogo       = "Recife... minha linda Hellcife! Ouçam esse compasso! Vocês nadaram na lama e acharam que podiam me silenciar? Quem não souber o refrão dessa fita, vai dançar até virar pó de mangue!",
-                    ImagemArquivo = "img/sprites/Monstros/VampiroValanca.png"
+                    ImagemArquivo = "img/sprites/NPC/VampiroValancaNpc.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -741,7 +754,7 @@ public class CampanhaService
                     Nome          = "Mestre Vitalino Fantasma",
                     Descricao     = "O venerável mestre do barro manifesta-se em aura translúcida com suas espátulas de madeira.",
                     Dialogo       = "Meus olhos de barro choram ao ver o que fizeram com minha gente de argila... Quebrem o barro encantado! Eles não são meus filhos, são cascas vazias moldadas pelo pesadelo!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon24.png"
+                    ImagemArquivo = "img/sprites/NPC/MestreVitalinoFantasma.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -766,7 +779,7 @@ public class CampanhaService
                     Nome          = "Capiba das Trevas",
                     Descricao     = "A sombra do grande compositor pernambucano tocando um piano de cauda que verte lodo negro.",
                     Dialogo       = "No frevo invertido, a ponta do pé finca na terra e a alma desce pro abismo! Vocês querem a chave da Galeria dos Cordéis? Provem que o ritmo dos seus corações é mais forte que a minha marcha fúnebre!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon25.png"
+                    ImagemArquivo = "img/sprites/NPC/CapibaTrevas.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -792,7 +805,7 @@ public class CampanhaService
                     Nome          = "Folheteiro Arcano",
                     Descricao     = "Poeta de cordel entalhando versos proféticos em sua matriz de madeira.",
                     Dialogo       = "A fera de nanquim e fel desceu da parede escura! Se vocês cortarem a linha da rima, a besta se desfaz em tinta manchada!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon26.png"
+                    ImagemArquivo = "img/sprites/NPC/FolheteiroArcano.png"
                 }
             },
             Inimigos = new List<Monstro>
@@ -816,14 +829,14 @@ public class CampanhaService
                     Nome          = "Rainha Dona Santa",
                     Descricao     = "A matriarca espiritual do Maracatu Elefante em manto bordado e coroa sagrada.",
                     Dialogo       = "Entrem, meus guerreiros. Sob a bênção do Baque Virado, nenhuma sombra de Valança tocará seus corpos. No terraço está a Primeira Lama do mundo: o Caranguejo Cósmico Primordial. Bebam da água benta e ergam os estandartes!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon27.png"
+                    ImagemArquivo = "img/sprites/NPC/RainhaDonaSanta.png"
                 },
                 new Npc
                 {
                     Nome          = "Mestre Caboclo de Lança",
                     Descricao     = "Guerreiro com gola de espelhos e lança untada de azeite de dendê e pólvora.",
                     Dialogo       = "Minha guiada tá apontada pro coração da fera! Levem o axé da nossa nação para a batalha final!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon28.png"
+                    ImagemArquivo = "img/sprites/NPC/MestreCabocloLanca.png"
                 }
             },
             Inimigos = new List<Monstro>() // Checkpoint Seguro
@@ -845,7 +858,7 @@ public class CampanhaService
                     Nome          = "Mago Rossi",
                     Descricao     = "O mestre arcano em sua forma física completa empunhando seu cajado de São Salvador.",
                     Dialogo       = "Vocês conseguiram as fitas dos cinco bairros! Agora destruam a carapaça do Caranguejo Cósmico e peguem a Fita Master! Só com ela entraremos no Marco Zero para enfrentar o Galo da Madrugada Invertido!",
-                    ImagemArquivo = "img/sprites/NPC/HALFLING/Icon7.png"
+                    ImagemArquivo = "img/sprites/NPC/MagoRossi.png"
                 }
             },
             Inimigos = new List<Monstro>

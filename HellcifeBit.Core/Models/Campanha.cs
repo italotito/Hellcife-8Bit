@@ -63,4 +63,8 @@ public class Npc
     public string Dialogo { get; set; } = string.Empty;
     public bool AjudaDisponivel { get; set; } = true;
     public string? ImagemArquivo { get; set; }
+    public string? ImagemCard => !string.IsNullOrEmpty(ImagemArquivo)
+        ? ImagemArquivo.Replace("img/sprites/NPC/", "img/sprites/NPC/Cards/Card_")
+        : null;
 }
+
