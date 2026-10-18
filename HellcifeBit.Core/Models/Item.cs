@@ -1,4 +1,5 @@
 using DungeonVTT.Core.Enums;
+using DungeonVTT.Core.Models;
 
 namespace DungeonVTT.Core;
 
@@ -33,70 +34,17 @@ public class ItemBase
 
     public override string ToString() => Nome;
 
-    // Factories básicas
-    public static ItemBase CriarArmaInicial(ClassePersonagem classe)
-    {
-        string nomeArma = "Arma Inicial";
-        string imagemArma = "../Armas/Espada-nivel-1.png"; // Fallback
-        
-        switch (classe)
-        {
-            case ClassePersonagem.Guerreiro:
-                nomeArma = "Espada Nível 1";
-                imagemArma = "../Armas/EspadaGuerreiro-nivel-1.png";
-                break;
-            case ClassePersonagem.Mago:
-                nomeArma = "Cajado Nível 1";
-                imagemArma = "../Armas/CajadoMago-nivel-1.png";
-                break;
-            case ClassePersonagem.Ladino:
-                nomeArma = "Adaga Nível 1";
-                imagemArma = "../Armas/Adaga-nivel-1.png";
-                break;
-            case ClassePersonagem.Clerigo:
-                nomeArma = "Maça Nível 1";
-                imagemArma = "../Armas/Maca-nivel-1.png";
-                break;
-            case ClassePersonagem.Paladino:
-                nomeArma = "Espada Nível 1";
-                imagemArma = "../Armas/EspadaPaladino-nivel-1.png";
-                break;
-            case ClassePersonagem.Druida:
-                nomeArma = "Cajado Druida Nível 1";
-                imagemArma = "../Armas/CajadoDruida-nivel-1.png";
-                break;
-            case ClassePersonagem.Bardo:
-                nomeArma = "Flauta Nível 1";
-                imagemArma = "../Armas/Flauta-nivel-1.png";
-                break;
-            case ClassePersonagem.Monge:
-                nomeArma = "Bastão Nível 1";
-                imagemArma = "../Armas/Bastao-nivel-1.png";
-                break;
-            case ClassePersonagem.Ranger:
-                nomeArma = "Arco Nível 1";
-                imagemArma = "../Armas/Arco-nivel-1.png";
-                break;
-            case ClassePersonagem.Feiticeiro:
-                nomeArma = "Tomo Arcano Nível 1";
-                imagemArma = "../Armas/TomoArcano-nivel-1.png";
-                break;
-        }
+    // Factories básicas e por Nível (1 a 10)
+    public static ItemBase CriarArmaPorNivel(ClassePersonagem classe, int nivel) => CatalogoItens.CriarArma(classe, nivel);
+    public static ItemBase CriarArmaduraPorNivel(ClassePersonagem classe, int nivel) => CatalogoItens.CriarArmadura(classe, nivel);
+    public static ItemBase CriarAcessorioPorNivel(int nivel) => CatalogoItens.CriarAcessorio(nivel);
 
-        return new ItemBase
-        {
-            Nome = nomeArma,
-            Descricao = "Sua arma de estimação.",
-            Tipo = TipoItem.Arma,
-            Peso = 3.0m,
-            Preco = 10,
-            DadoDano = "1d8",
-            TipoDanoArma = TipoDano.Cortante,
-            AlcanceCurto = 5,
-            AlcanceLongo = 5,
-            ImagemArquivo = imagemArma
-        };
-    }
+    public static ItemBase CriarArmaInicial(ClassePersonagem classe) => CatalogoItens.CriarArma(classe, 1);
+
+    public static ItemBase CriarPocaoVidaGrande() => CatalogoItens.CriarPocaoVidaGrande();
+    public static ItemBase CriarGarrafadaRezadeira() => CatalogoItens.CriarGarrafadaRezadeira();
+    public static ItemBase CriarElixirCapibaribe() => CatalogoItens.CriarElixirCapibaribe();
+    public static ItemBase CriarCachacaAlquimia() => CatalogoItens.CriarCachacaAlquimia();
 
     public static ItemBase CriarPocaoCura() => new ItemBase
     {
@@ -228,73 +176,7 @@ public class ItemBase
     public static ItemBase CriarSedaColoridaRasgada() => new ItemBase { Nome = "Seda Colorida Rasgada", Descricao = "Tecido encantado que flutuava nas galerias do frevo.", Tipo = TipoItem.Misc, Peso = 0.1m, Preco = 30 };
     public static ItemBase CriarTintaNegraEncantada() => new ItemBase { Nome = "Frasco de Tinta Negra de Cordel", Descricao = "Nanquim alquímico usado nos rituais de manifestação gráfica.", Tipo = TipoItem.Misc, Peso = 0.3m, Preco = 85 };
 
-    public static ItemBase CriarArmaNivel4(ClassePersonagem classe)
-    {
-        string nomeArma = "Arma Nível 4";
-        string imagemArma = "../Armas/Espada-nivel-4.png";
-        string dadoDano = "1d12";
-        TipoDano tipo = TipoDano.Cortante;
-
-        switch (classe)
-        {
-            case ClassePersonagem.Guerreiro:
-            case ClassePersonagem.Paladino:
-                nomeArma = "Montante Abissal";
-                dadoDano = "2d6";
-                tipo = TipoDano.Cortante;
-                break;
-            case ClassePersonagem.Mago:
-            case ClassePersonagem.Feiticeiro:
-                nomeArma = "Cajado das Marés de Lodo";
-                dadoDano = "1d10";
-                tipo = TipoDano.Concussao;
-                break;
-            case ClassePersonagem.Ladino:
-                nomeArma = "Adaga Dente de Gabiru";
-                dadoDano = "1d8";
-                tipo = TipoDano.Perfurante;
-                break;
-            case ClassePersonagem.Clerigo:
-                nomeArma = "Maça Esmagadora de Carapaças";
-                dadoDano = "1d10";
-                tipo = TipoDano.Concussao;
-                break;
-            case ClassePersonagem.Druida:
-                nomeArma = "Bordão da Raiz Parasita";
-                dadoDano = "1d10";
-                tipo = TipoDano.Concussao;
-                break;
-            case ClassePersonagem.Bardo:
-                nomeArma = "Flauta do Eco Sombrio";
-                dadoDano = "1d10";
-                tipo = TipoDano.Concussao;
-                break;
-            case ClassePersonagem.Monge:
-                nomeArma = "Soqueiras de Quitina";
-                dadoDano = "1d10";
-                tipo = TipoDano.Concussao;
-                break;
-            case ClassePersonagem.Ranger:
-                nomeArma = "Arco do Caçador de Mangue";
-                dadoDano = "1d12";
-                tipo = TipoDano.Perfurante;
-                break;
-        }
-
-        return new ItemBase
-        {
-            Nome = nomeArma,
-            Descricao = "Uma arma lendária esculpida nas ladeiras do Ibura.",
-            Tipo = TipoItem.Arma,
-            Peso = 4.0m,
-            Preco = 500,
-            DadoDano = dadoDano,
-            TipoDanoArma = tipo,
-            AlcanceCurto = 5,
-            AlcanceLongo = 5,
-            ImagemArquivo = imagemArma
-        };
-    }
+    public static ItemBase CriarArmaNivel4(ClassePersonagem classe) => CatalogoItens.CriarArma(classe, 4);
 }
 
 /// <summary>

@@ -836,3 +836,77 @@ public class MotorRpgVisualTests
     }
 }
 
+public class CatalogoItensTests
+{
+    [Fact]
+    public void CriarArma_TodasAsClasses_Niveis1Ao10_GeraItensValidos()
+    {
+        foreach (ClassePersonagem classe in Enum.GetValues<ClassePersonagem>())
+        {
+            for (int nivel = 1; nivel <= 10; nivel++)
+            {
+                var arma = CatalogoItens.CriarArma(classe, nivel);
+                Assert.NotNull(arma);
+                Assert.False(string.IsNullOrWhiteSpace(arma.Nome));
+                Assert.False(string.IsNullOrWhiteSpace(arma.Descricao));
+                Assert.False(string.IsNullOrWhiteSpace(arma.DadoDano));
+                Assert.False(string.IsNullOrWhiteSpace(arma.ImagemArquivo));
+                Assert.Equal(TipoItem.Arma, arma.Tipo);
+                Assert.True(arma.Preco > 0);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(ClassePersonagem.Guerreiro, 1, 16)]
+    [InlineData(ClassePersonagem.Guerreiro, 10, 20)]
+    [InlineData(ClassePersonagem.Ladino, 1, 11)]
+    [InlineData(ClassePersonagem.Ladino, 10, 15)]
+    [InlineData(ClassePersonagem.Clerigo, 1, 12)]
+    [InlineData(ClassePersonagem.Clerigo, 10, 17)]
+    [InlineData(ClassePersonagem.Mago, 1, 10)]
+    [InlineData(ClassePersonagem.Mago, 10, 14)]
+    public void CriarArmadura_EscalaCAComNivel(ClassePersonagem classe, int nivel, int caEsperada)
+    {
+        var armadura = CatalogoItens.CriarArmadura(classe, nivel);
+        Assert.NotNull(armadura);
+        Assert.Equal(TipoItem.Armadura, armadura.Tipo);
+        Assert.Equal(caEsperada, armadura.BonusCA);
+    }
+
+    [Fact]
+    public void CriarAcessorio_GeraItensTematicosValidos()
+    {
+        for (int nivel = 1; nivel <= 10; nivel++)
+        {
+            var acessorio = CatalogoItens.CriarAcessorio(nivel);
+            Assert.NotNull(acessorio);
+            Assert.Equal(TipoItem.Acessorio, acessorio.Tipo);
+            Assert.False(string.IsNullOrWhiteSpace(acessorio.Nome));
+            Assert.False(string.IsNullOrWhiteSpace(acessorio.Descricao));
+        }
+    }
+
+    [Fact]
+    public void BuscarPorNome_EncontraItensComSucesso()
+    {
+        var item1 = CatalogoItens.BuscarPorNome("Facão de Caranguejeiro");
+        Assert.NotNull(item1);
+        Assert.Equal("Facão de Caranguejeiro", item1.Nome);
+
+        var item2 = CatalogoItens.BuscarPorNome("Guilhotina");
+        Assert.NotNull(item2);
+        Assert.Contains("Guilhotina", item2.Nome);
+    }
+
+    [Fact]
+    public void ItemBase_Factories_DelegamCorretamente()
+    {
+        var armaInicial = ItemBase.CriarArmaInicial(ClassePersonagem.Guerreiro);
+        var armaNivel4 = ItemBase.CriarArmaNivel4(ClassePersonagem.Guerreiro);
+
+        Assert.Equal("Facão de Caranguejeiro", armaInicial.Nome);
+        Assert.Equal("Montante Abissal do Ibura", armaNivel4.Nome);
+    }
+}
+
