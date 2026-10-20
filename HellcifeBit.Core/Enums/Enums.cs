@@ -165,6 +165,7 @@ public enum ResultadoMagia
     CirculoInsuficiente,// slot menor que o mínimo do feitiço
     NaoPodeConjurar,    // condição impede (paralisado, inconsciente)
     SalvaguardaPassou,  // alvo resistiu (dano pela metade ainda aplicado)
+    AtaqueErrou,        // rolagem de ataque mágico não atingiu a CA do alvo
     Erro
 }
 

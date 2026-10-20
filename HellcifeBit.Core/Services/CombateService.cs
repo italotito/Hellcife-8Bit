@@ -271,6 +271,30 @@ public class CombateService
 
         alvo.ReceberDano(danoTotal, tipoDano);
 
+        // D&D 5e: Quebra imediata se cair a 0 HP, ou teste de CON CD max(10, dano/2) se mantiver concentração
+        if (alvo is Personagem pcAlvo && pcAlvo.FeiticoConcentracao != null)
+        {
+            if (!pcAlvo.EstaVivo || pcAlvo.EstaMorrendo)
+            {
+                Logar($"💔 {pcAlvo.Nome} caiu a 0 HP e perdeu a concentração em '{pcAlvo.FeiticoConcentracao.Nome}'!");
+                pcAlvo.QuebrarConcentracao();
+            }
+            else if (danoTotal > 0)
+            {
+                int cd = Math.Max(10, danoTotal / 2);
+                var rolagemConc = _motor.RolarD20(pcAlvo.ModConstituicao, $"Concentração - {pcAlvo.Nome}");
+                if (rolagemConc.Total >= cd)
+                {
+                    Logar($"🧠 {pcAlvo.Nome} manteve a concentração ({rolagemConc.Total} vs CD {cd}).");
+                }
+                else
+                {
+                    Logar($"💔 {pcAlvo.Nome} perdeu a concentração em '{pcAlvo.FeiticoConcentracao.Nome}' ({rolagemConc.Total} vs CD {cd})!");
+                    pcAlvo.QuebrarConcentracao();
+                }
+            }
+        }
+
         Logar($"️⚔️ {atacante.Nome} → {alvo.Nome}: {danoTotal} de dano ({tipoDano})." +
               $" HP: {alvo.VidaAtual}/{alvo.VidaMaxima}");
 

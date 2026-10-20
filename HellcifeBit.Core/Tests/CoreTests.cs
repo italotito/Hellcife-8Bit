@@ -910,3 +910,84 @@ public class CatalogoItensTests
     }
 }
 
+public class BugfixSprintTests
+{
+    [Fact]
+    public void Magia_UsaAtaqueMagico_RolaContraCA_ErraSeNaoAtingir()
+    {
+        var motor = new MotorRpg();
+        var magia = new MagiaService(motor);
+        var mago = FichaService.CriarMagoBasico();
+        
+        // Alvo com CA 99 para garantir que um ataque normal erre (a menos que seja nat 20)
+        var monstroIntangivel = new Monstro
+        {
+            Nome = "Espectro Blindado",
+            ClasseArmadura = 99,
+            VidaAtual = 50,
+            VidaMaxima = 50
+        };
+
+        // Rola várias vezes até registrar pelo menos uma rolagem não-crítica que erre
+        bool registrouErro = false;
+        for (int i = 0; i < 20; i++)
+        {
+            var res = magia.Conjurar(mago, Feitico.RaioDeGelo(), circuloUsado: 0, alvo: monstroIntangivel);
+            if (res == ResultadoMagia.AtaqueErrou)
+            {
+                registrouErro = true;
+                break;
+            }
+        }
+
+        Assert.True(registrouErro, "Ataque mágico contra CA 99 deve falhar e retornar AtaqueErrou");
+    }
+
+    [Fact]
+    public void MissilMagico_Causa3d4Mais3NoCirculo1()
+    {
+        var motor = new MotorRpg();
+        var magia = new MagiaService(motor);
+        var mago = FichaService.CriarMagoBasico();
+        mago.SlotsDeMagia[1] = 5;
+
+        var alvo = new Monstro
+        {
+            Nome = "Saco de Pancadas",
+            ClasseArmadura = 10,
+            VidaAtual = 100,
+            VidaMaxima = 100
+        };
+
+        int vidaAntes = alvo.VidaAtual;
+        var res = magia.Conjurar(mago, Feitico.MissilMagico(), circuloUsado: 1, alvo: alvo);
+
+        Assert.Equal(ResultadoMagia.Sucesso, res);
+        int danoCausado = vidaAntes - alvo.VidaAtual;
+        // 3d4+3 tem mínimo 3*1+3 = 6 e máximo 3*4+3 = 15
+        Assert.InRange(danoCausado, 6, 15);
+    }
+
+    [Fact]
+    public void Combate_PersonagemEmConcentracaoAoTomarDano_QuebraOuTesta()
+    {
+        var motor = new MotorRpg();
+        var combate = new CombateService(motor);
+        var mago = FichaService.CriarMagoBasico();
+        mago.IniciarConcentracao(new Feitico { Nome = "Ilusão", Escola = EscolaMagia.Ilusao });
+
+        var monstro = new Monstro
+        {
+            Nome = "Zumbi",
+            VidaAtual = 20,
+            VidaMaxima = 20
+        };
+
+        // Causa dano massivo que leva o mago a 0 HP
+        combate.ResolverAtaque(monstro, mago, "50d6", bonusAtaque: 99, modificadorDano: 0, TipoDano.Concussao);
+
+        Assert.True(mago.EstaMorrendo || mago.EstaMorto);
+        Assert.Null(mago.FeiticoConcentracao); // Concentração deve ser quebrada a 0 HP
+    }
+}
+

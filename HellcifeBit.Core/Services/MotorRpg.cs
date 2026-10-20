@@ -166,6 +166,37 @@ public class MotorRpg
     /// Rola dados com simulação de animação/suspense visual.
     /// Executa callbacks intermediários com valores aleatórios antes de entregar o resultado final.
     /// </summary>
+    public async Task<ResultadoRolagem> RolarComAnimacaoAsync(
+        int faces,
+        int quantidade = 1,
+        int modificador = 0,
+        string? rotulo = null,
+        Func<int[], Task>? onFrameAsync = null,
+        Action<int[]>? onFrame = null,
+        int frames = 3,
+        int delayMs = 50)
+    {
+        if ((onFrame != null || onFrameAsync != null) && frames > 0)
+        {
+            for (int f = 0; f < frames; f++)
+            {
+                var frameVals = new int[quantidade];
+                for (int i = 0; i < quantidade; i++)
+                    frameVals[i] = _rng.Next(1, faces + 1);
+
+                onFrame?.Invoke(frameVals);
+                if (onFrameAsync != null) await onFrameAsync(frameVals);
+                if (delayMs > 0) await Task.Delay(delayMs);
+            }
+        }
+
+        return Rolar(faces, quantidade, modificador, rotulo);
+    }
+
+    /// <summary>
+    /// Versão síncrona mantida para compatibilidade retroativa.
+    /// Em ambientes WebAssembly/UI, prefira RolarComAnimacaoAsync para não bloquear a thread.
+    /// </summary>
     public ResultadoRolagem RolarComAnimacao(
         int faces,
         int quantidade = 1,
@@ -183,7 +214,11 @@ public class MotorRpg
                 for (int i = 0; i < quantidade; i++)
                     frameVals[i] = _rng.Next(1, faces + 1);
                 onFrame(frameVals);
-                if (delayMs > 0) Thread.Sleep(delayMs);
+                if (delayMs > 0)
+                {
+                    // Não usa Thread.Sleep em ambientes mono-thread para evitar travamento total da UI
+                    Task.Delay(delayMs).GetAwaiter().GetResult();
+                }
             }
         }
 

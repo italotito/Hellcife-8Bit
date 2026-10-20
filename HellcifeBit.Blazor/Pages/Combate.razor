@@ -35,7 +35,6 @@
             <!-- Heróis -->
             <div style="overflow:visible;">
                 <div class="painel-header" style="text-align:center;">HERÓIS</div>
-                <div class="painel-header" style="text-align:center;">HERÓIS</div>
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
                     @foreach (var pc in Estado.Jogadores)
                     {
@@ -55,8 +54,18 @@
                 </div>
                 @foreach (var m in Estado.Inimigos)
                 {
-                    <div style="cursor: pointer;" @onclick="() => AbrirCorpo(m)">
-                        <FichaMonstroCard Monstro="m" IsDanificado="@(m.Nome == _alvoAnimacao)" />
+                    bool ehAlvoAtual = m.EstaVivo && m == ObterAlvoAtual();
+                    <div style="cursor: pointer; position: relative; margin-bottom: 12px; transition: all 0.2s ease;" 
+                         @onclick="() => { if (m.EstaVivo) SelecionarAlvo(m); else AbrirCorpo(m); }">
+                        @if (ehAlvoAtual)
+                        {
+                            <div style="text-align:center; color:#ffd700; font-size:0.6rem; font-weight:bold; margin-bottom:2px; text-shadow:0 0 6px #ffd700; animation:piscar 1.2s infinite;">
+                                🎯 ALVO SELECIONADO
+                            </div>
+                        }
+                        <div style="@(ehAlvoAtual ? "border: 2px solid #ffd700; border-radius: 8px; box-shadow: 0 0 14px rgba(255, 215, 0, 0.7); padding: 2px;" : "")">
+                            <FichaMonstroCard Monstro="m" IsDanificado="@(m.Nome == _alvoAnimacao)" />
+                        </div>
                         @if (!m.EstaVivo && !m.FoiSaqueado && m.LootGerado.Count > 0)
                         {
                             <div style="text-align:center; color:#a855f7; font-size:0.6rem; margin-top:-5px; margin-bottom:10px; animation:piscar 1.5s infinite;">
@@ -106,8 +115,35 @@
         if (tenhoControle)
         {
             var inimigosVivos = Estado.Inimigos.Where(m => m.EstaVivo).ToList();
-            var alvoAtual     = inimigosVivos.FirstOrDefault();
+            var alvoAtual     = ObterAlvoAtual(inimigosVivos);
             
+            @if (alvoAtual != null)
+            {
+                <div style="background: rgba(20, 20, 20, 0.9); border: 1px solid #ffd700; border-radius: 6px; padding: 6px 14px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <div style="font-size: 0.65rem; color: #ffd700; display: flex; align-items: center; gap: 6px;">
+                        <span>🎯 ALVO:</span>
+                        <strong style="color: #fff; text-shadow: 0 0 6px #ffd700;">@alvoAtual.Nome.ToUpper()</strong>
+                        <span style="color: #aaa; font-size: 0.55rem;">(HP: @alvoAtual.VidaAtual/@alvoAtual.VidaMaxima | CA: @alvoAtual.ClasseArmadura)</span>
+                    </div>
+                    @if (inimigosVivos.Count > 1)
+                    {
+                        <div style="display: flex; gap: 4px; align-items: center; flex-wrap: wrap;">
+                            <span style="font-size: 0.55rem; color: #888;">Alternar Alvo:</span>
+                            @foreach (var inv in inimigosVivos)
+                            {
+                                bool selecionado = inv == alvoAtual;
+                                <button type="button" 
+                                        class="neon-button"
+                                        style="padding: 3px 8px; font-size: 0.55rem; min-width: auto; height: auto; line-height: 1.2; @(selecionado ? "border-color: #ffd700; color: #ffd700; background: rgba(255,215,0,0.15);" : "border-color: #555; color: #bbb;")"
+                                        @onclick="() => SelecionarAlvo(inv)">
+                                    @(selecionado ? "▶ " : "")@inv.Nome
+                                </button>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
             <div class="acoes-grid">
                 @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Nome.Contains("Sesi") == true)
                 {
@@ -729,6 +765,30 @@
         }
     }
 
+    // ── Seleção de Alvo pelo Jogador ─────────────────────────────────────────
+    private Monstro? _monstroAlvo;
+
+    private void SelecionarAlvo(Monstro m)
+    {
+        if (m.EstaVivo)
+        {
+            _monstroAlvo = m;
+            StateHasChanged();
+        }
+    }
+
+    private Monstro? ObterAlvoAtual(List<Monstro>? vivos = null)
+    {
+        vivos ??= Estado.Inimigos.Where(m => m.EstaVivo).ToList();
+        if (vivos.Count == 0) return null;
+
+        if (_monstroAlvo != null && _monstroAlvo.EstaVivo && vivos.Contains(_monstroAlvo))
+            return _monstroAlvo;
+
+        _monstroAlvo = vivos.FirstOrDefault();
+        return _monstroAlvo;
+    }
+
     // ── Turno Automático do Monstro ───────────────────────────────────────────
     // D&D 5e: Multiataque — monstros com CR >= 3 fazem 2 ataques (CR 5+ = até 3)
 
@@ -741,15 +801,6 @@
             Estado.FinalizarTurno();
             return;
         }
-
-        // Verifica se o alvo está esquivando — adiciona desvantagem automaticamente
-        // (CombateService.ResolverAtaque já recebe temDesvantagem, mas o monstro
-        // usa ExecutarAtaque do EstadoJogo que não expõe desvantagem; logamos apenas)
-        var alvo  = alvos[new Random().Next(alvos.Count)]!;
-        var acao  = m.Acoes[0];
-
-        if (alvo is Personagem pcAlvo && pcAlvo.Esquivando)
-            Estado.AdicionarLog($"🛡 {pcAlvo.Nome} está Esquivando! {m.Nome} ataca com Desvantagem.");
 
         // ── Multiataque por CR (D&D 5e DMG p.274) ────────────────────────────
         int numAtaques = m.CR switch
@@ -766,9 +817,18 @@
             if (alvosRestantes.Count == 0) break;
 
             var alvoAtual = alvosRestantes[new Random().Next(alvosRestantes.Count)]!;
-            
-            if (i > 0) Estado.AdicionarLog($"💥 {m.Nome} realiza o Ataque {i + 1} de {numAtaques} (Multiataque)!");
-            Estado.ExecutarAtaque(m, alvoAtual, acao.DadoDano, acao.BonusAtaque, acao.ModificadorDano, acao.TipoDano);
+
+            // Sorteia uma das ações disponíveis caso o monstro tenha mais de uma
+            var acaoAtual = m.Acoes.Count > 1 
+                ? m.Acoes[new Random().Next(m.Acoes.Count)] 
+                : m.Acoes[0];
+
+            bool alvoEsquivando = alvoAtual is Personagem pcAlvo && pcAlvo.Esquivando;
+            if (alvoEsquivando)
+                Estado.AdicionarLog($"🛡 {alvoAtual.Nome} está Esquivando! {m.Nome} ataca com Desvantagem.");
+
+            if (i > 0) Estado.AdicionarLog($"💥 {m.Nome} realiza o Ataque {i + 1} de {numAtaques} ({acaoAtual.Nome})!");
+            Estado.ExecutarAtaque(m, alvoAtual, acaoAtual.DadoDano, acaoAtual.BonusAtaque, acaoAtual.ModificadorDano, acaoAtual.TipoDano, temDesvantagem: alvoEsquivando);
         }
 
         FinalizarTurnoLocal();

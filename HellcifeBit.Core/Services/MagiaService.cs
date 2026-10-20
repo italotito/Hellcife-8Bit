@@ -78,24 +78,94 @@ public class MagiaService
     {
         if (alvo is null) { Logar("⚠ Sem alvo definido."); return ResultadoMagia.Sucesso; }
 
+        bool acertoCritico = false;
+
+        // D&D 5e: Jogada de Ataque Mágico (Spell Attack Roll) se UsaAtaqueMagico for true
+        if (feitico.UsaAtaqueMagico)
+        {
+            int modConjuracao = feitico.AtributoConjurador.HasValue
+                ? conjurador.GetModificador(feitico.AtributoConjurador.Value)
+                : conjurador.Classe switch
+                {
+                    ClassePersonagem.Mago       => conjurador.ModInteligencia,
+                    ClassePersonagem.Clerigo    => conjurador.ModSabedoria,
+                    ClassePersonagem.Druida     => conjurador.ModSabedoria,
+                    ClassePersonagem.Bardo      => conjurador.ModCarisma,
+                    ClassePersonagem.Feiticeiro => conjurador.ModCarisma,
+                    ClassePersonagem.Paladino   => conjurador.ModCarisma,
+                    ClassePersonagem.Ranger     => conjurador.ModSabedoria,
+                    _                           => conjurador.ModInteligencia
+                };
+
+            int bonusAtaque = conjurador.BonusProficiencia + modConjuracao;
+
+            // Bônus do Tomo Arcano para o Feiticeiro
+            if (conjurador.Classe == ClassePersonagem.Feiticeiro)
+            {
+                bool temTomo = conjurador.Inventario.Any(i => i.Equipado && i.Base.Nome.Contains("Tomo"));
+                if (temTomo) bonusAtaque += 2;
+            }
+
+            var (temVant, temDesv) = EfeitosCondicao.ModificadoresAtaque(conjurador, alvo);
+            if (alvo is Personagem pcAlvo && pcAlvo.Esquivando) temDesv = true;
+
+            ResultadoRolagem rolagemAtaque;
+            if (temVant && !temDesv)
+                rolagemAtaque = _motor.RolarComVantagem(bonusAtaque, $"{conjurador.Nome} dispara {feitico.Nome} em {alvo.Nome}");
+            else if (temDesv && !temVant)
+                rolagemAtaque = _motor.RolarComDesvantagem(bonusAtaque, $"{conjurador.Nome} dispara {feitico.Nome} em {alvo.Nome}");
+            else
+                rolagemAtaque = _motor.RolarD20(bonusAtaque, $"{conjurador.Nome} dispara {feitico.Nome} em {alvo.Nome}");
+
+            if (rolagemAtaque.EhFumble)
+            {
+                Logar($"✗ FUMBLE! {conjurador.Nome} errou {feitico.Nome} feio (natural 1).");
+                return ResultadoMagia.AtaqueErrou;
+            }
+
+            acertoCritico = rolagemAtaque.EhCritico;
+            bool acertou = acertoCritico || rolagemAtaque.Total >= alvo.ClasseArmadura;
+
+            if (!acertou)
+            {
+                Logar($"❌ {conjurador.Nome} errou {feitico.Nome} em {alvo.Nome} ({rolagemAtaque.Total} vs CA {alvo.ClasseArmadura}).");
+                return ResultadoMagia.AtaqueErrou;
+            }
+
+            if (acertoCritico)
+            {
+                Logar($"★ CRÍTICO MÁGICO! {feitico.Nome} de {conjurador.Nome} atingiu o ponto fraco de {alvo.Nome}!");
+            }
+        }
+
         var rolagem = _motor.RolarExpressao(feitico.DadoEfeito ?? "1d6");
-        int dano = rolagem.Individuais.Sum();
+        int dano = rolagem.Total;
+
+        // Em acerto crítico, dobra os dados de dano do feitiço
+        if (acertoCritico)
+        {
+            var rolagemCritica = _motor.RolarExpressao(feitico.DadoEfeito ?? "1d6");
+            dano += rolagemCritica.Individuais.Sum();
+        }
 
         // Upcasting: dado extra por nível acima do mínimo
         if (!feitico.EhTruque && feitico.DadoUpcast != null && circuloUsado > feitico.Circulo)
         {
             int extras = circuloUsado - feitico.Circulo;
             for (int i = 0; i < extras; i++)
-                dano += _motor.RolarExpressao(feitico.DadoUpcast).Individuais.Sum();
+            {
+                var rUpcast = _motor.RolarExpressao(feitico.DadoUpcast);
+                dano += rUpcast.Total;
+                if (acertoCritico)
+                    dano += rUpcast.Individuais.Sum();
+            }
         }
 
         // D&D 5e PHB: Feitiços com SALVAGUARDA não somam o modificador de atributo ao dano.
-        // Apenas feitiços com ROLAGEM DE ATAQUE MÁGICO (AtributoSalvaguarda == null e UsaAtaqueMagico == true)
-        // somam o modificador do atributo de conjuração.
+        // Apenas feitiços com ROLAGEM DE ATAQUE MÁGICO somam o modificador do atributo de conjuração.
         int bonusMod = 0;
         if (!feitico.AtributoSalvaguarda.HasValue && feitico.UsaAtaqueMagico)
         {
-            // Ataque mágico: soma o mod do atributo de conjuração ao dano
             bonusMod = feitico.AtributoConjurador.HasValue
                 ? conjurador.GetModificador(feitico.AtributoConjurador.Value) : 0;
 
@@ -119,6 +189,8 @@ public class MagiaService
                 dano /= 2;
                 Logar($"🛡 {alvo.Nome} resistiu! {dano} de dano ({feitico.TipoDanoFeitico}).");
                 alvo.ReceberDano(dano, feitico.TipoDanoFeitico ?? TipoDano.Forca);
+                if (alvo is Personagem pcResistiu && pcResistiu.EstaVivo && dano > 0)
+                    TestarConcentracao(pcResistiu, dano);
                 return ResultadoMagia.SalvaguardaPassou;
             }
         }
@@ -126,6 +198,13 @@ public class MagiaService
         Logar($"💥 {alvo.Nome} sofre {dano} de dano ({feitico.TipoDanoFeitico})." +
               $" HP: {alvo.VidaAtual}/{alvo.VidaMaxima}");
         alvo.ReceberDano(dano, feitico.TipoDanoFeitico ?? TipoDano.Forca);
+
+        // Se o alvo for personagem com concentração ativa, testa se manteve
+        if (alvo is Personagem pcDano && pcDano.EstaVivo && dano > 0)
+        {
+            TestarConcentracao(pcDano, dano);
+        }
+
         if (!alvo.EstaVivo) Logar($"☠ {alvo.Nome} foi derrotado!");
         return ResultadoMagia.Sucesso;
     }
@@ -138,13 +217,13 @@ public class MagiaService
         var alvoReal = alvo as Personagem ?? conjurador; // padrão: auto-cura
 
         var rolagem = _motor.RolarExpressao(feitico.DadoEfeito ?? "1d8");
-        int cura = rolagem.Individuais.Sum();
+        int cura = rolagem.Total;
 
         if (!feitico.EhTruque && feitico.DadoUpcast != null && circuloUsado > feitico.Circulo)
         {
             int extras = circuloUsado - feitico.Circulo;
             for (int i = 0; i < extras; i++)
-                cura += _motor.RolarExpressao(feitico.DadoUpcast).Individuais.Sum();
+                cura += _motor.RolarExpressao(feitico.DadoUpcast).Total;
         }
 
         int bonusMod = feitico.AtributoConjurador.HasValue

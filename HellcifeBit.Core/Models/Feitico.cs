@@ -78,9 +78,9 @@ public class Feitico
         Escola = EscolaMagia.Evocacao,
         Circulo = 1, Alcance = "27m",
         Efeito = EfeitoFeitico.Dano,
-        DadoEfeito = "1d4", TipoDanoFeitico = TipoDano.Forca,
+        DadoEfeito = "3d4+3", TipoDanoFeitico = TipoDano.Forca,
         AtributoSalvaguarda = null,  // sem salvaguarda — acerto garantido
-        DadoUpcast = "1d4"           // +1 dardo por nível acima do 1º
+        DadoUpcast = "1d4+1"         // +1 dardo por nível acima do 1º
     };
 
     /// <summary>Bola de Fogo — 3º círculo, 8d6 fogo, salvaguarda DES ou metade.</summary>
