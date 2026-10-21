@@ -13,6 +13,8 @@ public class MultiplayerService : IAsyncDisposable
     public bool Conectado => _connection?.State == HubConnectionState.Connected;
     public SalaOnline? SalaAtual { get; private set; }
     public string? MeuConnectionId => _connection?.ConnectionId;
+    public string? MeuApelido { get; private set; }
+    public int? MeuUsuarioId { get; private set; }
 
     public event Action? OnSalaAtualizada;
     public event Action<string>? OnErro;
@@ -26,8 +28,47 @@ public class MultiplayerService : IAsyncDisposable
         _estadoJogo.OnLogLocal += async msg => await EnviarLogAsync(msg);
     }
 
+    public JogadorOnline? ObterMeuJogador()
+    {
+        if (SalaAtual == null) return null;
+
+        return SalaAtual.Jogadores.FirstOrDefault(j =>
+            (!string.IsNullOrEmpty(MeuConnectionId) && string.Equals(j.ConnectionId, MeuConnectionId, StringComparison.OrdinalIgnoreCase)) ||
+            (MeuUsuarioId.HasValue && j.UsuarioId.HasValue && j.UsuarioId.Value == MeuUsuarioId.Value) ||
+            (!string.IsNullOrEmpty(MeuApelido) && string.Equals(j.Apelido, MeuApelido, StringComparison.OrdinalIgnoreCase)));
+    }
+
+    public bool IsHost()
+    {
+        if (SalaAtual == null) return false;
+        var eu = ObterMeuJogador();
+        if (eu != null && eu.IsHost) return true;
+        if (!string.IsNullOrEmpty(MeuConnectionId) &&
+            string.Equals(SalaAtual.HostConnectionId, MeuConnectionId, StringComparison.OrdinalIgnoreCase))
+            return true;
+        return false;
+    }
+
+    public bool SouEu(JogadorOnline? jogador)
+    {
+        if (jogador == null) return false;
+        var eu = ObterMeuJogador();
+        if (eu != null && eu == jogador) return true;
+        if (!string.IsNullOrEmpty(MeuConnectionId) && string.Equals(jogador.ConnectionId, MeuConnectionId, StringComparison.OrdinalIgnoreCase)) return true;
+        if (MeuUsuarioId.HasValue && jogador.UsuarioId.HasValue && jogador.UsuarioId.Value == MeuUsuarioId.Value) return true;
+        if (!string.IsNullOrEmpty(MeuApelido) && string.Equals(jogador.Apelido, MeuApelido, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
     public async Task ConectarAsync(string url)
     {
+        try
+        {
+            MeuApelido = await _authClient.GetApelidoAsync();
+            MeuUsuarioId = await _authClient.GetUsuarioIdAsync();
+        }
+        catch { }
+
         if (Conectado) return;
 
         try

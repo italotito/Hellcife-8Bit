@@ -1,9 +1,9 @@
-﻿@inject EstadoJogo Estado
+@inject EstadoJogo Estado
 @inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 
 @{
     bool vitoria = Estado.Jogadores.Any(j => j.EstaVivo);
-    bool souHost = !Estado.ModoOnline || Multiplayer.SalaAtual?.HostConnectionId == Multiplayer.MeuConnectionId;
+    bool souHost = !Estado.ModoOnline || Multiplayer.IsHost();
 }
 
 <div style="max-width:700px;margin:60px auto;text-align:center;">

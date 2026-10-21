@@ -40,7 +40,6 @@ public class GameHub : Hub
 
     public async Task CriarSala()
     {
-        // FIX: Apelido e UsuarioId vêm do Claims JWT — não do cliente
         var sala = _salas.CriarSala(Context.ConnectionId, Apelido, UsuarioId);
         await Groups.AddToGroupAsync(Context.ConnectionId, sala.Id);
         await Clients.Caller.SendAsync("SalaAtualizada", sala);
@@ -48,7 +47,6 @@ public class GameHub : Hub
 
     public async Task EntrarSala(string codigoSala)
     {
-        // FIX: usa tupla retornada por EntrarNaSala — sem .Last() race condition
         var (sala, novoJogador) = _salas.EntrarNaSala(codigoSala, Context.ConnectionId, Apelido, UsuarioId);
         if (sala == null || novoJogador == null)
         {
@@ -63,29 +61,35 @@ public class GameHub : Hub
 
     public async Task SelecionarClasse(ClassePersonagem classe)
     {
-        var sala = _salas.ObterSalaPorConexao(Context.ConnectionId);
+        var sala = _salas.ObterOuAtualizarSala(Context.ConnectionId, Apelido, UsuarioId);
         if (sala == null) return;
 
+        await Groups.AddToGroupAsync(Context.ConnectionId, sala.Id);
         _salas.SelecionarPersonagem(Context.ConnectionId, classe);
         await Clients.Group(sala.Id).SendAsync("SalaAtualizada", sala);
     }
 
     public async Task AlternarPronto()
     {
-        var sala = _salas.ObterSalaPorConexao(Context.ConnectionId);
+        var sala = _salas.ObterOuAtualizarSala(Context.ConnectionId, Apelido, UsuarioId);
         if (sala == null) return;
 
+        await Groups.AddToGroupAsync(Context.ConnectionId, sala.Id);
         _salas.AlternarPronto(Context.ConnectionId);
         await Clients.Group(sala.Id).SendAsync("SalaAtualizada", sala);
     }
 
     public async Task IniciarCampanha()
     {
-        var sala = _salas.ObterSalaPorConexao(Context.ConnectionId);
+        var sala = _salas.ObterOuAtualizarSala(Context.ConnectionId, Apelido, UsuarioId);
         if (sala == null) return;
 
-        // FIX: IniciarCampanha no GerenciadorSalas é atômico — verifica host + PodeIniciar internamente
-        var jogador = sala.Jogadores.FirstOrDefault(j => j.ConnectionId == Context.ConnectionId);
+        await Groups.AddToGroupAsync(Context.ConnectionId, sala.Id);
+        var jogador = sala.Jogadores.FirstOrDefault(j =>
+            j.ConnectionId == Context.ConnectionId ||
+            (UsuarioId.HasValue && j.UsuarioId == UsuarioId) ||
+            j.Apelido == Apelido);
+
         if (jogador == null || !jogador.IsHost) return;
 
         _salas.IniciarCampanha(sala.Id);
@@ -112,9 +116,10 @@ public class GameHub : Hub
 
     public async Task AtualizarEstadoJogo(DungeonVTT.Core.Models.AcaoCombateDto acao)
     {
-        var sala = _salas.ObterSalaPorConexao(Context.ConnectionId);
+        var sala = _salas.ObterOuAtualizarSala(Context.ConnectionId, Apelido, UsuarioId);
         if (sala != null)
         {
+            await Groups.AddToGroupAsync(Context.ConnectionId, sala.Id);
             await Clients.GroupExcept(sala.Id, Context.ConnectionId).SendAsync("AcaoCombateRealizada", acao);
         }
     }
@@ -127,14 +132,13 @@ public class GameHub : Hub
     {
         if (string.IsNullOrWhiteSpace(mensagem)) return;
 
-        // Trunca mensagens longas demais (flood/DoS)
         if (mensagem.Length > MaxLogLength)
             mensagem = mensagem[..MaxLogLength] + "…";
 
-        var sala = _salas.ObterSalaPorConexao(Context.ConnectionId);
+        var sala = _salas.ObterOuAtualizarSala(Context.ConnectionId, Apelido, UsuarioId);
         if (sala != null)
         {
-            // Prefixo com apelido server-side — não confiar no cliente para identificar quem enviou
+            await Groups.AddToGroupAsync(Context.ConnectionId, sala.Id);
             var logFormatado = $"[{Apelido}] {mensagem}";
             await Clients.Group(sala.Id).SendAsync("LogCombate", logFormatado);
         }
@@ -144,7 +148,6 @@ public class GameHub : Hub
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        // FIX: try/finally garante que base é sempre chamado, mesmo se SairDaSala lançar
         try
         {
             await SairDaSala();

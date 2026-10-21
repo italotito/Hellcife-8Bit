@@ -16,7 +16,8 @@ public class SalaOnline
     public Campanha? Campanha { get; set; }
     public DateTime CriadoEm { get; set; } = DateTime.UtcNow;
 
+    public bool TodosComClasse => Jogadores.Count > 0 && Jogadores.All(j => j.ClasseSelecionada != null);
     public bool TodosProntos => Jogadores.Count > 0 && Jogadores.All(j => j.Pronto);
     public bool SalaCheia => Jogadores.Count >= MaxJogadores;
-    public bool PodeIniciar => TodosProntos && Status == StatusSala.Aguardando;
+    public bool PodeIniciar => TodosComClasse && Status == StatusSala.Aguardando;
 }

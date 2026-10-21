@@ -140,6 +140,34 @@ public class GerenciadorSalas
         return null;
     }
 
+    public SalaOnline? ObterOuAtualizarSala(string connectionId, string apelido, int? usuarioId)
+    {
+        foreach (var sala in _salas.Values)
+        {
+            lock (ObterLock(sala.Id))
+            {
+                var jogador = sala.Jogadores.FirstOrDefault(j =>
+                    j.ConnectionId == connectionId ||
+                    (usuarioId.HasValue && j.UsuarioId.HasValue && j.UsuarioId.Value == usuarioId.Value) ||
+                    (!string.IsNullOrEmpty(apelido) && string.Equals(j.Apelido, apelido, StringComparison.OrdinalIgnoreCase)));
+
+                if (jogador != null)
+                {
+                    if (jogador.ConnectionId != connectionId)
+                    {
+                        if (jogador.IsHost || sala.HostConnectionId == jogador.ConnectionId)
+                        {
+                            sala.HostConnectionId = connectionId;
+                        }
+                        jogador.ConnectionId = connectionId;
+                    }
+                    return sala;
+                }
+            }
+        }
+        return null;
+    }
+
     // ── Ações de Jogador ──────────────────────────────────────────────────────
 
     public void SelecionarPersonagem(string connectionId, ClassePersonagem classe)
@@ -154,21 +182,8 @@ public class GerenciadorSalas
             if (jogador == null) return;
 
             jogador.ClasseSelecionada = classe;
-            jogador.Personagem = classe switch
-            {
-                ClassePersonagem.Guerreiro  => FichaService.CriarGuerreiroBasico(jogador.Apelido),
-                ClassePersonagem.Mago       => FichaService.CriarMagoBasico(jogador.Apelido),
-                ClassePersonagem.Ladino     => FichaService.CriarLadinoBasico(jogador.Apelido),
-                ClassePersonagem.Druida     => FichaService.CriarDruidaBasico(jogador.Apelido),
-                ClassePersonagem.Clerigo    => FichaService.CriarClerigoBasico(jogador.Apelido),
-                ClassePersonagem.Paladino   => FichaService.CriarPaladinoBasico(jogador.Apelido),
-                ClassePersonagem.Bardo      => FichaService.CriarBardoBasico(jogador.Apelido),
-                ClassePersonagem.Monge      => FichaService.CriarMongeBasico(jogador.Apelido),
-                ClassePersonagem.Ranger     => FichaService.CriarRangerBasico(jogador.Apelido),
-                ClassePersonagem.Feiticeiro => FichaService.CriarFeiticeiroBasico(jogador.Apelido),
-                _                           => FichaService.CriarGuerreiroBasico(jogador.Apelido)
-            };
-            jogador.Pronto = false;
+            jogador.Personagem = CriarPersonagemPorClasse(classe, jogador.Apelido);
+            jogador.Pronto = true; // Ao escolher classe, já fica pronto por padrão
         }
     }
 
@@ -179,10 +194,15 @@ public class GerenciadorSalas
 
         lock (ObterLock(sala.Id))
         {
-            // FIX: usar FirstOrDefault para evitar InvalidOperationException
             var jogador = sala.Jogadores.FirstOrDefault(j => j.ConnectionId == connectionId);
-            if (jogador?.Personagem != null)
+            if (jogador != null)
+            {
+                if (jogador.ClasseSelecionada != null && jogador.Personagem == null)
+                {
+                    jogador.Personagem = CriarPersonagemPorClasse(jogador.ClasseSelecionada.Value, jogador.Apelido);
+                }
                 jogador.Pronto = !jogador.Pronto;
+            }
         }
     }
 
@@ -192,14 +212,36 @@ public class GerenciadorSalas
 
         lock (ObterLock(salaId))
         {
-            // FIX: verificação atômica de PodeIniciar + modificação de estado
-            if (sala.PodeIniciar)
+            if (sala.Status == StatusSala.Aguardando && sala.Jogadores.Count > 0 && sala.Jogadores.All(j => j.ClasseSelecionada != null))
             {
+                foreach (var j in sala.Jogadores)
+                {
+                    j.Pronto = true;
+                    if (j.Personagem == null && j.ClasseSelecionada != null)
+                    {
+                        j.Personagem = CriarPersonagemPorClasse(j.ClasseSelecionada.Value, j.Apelido);
+                    }
+                }
                 sala.Status   = StatusSala.EmJogo;
                 sala.Campanha = CampanhaService.CriarCampanhaHellcife();
             }
         }
     }
+
+    public static Personagem CriarPersonagemPorClasse(ClassePersonagem classe, string apelido) => classe switch
+    {
+        ClassePersonagem.Guerreiro  => FichaService.CriarGuerreiroBasico(apelido),
+        ClassePersonagem.Mago       => FichaService.CriarMagoBasico(apelido),
+        ClassePersonagem.Ladino     => FichaService.CriarLadinoBasico(apelido),
+        ClassePersonagem.Druida     => FichaService.CriarDruidaBasico(apelido),
+        ClassePersonagem.Clerigo    => FichaService.CriarClerigoBasico(apelido),
+        ClassePersonagem.Paladino   => FichaService.CriarPaladinoBasico(apelido),
+        ClassePersonagem.Bardo      => FichaService.CriarBardoBasico(apelido),
+        ClassePersonagem.Monge      => FichaService.CriarMongeBasico(apelido),
+        ClassePersonagem.Ranger     => FichaService.CriarRangerBasico(apelido),
+        ClassePersonagem.Feiticeiro => FichaService.CriarFeiticeiroBasico(apelido),
+        _                           => FichaService.CriarGuerreiroBasico(apelido)
+    };
 
     // ── Geração de ID ─────────────────────────────────────────────────────────
 
@@ -210,7 +252,6 @@ public class GerenciadorSalas
 
         for (int tentativa = 0; tentativa < maxTentativas; tentativa++)
         {
-            // FIX: usar Random.Shared (thread-safe no .NET 6+) em vez de new Random() por chamada
             var id = new string(Enumerable.Repeat(chars, 6)
                 .Select(s => s[Random.Shared.Next(s.Length)])
                 .ToArray());
@@ -219,7 +260,6 @@ public class GerenciadorSalas
                 return id;
         }
 
-        // Fallback extremamente improvável — usa Guid truncado
         return Guid.NewGuid().ToString("N")[..6].ToUpper();
     }
 }

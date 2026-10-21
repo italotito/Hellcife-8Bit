@@ -69,7 +69,8 @@ else if (Multiplayer.SalaAtual == null)
 else
 {
     var sala = Multiplayer.SalaAtual;
-    var meuJogador = sala.Jogadores.FirstOrDefault(j => j.ConnectionId == Multiplayer.MeuConnectionId);
+    var meuJogador = Multiplayer.ObterMeuJogador();
+    bool souHost = meuJogador?.IsHost ?? Multiplayer.IsHost();
 
     @if (selecionandoPersonagem && meuJogador != null)
     {
@@ -111,7 +112,7 @@ else
                     
                     if (jogador != null)
                     {
-                        var isEu = jogador.ConnectionId == Multiplayer.MeuConnectionId;
+                        var isEu = Multiplayer.SouEu(jogador);
                         var cardColor = jogador.Pronto ? "var(--texto-verde)" : "var(--texto-cinza)";
                         
                         <div class="painel" style="text-align:center; border-color: @cardColor; position: relative;">
@@ -165,7 +166,7 @@ else
                 }
             </div>
 
-            <div style="text-align: center; margin-top: 40px; display:flex; gap:20px; justify-content:center;">
+            <div style="text-align: center; margin-top: 40px; display:flex; gap:20px; justify-content:center; flex-wrap:wrap; align-items:center;">
                 <button class="neon-button danger" @onclick="SairSala">
                     [ SAIR DA SALA ]
                 </button>
@@ -178,7 +179,7 @@ else
                     </button>
                 }
 
-                @if (meuJogador != null && meuJogador.IsHost)
+                @if (souHost)
                 {
                     <button class="neon-button" style="@(sala.PodeIniciar ? "border-color:var(--texto-verde); color:var(--texto-verde); animation:pulso-selecao 2s infinite;" : "border-color:var(--texto-cinza); color:var(--texto-cinza); opacity:0.5;")"
                             @onclick="IniciarCampanha" disabled="@(!sala.PodeIniciar)">
@@ -186,6 +187,12 @@ else
                     </button>
                 }
             </div>
+            @if (souHost && !sala.PodeIniciar)
+            {
+                <p style="text-align:center; color:var(--texto-amarelo); font-size:0.6rem; margin-top:15px;">
+                    ℹ️ Escolha uma classe para todos os jogadores na sala poderem iniciar.
+                </p>
+            }
         </div>
     }
 }
