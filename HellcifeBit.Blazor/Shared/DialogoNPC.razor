@@ -1,0 +1,200 @@
+@using DungeonVTT.Core.Models
+@using HellcifeBit.Blazor.Services
+@inject EstadoJogo Estado
+@inject IJSRuntime JS
+@implements IDisposable
+
+@if (Estado.NpcEmDialogo != null)
+{
+    var npc = Estado.NpcEmDialogo;
+    var ocupacao = !string.IsNullOrEmpty(npc.TituloOcupacao) ? npc.TituloOcupacao : npc.Descricao;
+
+    <div class="modal-dialogo-backdrop" @onclick="FecharSeBackdrop">
+        <div class="dialogo-box" @onclick:stopPropagation>
+
+            <!-- Barra Superior do NPC -->
+            <div class="dialogo-top-bar">
+                <div class="dialogo-npc-info">
+                    <div class="dialogo-avatar-frame">
+                        @if (!string.IsNullOrEmpty(npc.ImagemArquivo))
+                        {
+                            <img src="@npc.ImagemArquivo" 
+                                 alt="@npc.Nome" 
+                                 class="dialogo-avatar-img"
+                                 onerror="this.style.display='none';" />
+                        }
+                    </div>
+                    <div class="dialogo-npc-title-group">
+                        <h2>@npc.Nome</h2>
+                        <span class="dialogo-ocupacao-badge">@ocupacao</span>
+                    </div>
+                </div>
+
+                <button class="modal-close-btn" @onclick="Estado.EncerrarDialogo" title="Fechar Diálogo">✕</button>
+            </div>
+
+            <!-- Caixa de Texto com Typewriter Effect -->
+            <div class="dialogo-text-area" @onclick="CompletarTextoImediatamente" title="Clique para avançar o texto">
+                <p class="dialogo-npc-fala">
+                    @_textoExibido
+                    @if (!_digitando)
+                    {
+                        <span class="dialogo-cursor-blink">▼</span>
+                    }
+                </p>
+            </div>
+
+            <!-- Alerta de Recompensa (Se houver) -->
+            @if (!string.IsNullOrEmpty(Estado.UltimaRecompensaTexto))
+            {
+                <div class="dialogo-recompensa-alert">
+                    <span>🎁 RECOMPENSA:</span>
+                    <span>@Estado.UltimaRecompensaTexto</span>
+                </div>
+            }
+
+            <!-- Opções de Escolha do Jogador -->
+            <div class="dialogo-opcoes-container">
+                @foreach (var (opt, idx) in npc.ObterOpcoes().Select((o, i) => (o, i + 1)))
+                {
+                    var optClass = opt.FoiUsada ? "dialogo-opcao-btn usada" : "dialogo-opcao-btn";
+                    <button class="@optClass" @onclick="() => SelecionarOpcao(opt)">
+                        <span style="color: #ffd700;">[@idx]</span>
+                        <span>@opt.Texto</span>
+                    </button>
+                }
+            </div>
+
+            <!-- Rodapé de Ações -->
+            <div class="dialogo-actions-footer">
+                @if (!string.IsNullOrEmpty(npc.ImagemCard))
+                {
+                    <button class="neon-button secondary" style="font-size:0.58rem; padding:6px 12px;" @onclick="AbrirCard">
+                        [ VER CARD DO MORADOR ]
+                    </button>
+                }
+
+                <div style="margin-left: auto;">
+                    <button class="neon-button danger" style="font-size:0.58rem; padding:6px 12px;" @onclick="Estado.EncerrarDialogo">
+                        [ ENCERRAR CONVERSA ]
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal de Card Colecionável do NPC (se aberto) -->
+    @if (_cardAberto)
+    {
+        <div style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.88); backdrop-filter: blur(5px); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 10002;"
+             @onclick="FecharCard">
+            <div style="position: relative; animation: fadeIn 0.2s ease-out; text-align: center;" @onclick:stopPropagation>
+                <img src="@npc.ImagemCard" 
+                     alt="@npc.Nome"
+                     style="width: 280px; max-width: 90vw; height: auto; border-radius: 8px; box-shadow: 0 0 25px rgba(0, 255, 255, 0.7), 0 0 50px rgba(0, 0, 0, 0.9); image-rendering: pixelated;" />
+                <div style="margin-top: 15px;">
+                    <button class="neon-button danger" style="padding: 6px 16px; font-size: 0.65rem;" @onclick="FecharCard">
+                        [ FECHAR CARD ]
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    private string _textoExibido = "";
+    private bool _digitando = false;
+    private CancellationTokenSource? _cts;
+    private string _ultimoTextoCarregado = "";
+    private bool _cardAberto = false;
+
+    protected override void OnInitialized()
+    {
+        Estado.OnChange += AtualizarDialogo;
+    }
+
+    public void Dispose()
+    {
+        Estado.OnChange -= AtualizarDialogo;
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await ProcessarTextoAsync();
+    }
+
+    private void AtualizarDialogo()
+    {
+        InvokeAsync(async () =>
+        {
+            await ProcessarTextoAsync();
+            StateHasChanged();
+        });
+    }
+
+    private async Task ProcessarTextoAsync()
+    {
+        if (Estado.NpcEmDialogo == null)
+        {
+            _textoExibido = "";
+            _ultimoTextoCarregado = "";
+            return;
+        }
+
+        var textoAlvo = Estado.TextoDialogoAtual;
+        if (textoAlvo == _ultimoTextoCarregado) return;
+
+        _ultimoTextoCarregado = textoAlvo;
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        _digitando = true;
+        _textoExibido = "";
+
+        try
+        {
+            for (int i = 0; i < textoAlvo.Length; i++)
+            {
+                if (token.IsCancellationRequested) break;
+                _textoExibido = textoAlvo.Substring(0, i + 1);
+                StateHasChanged();
+                await Task.Delay(14, token);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            // cancelamento esperado se o usuário clicou para pular
+        }
+        finally
+        {
+            _textoExibido = textoAlvo;
+            _digitando = false;
+            StateHasChanged();
+        }
+    }
+
+    private void CompletarTextoImediatamente()
+    {
+        if (_digitando)
+        {
+            _cts?.Cancel();
+            _textoExibido = Estado.TextoDialogoAtual;
+            _digitando = false;
+            StateHasChanged();
+        }
+    }
+
+    private void SelecionarOpcao(OpcaoDialogo opcao)
+    {
+        Estado.EscolherOpcaoDialogo(opcao);
+    }
+
+    private void AbrirCard() => _cardAberto = true;
+    private void FecharCard() => _cardAberto = false;
+    private void FecharSeBackdrop() => Estado.EncerrarDialogo();
+}

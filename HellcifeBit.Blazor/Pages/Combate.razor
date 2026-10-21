@@ -28,6 +28,22 @@
         var bgStyle = !string.IsNullOrEmpty(bgMap) ? $"background-image: url('{bgMap}'); background-size: cover; background-position: center;" : "";
     }
     
+    <!-- NPCs Presentes no Estágio (Diálogo Opção C) -->
+    @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Npcs?.Any() == true)
+    {
+        <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+            @foreach (var npc in Estado.CampanhaAtual.MapaAtual.EstagioAtual.Npcs)
+            {
+                <button class="neon-button secondary" 
+                        style="font-size: 0.62rem; padding: 6px 14px; border-color: #00ffff; color: #00ffff; display: flex; align-items: center; gap: 6px;"
+                        @onclick="() => Estado.IniciarDialogo(npc)">
+                    <span>💬</span>
+                    <span>FALAR COM @npc.Nome.ToUpper()</span>
+                </button>
+            }
+        </div>
+    }
+
     <!-- Arena: Heróis vs Inimigos -->
     <div style="@bgStyle border: 2px solid var(--texto-vermelho); padding: 80px 40px; box-shadow: inset 0 0 50px #000; border-radius: 8px; margin-bottom: 20px;">
         <div class="arena-grid" style="background: rgba(13,13,13,0.85); padding: 25px; border-radius: 8px; border: 1px solid var(--texto-cinza);">
@@ -435,6 +451,7 @@
 </div>
 
 <LevelUpModal />
+<DialogoNPC />
 
 @code {
     @inject HellcifeBit.Blazor.Services.AuthClientService Auth

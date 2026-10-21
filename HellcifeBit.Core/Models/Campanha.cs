@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -41,7 +42,6 @@ public class Mapa
 
     /// <summary>
     /// Indica se o mapa atingiu ou concluiu seu estágio final.
-    /// FIX: corrigido cálculo que comparava com Estagios.Count onde índice era limitado a Count - 1.
     /// </summary>
     public bool MapaConcluido => Estagios.Count > 0 && EstagioAtualIndex >= Estagios.Count - 1;
 }
@@ -56,6 +56,28 @@ public class Estagio
     public List<Npc> Npcs { get; set; } = new();
 }
 
+public enum TipoRecompensaDialogo
+{
+    Nenhuma,
+    CuraHP,
+    XP,
+    Item,
+    Ouro,
+    Bencao
+}
+
+public class OpcaoDialogo
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Texto { get; set; } = string.Empty;
+    public string RespostaNpc { get; set; } = string.Empty;
+    public string? RecompensaTexto { get; set; }
+    public TipoRecompensaDialogo TipoRecompensa { get; set; } = TipoRecompensaDialogo.Nenhuma;
+    public int ValorRecompensa { get; set; }
+    public string? ItemRecompensaNome { get; set; }
+    public bool FoiUsada { get; set; }
+}
+
 public class Npc
 {
     public string Nome { get; set; } = string.Empty;
@@ -63,8 +85,57 @@ public class Npc
     public string Dialogo { get; set; } = string.Empty;
     public bool AjudaDisponivel { get; set; } = true;
     public string? ImagemArquivo { get; set; }
+    public string? TituloOcupacao { get; set; }
+    public List<OpcaoDialogo> OpcoesDialogo { get; set; } = new();
+
     public string? ImagemCard => !string.IsNullOrEmpty(ImagemArquivo)
         ? ImagemArquivo.Replace("img/sprites/NPC/", "img/sprites/NPC/Cards/Card_")
         : null;
-}
 
+    /// <summary>
+    /// Retorna as opções de diálogo existentes ou gera automaticamente opções temáticas ricas.
+    /// </summary>
+    public List<OpcaoDialogo> ObterOpcoes()
+    {
+        if (OpcoesDialogo != null && OpcoesDialogo.Count > 0)
+            return OpcoesDialogo;
+
+        OpcoesDialogo = GerarOpcoesPadrao();
+        return OpcoesDialogo;
+    }
+
+    private List<OpcaoDialogo> GerarOpcoesPadrao()
+    {
+        var lista = new List<OpcaoDialogo>
+        {
+            new OpcaoDialogo
+            {
+                Texto = "Quem é você e o que aconteceu aqui?",
+                RespostaNpc = $"{Descricao} A Fenda do Mangue Invertido abriu no asfalto e a lama cósmica começou a escorrer pelas galerias pluviais. Cuidado com cada passo!",
+                TipoRecompensa = TipoRecompensaDialogo.Nenhuma
+            },
+            new OpcaoDialogo
+            {
+                Texto = "Que conselho você tem contra os perigos à frente?",
+                RespostaNpc = "Não deixem as aberrações cercarem seus passos. O ritmo do Recife vive em vocês: fiquem juntos e destruam as matrizes de corrupção!",
+                TipoRecompensa = TipoRecompensaDialogo.XP,
+                ValorRecompensa = 35,
+                RecompensaTexto = "+35 XP obtido por sabedoria bairrista!"
+            }
+        };
+
+        if (AjudaDisponivel)
+        {
+            lista.Add(new OpcaoDialogo
+            {
+                Texto = "Você tem suprimentos ou alguma bênção para nosso grupo?",
+                RespostaNpc = "Tomem isso! É uma garrafada de ervas sagradas e reza forte. Que a força das águas limpas do Capibaribe proteja vocês!",
+                TipoRecompensa = TipoRecompensaDialogo.CuraHP,
+                ValorRecompensa = 30,
+                RecompensaTexto = "O grupo recuperou 30 HP e renovou suas forças!"
+            });
+        }
+
+        return lista;
+    }
+}

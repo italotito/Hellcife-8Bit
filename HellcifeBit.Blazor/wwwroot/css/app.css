@@ -830,3 +830,180 @@ footer {
     color: #fff;
     box-shadow: 0 0 10px #ff0055;
 }
+/* ── Sistema de Diálogo Retrô RPG com NPCs (Opção C) ────────── */
+.modal-dialogo-backdrop {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    backdrop-filter: blur(5px);
+    padding: 16px;
+}
+
+.dialogo-box {
+    background: #0a0e14;
+    border: 3px solid #00ffff;
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.9);
+    border-radius: 10px;
+    max-width: 780px;
+    width: 100%;
+    position: relative;
+    color: #fff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: fadeIn 0.25s ease-out;
+}
+
+.dialogo-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px dashed rgba(0, 255, 255, 0.3);
+    padding-bottom: 12px;
+}
+
+.dialogo-npc-info {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.dialogo-avatar-frame {
+    width: 64px;
+    height: 64px;
+    border: 2px solid #00ffff;
+    border-radius: 8px;
+    background: #000;
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.dialogo-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: pixelated;
+    transition: transform 0.3s;
+}
+
+.dialogo-avatar-frame:hover .dialogo-avatar-img {
+    transform: scale(1.1);
+}
+
+.dialogo-npc-title-group h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.9rem;
+    color: #00ffff;
+    margin: 0 0 6px 0;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+.dialogo-ocupacao-badge {
+    background: #ff007f;
+    color: #fff;
+    font-size: 0.55rem;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    display: inline-block;
+    letter-spacing: 1px;
+}
+
+.dialogo-text-area {
+    background: rgba(0, 0, 0, 0.7);
+    border: 2px solid #333;
+    border-radius: 6px;
+    padding: 16px;
+    min-height: 90px;
+    position: relative;
+    cursor: pointer;
+}
+
+.dialogo-npc-fala {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.72rem;
+    line-height: 1.8;
+    color: #ffffff;
+    margin: 0;
+    word-break: break-word;
+}
+
+.dialogo-cursor-blink {
+    display: inline-block;
+    color: #00ffff;
+    font-size: 0.8rem;
+    animation: piscar 0.8s infinite;
+    margin-left: 6px;
+}
+
+.dialogo-recompensa-alert {
+    background: rgba(255, 215, 0, 0.15);
+    border: 1px solid #ffd700;
+    color: #ffd700;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 0.65rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-shadow: 0 0 6px #ffd700;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.dialogo-opcoes-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dialogo-opcao-btn {
+    background: rgba(0, 255, 255, 0.06);
+    border: 1px solid rgba(0, 255, 255, 0.4);
+    color: #00ffff;
+    padding: 10px 14px;
+    border-radius: 6px;
+    text-align: left;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.62rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.5;
+}
+
+.dialogo-opcao-btn:hover {
+    background: rgba(0, 255, 255, 0.25);
+    border-color: #00ffff;
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+    transform: translateX(4px);
+    color: #ffffff;
+}
+
+.dialogo-opcao-btn.usada {
+    opacity: 0.55;
+    border-color: #555;
+    color: #aaa;
+}
+
+.dialogo-actions-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    flex-wrap: wrap;
+    gap: 10px;
+}

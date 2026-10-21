@@ -41,6 +41,11 @@ public class EstadoJogo
     public List<InfoLevelUp> UltimosLevelUps { get; } = new();
     public bool ExibirModalLevelUp { get; set; }
 
+    // ── Sistema de Diálogo com NPCs (Opção C) ─────────────────────────────────
+    public Npc? NpcEmDialogo { get; private set; }
+    public string TextoDialogoAtual { get; private set; } = string.Empty;
+    public string? UltimaRecompensaTexto { get; private set; }
+
     public event Action? OnChange;
     public event Action<DungeonVTT.Core.Models.AcaoCombateDto>? OnAcaoLocal;
     public event Action<string>? OnLogLocal;
@@ -125,6 +130,71 @@ public class EstadoJogo
         {
             AdicionarLog($"💖 {pc.Nome} recuperou {valor} HP ({origem}).");
         }
+        NotificarMudanca();
+    }
+
+    // ── Sistema de Diálogo com NPCs (Opção C) ─────────────────────────────────
+
+    public void IniciarDialogo(Npc npc)
+    {
+        NpcEmDialogo = npc;
+        TextoDialogoAtual = !string.IsNullOrEmpty(npc.Dialogo) ? npc.Dialogo : npc.Descricao;
+        UltimaRecompensaTexto = null;
+        NotificarMudanca();
+    }
+
+    public void EscolherOpcaoDialogo(OpcaoDialogo opcao)
+    {
+        if (NpcEmDialogo == null) return;
+
+        TextoDialogoAtual = opcao.RespostaNpc;
+        UltimaRecompensaTexto = null;
+
+        if (!opcao.FoiUsada)
+        {
+            opcao.FoiUsada = true;
+
+            if (opcao.TipoRecompensa == TipoRecompensaDialogo.CuraHP && opcao.ValorRecompensa > 0)
+            {
+                foreach (var pc in Jogadores.Where(j => j.EstaVivo))
+                {
+                    pc.Curar(opcao.ValorRecompensa);
+                    DispararEfeitoVisual(pc.Nome, TipoEfeitoVisual.Cura, opcao.ValorRecompensa, $"+{opcao.ValorRecompensa} 🌿");
+                }
+                NpcEmDialogo.AjudaDisponivel = false;
+                UltimaRecompensaTexto = opcao.RecompensaTexto ?? $"O grupo recuperou {opcao.ValorRecompensa} HP!";
+                AdicionarLog($"🤝 [{NpcEmDialogo.Nome}]: {UltimaRecompensaTexto}");
+            }
+            else if (opcao.TipoRecompensa == TipoRecompensaDialogo.XP && opcao.ValorRecompensa > 0)
+            {
+                foreach (var pc in Jogadores.Where(j => j.EstaVivo))
+                {
+                    pc.GanharXP(opcao.ValorRecompensa);
+                }
+                UltimaRecompensaTexto = opcao.RecompensaTexto ?? $"+{opcao.ValorRecompensa} XP recebido!";
+                AdicionarLog($"🤝 [{NpcEmDialogo.Nome}]: {UltimaRecompensaTexto}");
+            }
+            else if (opcao.TipoRecompensa == TipoRecompensaDialogo.Item && !string.IsNullOrEmpty(opcao.ItemRecompensaNome))
+            {
+                var itemBase = CatalogoItens.BuscarPorNome(opcao.ItemRecompensaNome);
+                if (itemBase != null && Jogadores.Any(j => j.EstaVivo))
+                {
+                    var recebedor = Jogadores.First(j => j.EstaVivo);
+                    recebedor.AdicionarItem(itemBase);
+                    UltimaRecompensaTexto = $"Item obtido: {itemBase.Nome}!";
+                    AdicionarLog($"🎁 [{NpcEmDialogo.Nome}]: {recebedor.Nome} recebeu {itemBase.Nome}!");
+                }
+            }
+        }
+
+        NotificarMudanca();
+    }
+
+    public void EncerrarDialogo()
+    {
+        NpcEmDialogo = null;
+        TextoDialogoAtual = string.Empty;
+        UltimaRecompensaTexto = null;
         NotificarMudanca();
     }
 

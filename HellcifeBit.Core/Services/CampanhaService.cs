@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using DungeonVTT.Core.Models;
 using DungeonVTT.Core.Enums;
 
@@ -466,10 +466,36 @@ public class CampanhaService
                 new Npc
                 {
                     Nome          = "Dona Mocinha das Ervas",
+                    TituloOcupacao = "Rezadeira e Erveira de Afogados",
                     Descricao     = "Famosa raizeira de Afogados, abrigada no topo de um balcão de madeira.",
                     Dialogo       = "Levem esse banho de descarrego e arruda, meus filhos! Esse cheiro de peixe podre não é deste mundo: o rio Tejipió virou a própria boca da escuridão!",
                     ImagemArquivo = "img/sprites/NPC/DonaMocinhaErvas.png",
-                    AjudaDisponivel = true
+                    AjudaDisponivel = true,
+                    OpcoesDialogo = new List<OpcaoDialogo>
+                    {
+                        new OpcaoDialogo
+                        {
+                            Texto = "Dona Mocinha, que força maligna tomou conta da feira de Afogados?",
+                            RespostaNpc = "O Mangue Invertido brotou dos esgotos quando a maré de Valança subiu! As raízes dos manguezais viraram tentáculos e os peixes agora têm dentes humanos. Tenham fé no meu São Salvador!",
+                            TipoRecompensa = TipoRecompensaDialogo.Nenhuma
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "A senhora tem algo para purificar nosso corpo dessa podridão?",
+                            RespostaNpc = "Tomem este Banho de Descarrego preparado com guiné colhida antes da meia-noite e arruda fresca! Vão com a bênção do povo d'água!",
+                            TipoRecompensa = TipoRecompensaDialogo.Item,
+                            ItemRecompensaNome = "Banho de Descarrego da Dona Mocinha",
+                            RecompensaTexto = "Recebeu: Banho de Descarrego da Dona Mocinha (+30 HP e afasta corrupção)!"
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Como enfrentar o terror aquático na ponte?",
+                            RespostaNpc = "O bicho tem couro de cascudo, mas o bucho é mole! Foco nos olhos fluorescentes quando ele emergir do rio!",
+                            TipoRecompensa = TipoRecompensaDialogo.XP,
+                            ValorRecompensa = 45,
+                            RecompensaTexto = "+45 XP por instrução mística e tática de combate!"
+                        }
+                    }
                 }
             },
             Inimigos = new List<Monstro>
@@ -493,9 +519,36 @@ public class CampanhaService
                 new Npc
                 {
                     Nome          = "Mestre Zezinho Barqueiro",
+                    TituloOcupacao = "Pescador Veterano do Rio Tejipió",
                     Descricao     = "Pescador veterano guiando uma canoa de alumínio contra a correnteza.",
                     Dialogo       = "Essa serpente afundou três barcas hoje cedo! Se vocês não derrubarem o bicho agora, a ponte cai e Afogados é varrida do mapa!",
-                    ImagemArquivo = "img/sprites/NPC/MestreZezinhoBarqueiro.png"
+                    ImagemArquivo = "img/sprites/NPC/MestreZezinhoBarqueiro.png",
+                    AjudaDisponivel = true,
+                    OpcoesDialogo = new List<OpcaoDialogo>
+                    {
+                        new OpcaoDialogo
+                        {
+                            Texto = "Mestre Zezinho, o que é esse Leviatã no rio?",
+                            RespostaNpc = "É uma enguia colossal do Mangue Invertido! Tem ferrão de arraia na cauda e solta um choque que ferve a água barrenta!",
+                            TipoRecompensa = TipoRecompensaDialogo.Nenhuma
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "O senhor tem algum alimento de pesca para revigorar o grupo?",
+                            RespostaNpc = "Comam desse pirão de sururu fresquinho com farinha de mandioca! Vai dar a sustança que vocês precisam pra quebrar esse monstro!",
+                            TipoRecompensa = TipoRecompensaDialogo.CuraHP,
+                            ValorRecompensa = 35,
+                            RecompensaTexto = "O grupo saboreou o pirão de sururu e recuperou 35 HP!"
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Como manobrar na ponte sem ser arrastado pela cheia?",
+                            RespostaNpc = "Mantenham o centro de gravidade baixo e fiquem longe das grades enferrujadas! Usem o ritmo das ondas!",
+                            TipoRecompensa = TipoRecompensaDialogo.XP,
+                            ValorRecompensa = 40,
+                            RecompensaTexto = "+40 XP por conhecimento hidrográfico do Tejipió!"
+                        }
+                    }
                 }
             },
             Inimigos = new List<Monstro>
@@ -517,17 +570,72 @@ public class CampanhaService
                 new Npc
                 {
                     Nome          = "Pai Tobias de Xangô",
+                    TituloOcupacao = "Babalorixá do Terreiro Ilê de Xangô",
                     Descricao     = "Sacerdote com guias coloridas que empunha o machado de justiça contra a corrupção do mangue.",
                     Dialogo       = "Kaô Kabecilê! A justiça e o fogo sagrado não permitirão que o lodo apague a nossa esperança. Bebam desta água benta e preparem seus corações: as comportas guardam o segredo do Galo da Madrugada!",
                     ImagemArquivo = "img/sprites/NPC/PaiTobiasXango.png",
-                    AjudaDisponivel = true
+                    AjudaDisponivel = true,
+                    OpcoesDialogo = new List<OpcaoDialogo>
+                    {
+                        new OpcaoDialogo
+                        {
+                            Texto = "Pai Tobias, o que o oráculo revelou sobre o Hidro-Colosso?",
+                            RespostaNpc = "O Colosso é sustentado pelo ritmo invertido de Valança! O tambor dele bate ao contrário. Se vocês sincronizarem o ataque com a batida do frevo sagrado, a armadura biomecânica dele racha!",
+                            TipoRecompensa = TipoRecompensaDialogo.XP,
+                            ValorRecompensa = 50,
+                            RecompensaTexto = "+50 XP por revelação sagrada dos orixás!"
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Pedimos o axé e a proteção de Xangô para a batalha decisiva!",
+                            RespostaNpc = "Recebam esta Água Benta de Xangô do Terreiro! Ela queima o lodo das trevas e protege contra ataques necróticos!",
+                            TipoRecompensa = TipoRecompensaDialogo.Item,
+                            ItemRecompensaNome = "Água Benta de Xangô do Terreiro",
+                            RecompensaTexto = "Recebeu: Água Benta de Xangô do Terreiro (+40 HP e bênção sagrada)!"
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Como suportar a aura de medo das sombras de Hellcife?",
+                            RespostaNpc = "O medo só existe onde a chama vacila. Levantem a cabeça: o povo do Recife não se curva diante de abismo nenhum!",
+                            TipoRecompensa = TipoRecompensaDialogo.CuraHP,
+                            ValorRecompensa = 35,
+                            RecompensaTexto = "O grupo sentiu o calor do axé e recuperou 35 HP!"
+                        }
+                    }
                 },
                 new Npc
                 {
                     Nome          = "DJ Tubarão",
+                    TituloOcupacao = "Radialista Clandestino do Pina",
                     Descricao     = "Produtor musical que conseguiu interceptar a fita magnética com um walkman reforçado.",
                     Dialogo       = "Eu sintonizei a frequência! A Fita K7 que o Mago Rossi precisa tá trancada na casa de máquinas das comportas. Ela emite o ritmo que comanda as comportas!",
-                    ImagemArquivo = "img/sprites/NPC/DJTubarao.png"
+                    ImagemArquivo = "img/sprites/NPC/DJTubarao.png",
+                    AjudaDisponivel = true,
+                    OpcoesDialogo = new List<OpcaoDialogo>
+                    {
+                        new OpcaoDialogo
+                        {
+                            Texto = "DJ Tubarão, qual é a frequência dessa transmissão pirata?",
+                            RespostaNpc = "Tá em 104.7 MHz da fita invertida! É um sinal que vem direto do Marco Zero, controlado pelo Vampiro Valança para hipnotizar as criaturas do canal!",
+                            TipoRecompensa = TipoRecompensaDialogo.Nenhuma
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Você tem suprimentos de áudio para nos ajudar contra os ruídos ensurdecedores?",
+                            RespostaNpc = "Toma essas pilhas alcalinas novinhas e esse fone acolchoado! Vai ajudar a não ficar tonto com os graves mecânicos!",
+                            TipoRecompensa = TipoRecompensaDialogo.CuraHP,
+                            ValorRecompensa = 30,
+                            RecompensaTexto = "O grupo descansou com o som do rádio e recuperou 30 HP!"
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Como quebramos a sintonia da máquina do Hidro-Colosso?",
+                            RespostaNpc = "O ponto fraco é o cabeçote magnético no peito do colosso! Quando as luzes piscarem em vermelho, ataquem com tudo!",
+                            TipoRecompensa = TipoRecompensaDialogo.XP,
+                            ValorRecompensa = 45,
+                            RecompensaTexto = "+45 XP por instrução de áudio e engenharia acústica!"
+                        }
+                    }
                 }
             },
             Inimigos = new List<Monstro>() // Checkpoint Seguro

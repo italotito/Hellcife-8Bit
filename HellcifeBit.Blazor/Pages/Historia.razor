@@ -1,4 +1,4 @@
-@inject EstadoJogo Estado
+﻿@inject EstadoJogo Estado
 @inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 @implements IDisposable
 
@@ -68,16 +68,13 @@
                                         <p style="color:var(--texto-branco);font-size:0.65rem;font-style:italic; line-height:1.4;">"@npc.Dialogo"</p>
                                         
                                         <div style="display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap;">
-                                            @if (npc.AjudaDisponivel)
-                                            {
-                                                <button class="neon-button" style="padding:4px 8px;font-size:0.55rem;"
-                                                        @onclick="() => FalarComNpc(npc)">
-                                                    [ AJUDAR MORADOR ]
-                                                </button>
-                                            }
+                                            <button class="neon-button magic" style="padding:4px 10px; font-size:0.58rem; border-color:#00ffff; color:#00ffff;"
+                                                    @onclick="() => Estado.IniciarDialogo(npc)">
+                                                💬 [ CONVERSAR COM @npc.Nome.ToUpper() ]
+                                            </button>
                                             @if (!string.IsNullOrEmpty(npc.ImagemCard))
                                             {
-                                                <button class="neon-button secondary" style="padding:4px 8px;font-size:0.55rem;"
+                                                <button class="neon-button secondary" style="padding:4px 8px; font-size:0.55rem;"
                                                         @onclick="() => AbrirCardNpc(npc)">
                                                     [ VER CARD ]
                                                 </button>
@@ -137,6 +134,8 @@
         </div>
     }
 </div>
+
+<DialogoNPC />
 
 @code {
     private bool exibindoCutscene = false;

@@ -1082,3 +1082,63 @@ public class VisualAnimationsAndLevelUpTests
         Assert.True(guerreiro.TemAtaqueExtra);
     }
 }
+
+public class DialogoNpcTests
+{
+    [Fact]
+    public void Npc_ObterOpcoes_GeraOpcoesPadraoQuandoVazio()
+    {
+        var npc = new Npc
+        {
+            Nome = "Morador Assustado",
+            Descricao = "Cidadão recifense abrigado nas pontes.",
+            Dialogo = "Socorro! A água do canal virou lodo negro!",
+            AjudaDisponivel = true
+        };
+
+        var opcoes = npc.ObterOpcoes();
+
+        Assert.NotNull(opcoes);
+        Assert.True(opcoes.Count >= 2);
+        Assert.Contains(opcoes, o => o.Texto.Contains("Quem é você"));
+        Assert.Contains(opcoes, o => o.TipoRecompensa == TipoRecompensaDialogo.CuraHP);
+    }
+
+    [Fact]
+    public void Npc_ComOpcoesPersonalizadas_RetornaOpcoesCustomizadas()
+    {
+        var npc = new Npc
+        {
+            Nome = "Dona Mocinha",
+            TituloOcupacao = "Rezadeira",
+            OpcoesDialogo = new List<OpcaoDialogo>
+            {
+                new OpcaoDialogo
+                {
+                    Texto = "Dona Mocinha, purifique nosso grupo!",
+                    RespostaNpc = "Levem este banho sagrado!",
+                    TipoRecompensa = TipoRecompensaDialogo.CuraHP,
+                    ValorRecompensa = 35
+                }
+            }
+        };
+
+        var opcoes = npc.ObterOpcoes();
+
+        Assert.Single(opcoes);
+        Assert.Equal("Dona Mocinha, purifique nosso grupo!", opcoes[0].Texto);
+        Assert.Equal(35, opcoes[0].ValorRecompensa);
+    }
+
+    [Fact]
+    public void Npc_ImagemCard_DerivaCaminhoCorretamente()
+    {
+        var npc = new Npc
+        {
+            Nome = "Dona Mocinha",
+            ImagemArquivo = "img/sprites/NPC/DonaMocinhaErvas.png"
+        };
+
+        Assert.Equal("img/sprites/NPC/Cards/Card_DonaMocinhaErvas.png", npc.ImagemCard);
+    }
+}
