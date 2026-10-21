@@ -91,6 +91,15 @@ using (var scope = app.Services.CreateScope())
     // Usa EnsureCreated em dev (sem migrations ativas).
     // Em produção com migrations: trocar por db.Database.Migrate()
     db.Database.EnsureCreated();
+
+    // Garante que o usuário Mestre (GM) sempre tenha a senha válida "hellcife2026"
+    var gm = db.Usuarios.FirstOrDefault(u => u.Email == "gm@hellcife.com" || u.Apelido == "HellcifeGM");
+    if (gm != null)
+    {
+        gm.SenhaHash = BCrypt.Net.BCrypt.HashPassword("hellcife2026");
+        gm.IsMestre = true;
+        db.SaveChanges();
+    }
 }
 
 // ── Pipeline HTTP ─────────────────────────────────────────────────────────────
