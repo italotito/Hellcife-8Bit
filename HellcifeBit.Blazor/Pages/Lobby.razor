@@ -7,7 +7,25 @@
 @if (!Multiplayer.Conectado)
 {
     <div style="text-align:center; margin-top:50px;">
-        <h2 style="color:var(--texto-amarelo); font-size: 1rem; animation:piscar 1s infinite;">CONECTANDO AO SERVIDOR...</h2>
+        @if (!string.IsNullOrEmpty(erroMensagem))
+        {
+            <div class="painel" style="max-width:500px; margin:0 auto; border-color:var(--texto-vermelho);">
+                <h2 style="color:var(--texto-vermelho); font-size: 0.9rem; margin-bottom: 20px;">FALHA NA CONEXÃO</h2>
+                <p style="color:var(--texto-cinza); font-size:0.65rem; margin-bottom:25px; line-height:1.6;">@erroMensagem</p>
+                <div style="display:flex; justify-content:center; gap:15px;">
+                    <button class="neon-button" @onclick="TentarReconectar">
+                        [ TENTAR NOVAMENTE ]
+                    </button>
+                    <button class="neon-button danger" @onclick="VoltarMenu">
+                        [ VOLTAR AO MENU ]
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <h2 style="color:var(--texto-amarelo); font-size: 1rem; animation:piscar 1s infinite;">CONECTANDO AO SERVIDOR...</h2>
+        }
     </div>
 }
 else if (Multiplayer.SalaAtual == null)
@@ -109,9 +127,9 @@ else
                             @if (jogador.ClasseSelecionada != null)
                             {
                                 <div style="height: 120px; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                                    <img src="img/sprites/@(jogador.ClasseSelecionada.ToString().ToLower()).png" style="width:80px;height:80px;image-rendering:pixelated;" onerror="this.style.display='none';" />
+                                    <img src="img/sprites/@(jogador.ClasseSelecionada.Value.ToString().ToLower()).png" style="width:80px;height:80px;image-rendering:pixelated;" onerror="this.style.display='none';" />
                                     <div style="color:var(--texto-ciano); font-size:0.6rem; margin-top:10px;">
-                                        @jogador.ClasseSelecionada.ToString().ToUpper()
+                                        @jogador.ClasseSelecionada.Value.ToString().ToUpper()
                                     </div>
                                 </div>
                             }
@@ -202,24 +220,47 @@ else
         meuApelido = await Auth.GetApelidoAsync() ?? "Jogador_" + new Random().Next(1000, 9999);
         meuUsuarioId = await Auth.GetUsuarioIdAsync();
 
-        Multiplayer.OnSalaAtualizada += StateHasChanged;
+        Multiplayer.OnSalaAtualizada += OnSalaAtualizada;
         Multiplayer.OnErro += MostrarErro;
 
-        var uri = new Uri(Nav.BaseUri);
-        // Assumindo que o servidor roda no mesmo endereço/porta em desenvolvimento
-        await Multiplayer.ConectarAsync($"{uri.Scheme}://{uri.Authority}/gamehub");
+        await ConectarSignalR();
+    }
+
+    private async Task ConectarSignalR()
+    {
+        try
+        {
+            var uri = new Uri(Nav.BaseUri);
+            await Multiplayer.ConectarAsync($"{uri.Scheme}://{uri.Authority}/gamehub");
+        }
+        catch (Exception ex)
+        {
+            erroMensagem = $"Falha ao conectar: {ex.Message}";
+        }
+    }
+
+    private async Task TentarReconectar()
+    {
+        erroMensagem = "";
+        await ConectarSignalR();
+        StateHasChanged();
+    }
+
+    private void OnSalaAtualizada()
+    {
+        InvokeAsync(StateHasChanged);
     }
 
     public void Dispose()
     {
-        Multiplayer.OnSalaAtualizada -= StateHasChanged;
+        Multiplayer.OnSalaAtualizada -= OnSalaAtualizada;
         Multiplayer.OnErro -= MostrarErro;
     }
 
     private void MostrarErro(string erro)
     {
         erroMensagem = erro;
-        StateHasChanged();
+        InvokeAsync(StateHasChanged);
     }
 
     private async Task CriarSala()
