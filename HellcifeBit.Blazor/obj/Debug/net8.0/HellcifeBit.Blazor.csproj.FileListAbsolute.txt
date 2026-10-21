@@ -2928,8 +2928,8 @@ C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\D
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\staticwebassets.build.endpoints.json
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\Hellcife.8B09B5DB.Up2Date
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\ref\HellcifeBit.Blazor.dll
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\th13rgir2n-akr79vt3h9.gz
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\hk9vrud1fk-fcxlvg6wk2.gz
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8aw0izfu6-222ut089oi.gz
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\ohk25n6ohz-9p673gwhzb.gz
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8jvmm355k-ong2rqwvqc.gz
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\th13rgir2n-tyxe2warju.gz
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\hk9vrud1fk-mtxhxguz7k.gz
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8aw0izfu6-11fl0cmd58.gz
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\ohk25n6ohz-50afx6e0bs.gz
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Blazor\obj\Debug\net8.0\compressed\l8jvmm355k-w08y6m9vv0.gz

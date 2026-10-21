@@ -232,10 +232,8 @@ C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\D
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\rjsmrazor.dswa.cache.json
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\rjsmcshtml.dswa.cache.json
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\scopedcss\bundle\HellcifeBit.Server.styles.css
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\xb79i7qyaj-i4qlw0f2ap.gz
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\258adigj28-6gzpyzhau4.gz
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\x9cxmm7vqm-vhuut9tz54.gz
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\c8e213j614-4e5ss6cmjf.gz
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\i1hfi1drtf-iag0ou56lh.gz
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\staticwebassets.build.json
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\staticwebassets.build.json.cache
@@ -247,3 +245,5 @@ C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\D
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\HellcifeBit.Server.pdb
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\HellcifeBit.Server.genruntimeconfig.cache
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\ref\HellcifeBit.Server.dll
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\xb79i7qyaj-k408j8urlx.gz
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\c8e213j614-smhi4zdcvb.gz

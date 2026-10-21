@@ -80,6 +80,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXEZpY2hhUGVyc29uYWdlbUNhcmQucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/Italo Rodrigues/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Shared/LevelUpModal.razor]
+build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXExldmVsVXBNb2RhbC5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Italo Rodrigues/Documents/GitHub/Hellcife-8Bit/HellcifeBit.Blazor/Shared/PainelInventario.razor]
 build_metadata.AdditionalFiles.TargetPath = U2hhcmVkXFBhaW5lbEludmVudGFyaW8ucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
