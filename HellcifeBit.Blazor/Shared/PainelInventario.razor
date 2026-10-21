@@ -1,4 +1,4 @@
-@using DungeonVTT.Core
+﻿@using DungeonVTT.Core
 @using DungeonVTT.Core.Models
 @using HellcifeBit.Blazor.Services
 @inject EstadoJogo Estado
@@ -216,40 +216,34 @@
             if (item.Base.Nome.Contains("Maior"))
             {
                 var cura = Estado.Motor.RolarExpressao("4d4+4");
-                Personagem.Curar(cura.Total);
-                Estado.AdicionarLog($"🧪 {Personagem.Nome} usou uma {item.Base.Nome} e curou {cura.Total} HP.");
+                Estado.CurarPersonagem(Personagem, cura.Total, item.Base.Nome);
             }
             else if (item.Base.Nome.Contains("Garrafada"))
             {
-                Personagem.Curar(75);
+                Estado.CurarPersonagem(Personagem, 75, item.Base.Nome);
                 Personagem.RemoverCondicao(DungeonVTT.Core.Enums.CondicaoStatus.Envenenado);
                 Personagem.RemoverCondicao(DungeonVTT.Core.Enums.CondicaoStatus.Cego);
-                Estado.AdicionarLog($"🌿 {Personagem.Nome} tomou a {item.Base.Nome}, curou 75 HP e expurgou todas as impurezas!");
             }
             else if (item.Base.Nome.Contains("Elixir"))
             {
-                Personagem.Curar(100);
+                Estado.CurarPersonagem(Personagem, 100, item.Base.Nome);
                 Personagem.VidaTemporaria += 20;
-                Estado.AdicionarLog($"🌊 {Personagem.Nome} consumiu o {item.Base.Nome}, curou 100 HP e ganhou 20 HP temporário!");
             }
             else if (item.Base.Nome.Contains("Caldo de Cana"))
             {
-                Personagem.Curar(50);
+                Estado.CurarPersonagem(Personagem, 50, item.Base.Nome);
                 Personagem.RemoverCondicao(DungeonVTT.Core.Enums.CondicaoStatus.Envenenado);
-                Estado.AdicionarLog($"🥤 {Personagem.Nome} bebeu o {item.Base.Nome}, recuperou 50 HP e neutralizou venenos!");
             }
             else if (item.Base.Nome.Contains("Cachaça"))
             {
-                Personagem.Curar(15);
+                Estado.CurarPersonagem(Personagem, 15, item.Base.Nome);
                 Personagem.VidaTemporaria += 15;
-                Estado.AdicionarLog($"🍶 {Personagem.Nome} tomou uma {item.Base.Nome}, sentindo o calor do canavial (+15 HP Temporário)!");
             }
             else
             {
                 // Cura 2d4+2 padrão
                 var cura = Estado.Motor.RolarExpressao("2d4+2");
-                Personagem.Curar(cura.Total);
-                Estado.AdicionarLog($"🧪 {Personagem.Nome} usou uma Poção de Vida e curou {cura.Total} HP.");
+                Estado.CurarPersonagem(Personagem, cura.Total, "Poção de Cura");
             }
             
             item.Quantidade--;

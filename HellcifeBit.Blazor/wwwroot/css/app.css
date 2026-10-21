@@ -758,3 +758,75 @@ footer {
     display: inline-block;
     margin-bottom: 6px;
 }
+
+.levelup-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.65rem;
+    padding: 4px 0;
+    border-bottom: 1px dashed #333;
+}
+
+.levelup-stat-valor {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+.levelup-stat-aumento {
+    color: #39ff14;
+    font-weight: bold;
+    text-shadow: 0 0 6px #39ff14;
+}
+
+.levelup-feature-item {
+    font-size: 0.62rem;
+    color: #00ffff;
+    padding: 3px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.levelup-loot-box {
+    margin-top: 12px;
+    background: rgba(0, 0, 0, 0.75);
+    border: 1px dashed #ffd700;
+    border-radius: 6px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.levelup-loot-img {
+    width: 44px;
+    height: 44px;
+    image-rendering: pixelated;
+    border: 1px solid #ffd700;
+    background: #111;
+    border-radius: 4px;
+    padding: 2px;
+    object-fit: contain;
+}
+
+.modal-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: transparent;
+    border: 1px solid #ff0055;
+    color: #ff0055;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+}
+
+.modal-close-btn:hover {
+    background: #ff0055;
+    color: #fff;
+    box-shadow: 0 0 10px #ff0055;
+}

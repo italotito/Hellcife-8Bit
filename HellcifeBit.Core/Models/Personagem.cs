@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using DungeonVTT.Core.Enums;
@@ -591,6 +591,9 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
     public decimal CapacidadeCarga => Forca * 15m;
     public decimal PesoTotal => _inventario.Sum(i => i.PesoTotal);
     public bool EstaEncumbered => PesoTotal > CapacidadeCarga;
+
+    public void AdicionarItem(ItemBase itemBase, int quantidade = 1, bool equipado = false)
+        => AdicionarItem(new ItemInstancia { Base = itemBase, Quantidade = quantidade, Equipado = equipado });
 
     public void AdicionarItem(ItemInstancia item)
     {

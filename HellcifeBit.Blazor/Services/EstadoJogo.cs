@@ -1,3 +1,4 @@
+﻿using DungeonVTT.Core;
 using DungeonVTT.Core.Enums;
 using DungeonVTT.Core.Interfaces;
 using DungeonVTT.Core.Models;
@@ -37,10 +38,13 @@ public class EstadoJogo
 
     public int UltimoXPGanho { get; private set; }
     public bool HouveLevelUp { get; private set; }
+    public List<InfoLevelUp> UltimosLevelUps { get; } = new();
+    public bool ExibirModalLevelUp { get; set; }
 
     public event Action? OnChange;
     public event Action<DungeonVTT.Core.Models.AcaoCombateDto>? OnAcaoLocal;
     public event Action<string>? OnLogLocal;
+    public event Action<EfeitoVisualCombate>? OnEfeitoVisual;
     
     private bool _processandoRede = false;
 
@@ -65,6 +69,62 @@ public class EstadoJogo
     public void IrPara(TelaAtiva tela)
     {
         Tela = tela;
+        NotificarMudanca();
+    }
+
+    // ── Modal de Level Up ─────────────────────────────────────────────────────
+
+    public void AbrirModalLevelUp()
+    {
+        ExibirModalLevelUp = true;
+        NotificarMudanca();
+    }
+
+    public void FecharModalLevelUp()
+    {
+        ExibirModalLevelUp = false;
+        NotificarMudanca();
+    }
+
+    public void ColetarRecompensasLevelUp()
+    {
+        foreach (var info in UltimosLevelUps)
+        {
+            if (info.ArmaDesbloqueada != null)
+            {
+                if (!info.Personagem.Inventario.Any(i => i.Base.Nome == info.ArmaDesbloqueada.Nome))
+                {
+                    info.Personagem.AdicionarItem(new ItemInstancia { Base = info.ArmaDesbloqueada });
+                    AdicionarLog($"🎁 {info.Personagem.Nome} obteve {info.ArmaDesbloqueada.Nome}!");
+                }
+            }
+        }
+        FecharModalLevelUp();
+    }
+
+    // ── Efeitos Visuais de Combate (Opção A) ───────────────────────────────────
+
+    public void DispararEfeitoVisual(string alvoNome, TipoEfeitoVisual tipo, int valor, string texto)
+    {
+        var efeito = new EfeitoVisualCombate
+        {
+            AlvoNome = alvoNome,
+            Tipo = tipo,
+            Valor = valor,
+            TextoExibicao = texto
+        };
+        OnEfeitoVisual?.Invoke(efeito);
+    }
+
+    public void CurarPersonagem(Personagem pc, int valor, string origem = "")
+    {
+        if (valor <= 0) return;
+        pc.Curar(valor);
+        DispararEfeitoVisual(pc.Nome, TipoEfeitoVisual.Cura, valor, $"+{valor} 🌿");
+        if (!string.IsNullOrEmpty(origem))
+        {
+            AdicionarLog($"💖 {pc.Nome} recuperou {valor} HP ({origem}).");
+        }
         NotificarMudanca();
     }
 
@@ -159,7 +219,25 @@ public class EstadoJogo
         var hpAntes = alvo.VidaAtual;
         var resultado = Combate.ResolverAtaque(atacante, alvo, dado, bonus, modDano, tipo,
             temVantagem: temVantagem, temDesvantagem: temDesvantagem);
-        var danoCausado = hpAntes - alvo.VidaAtual;
+        var danoCausado = Math.Max(0, hpAntes - alvo.VidaAtual);
+
+        // Dispara efeito visual de combate (Opção A)
+        if (resultado == ResultadoAtaque.AcertoCritico)
+        {
+            DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.DanoCritico, danoCausado, $"⚡ CRÍTICO! -{danoCausado}");
+        }
+        else if (resultado == ResultadoAtaque.Acerto)
+        {
+            DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.DanoNormal, danoCausado, $"-{danoCausado} 🗡️");
+        }
+        else if (resultado == ResultadoAtaque.ErroCritico)
+        {
+            DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.Erro, 0, "💀 FUMBLE!");
+        }
+        else
+        {
+            DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.Erro, 0, "💨 ERROU!");
+        }
 
         if (ModoOnline && !_processandoRede)
         {
@@ -167,7 +245,7 @@ public class EstadoJogo
                 TipoAcao = DungeonVTT.Core.Models.TipoAcaoCombate.AtaqueNormal,
                 AtacanteId = atacante.Nome,
                 AlvoId = alvo.Nome,
-                DanoOuCura = Math.Max(0, danoCausado),
+                DanoOuCura = danoCausado,
                 EhAcertoCritico = resultado == ResultadoAtaque.AcertoCritico,
                 EhErroCritico = resultado == ResultadoAtaque.ErroCritico
             });
@@ -189,6 +267,30 @@ public class EstadoJogo
         var hpAntes = alvo?.VidaAtual ?? 0;
         var resultado = Magia.Conjurar(conjurador, feitico, circulo, alvo);
         
+        if (alvo != null)
+        {
+            if (feitico.Efeito == EfeitoFeitico.Cura)
+            {
+                int difCura = alvo.VidaAtual - hpAntes;
+                if (difCura > 0)
+                {
+                    DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.Cura, difCura, $"+{difCura} 💖");
+                }
+            }
+            else if (feitico.Efeito == EfeitoFeitico.Dano)
+            {
+                int difDano = Math.Max(0, hpAntes - alvo.VidaAtual);
+                if (difDano > 0)
+                {
+                    DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.DanoNormal, difDano, $"-{difDano} 🔮");
+                }
+                else if (resultado == ResultadoMagia.AtaqueErrou)
+                {
+                    DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.Erro, 0, "💨 ERROU!");
+                }
+            }
+        }
+
         if (ModoOnline && !_processandoRede && alvo != null)
         {
             int dif = Math.Abs((alvo?.VidaAtual ?? 0) - hpAntes);
@@ -222,7 +324,6 @@ public class EstadoJogo
             });
         }
 
-
         ProcessarFimDeCombate();
         NotificarMudanca();
     }
@@ -238,6 +339,7 @@ public class EstadoJogo
             {
                 UltimoXPGanho = Inimigos.Where(m => !m.EstaVivo).Sum(m => m.XP);
                 HouveLevelUp = false;
+                UltimosLevelUps.Clear();
 
                 // Auto-saquear corpos esquecidos
                 foreach (var inimigo in Inimigos.Where(m => !m.EstaVivo && !m.FoiSaqueado))
@@ -249,8 +351,76 @@ public class EstadoJogo
                 {
                     foreach (var jogador in Jogadores.Where(j => j.EstaVivo))
                     {
+                        int nivelAnterior = jogador.Nivel;
+                        int hpMaxAnterior = jogador.VidaMaxima;
+                        int profAnterior = jogador.BonusProficiencia;
+
                         int ganhos = jogador.GanharXP(UltimoXPGanho);
-                        if (ganhos > 0) HouveLevelUp = true;
+                        if (ganhos > 0)
+                        {
+                            HouveLevelUp = true;
+                            var info = new InfoLevelUp
+                            {
+                                Personagem = jogador,
+                                NivelAnterior = nivelAnterior,
+                                NivelNovo = jogador.Nivel,
+                                HpMaxAnterior = hpMaxAnterior,
+                                HpMaxNovo = jogador.VidaMaxima,
+                                ProficienciaAnterior = profAnterior,
+                                ProficienciaNova = jogador.BonusProficiencia
+                            };
+
+                            // Detecta melhorias e novas habilidades
+                            info.NovasHabilidades.Add($"+{jogador.VidaMaxima - hpMaxAnterior} HP Máximo");
+                            if (jogador.BonusProficiencia > profAnterior)
+                            {
+                                info.NovasHabilidades.Add($"Bônus de Proficiência aumentou para +{jogador.BonusProficiencia}!");
+                            }
+                            if (jogador.Nivel >= 3 && nivelAnterior < 3)
+                            {
+                                string nomeHab = jogador.Classe switch
+                                {
+                                    ClassePersonagem.Guerreiro => "Fúria do Mangue (Dano Brutal)",
+                                    ClassePersonagem.Mago => "Vórtice Abissal (AoE)",
+                                    ClassePersonagem.Ladino => "Ataque Sombrio (Sangramento)",
+                                    ClassePersonagem.Clerigo => "Bênção das Águas Sagradas (Cura em Área)",
+                                    ClassePersonagem.Paladino => "Golpe Purificador do Capibaribe",
+                                    ClassePersonagem.Druida => "Forma do Caranguejo Monstruoso",
+                                    ClassePersonagem.Bardo => "Maracatu Atordoante",
+                                    ClassePersonagem.Monge => "Passo das Sombras da Aurora",
+                                    ClassePersonagem.Ranger => "Flecha Vorpal Envenenada",
+                                    ClassePersonagem.Feiticeiro => "Explosão de Lama Cósmica",
+                                    _ => "Habilidade Especial"
+                                };
+                                info.NovasHabilidades.Add($"🌟 Desbloqueou: {nomeHab}!");
+                            }
+                            if (jogador.Nivel >= 5 && nivelAnterior < 5 && (jogador.Classe == ClassePersonagem.Guerreiro || jogador.Classe == ClassePersonagem.Paladino || jogador.Classe == ClassePersonagem.Ranger))
+                            {
+                                info.NovasHabilidades.Add("⚔️ Ataque Extra Desbloqueado (2 ataques por ação)!");
+                            }
+                            if (jogador.SlotsDeMagia.Count > 0)
+                            {
+                                int maxCirculo = jogador.SlotsDeMagia.Keys.DefaultIfEmpty(0).Max();
+                                if (maxCirculo > 0)
+                                {
+                                    info.NovasHabilidades.Add($"🔮 Acesso a Feitiços de Círculo {maxCirculo}!");
+                                }
+                            }
+
+                            // Equipamento desbloqueado pelo Catálogo
+                            try
+                            {
+                                info.ArmaDesbloqueada = CatalogoItens.CriarArma(jogador.Classe, jogador.Nivel);
+                            }
+                            catch { }
+
+                            UltimosLevelUps.Add(info);
+                        }
+                    }
+
+                    if (HouveLevelUp)
+                    {
+                        ExibirModalLevelUp = true;
                     }
                 }
             }
@@ -320,11 +490,6 @@ public class EstadoJogo
         else if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.DescansoLongo)
         {
             FazerDescansoLongo();
-            // In online, if the host calls DescansoLongo and then AvancarEstagio, 
-            // the second packet handles AvancarEstagio. Wait! In Resultado.razor, 
-            // the button calls DescansoLongo but wait, the button in Resultado.razor 
-            // only calls DescansoLongo. Then how does it advance?
-            // Ah, wait! The user will click "Avançar" next.
         }
         else if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.IniciarEncontro)
         {
@@ -338,13 +503,31 @@ public class EstadoJogo
                 if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.MagiaCura || acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.DescansoCurto)
                 {
                     alvo.VidaAtual = Math.Min(alvo.VidaMaxima, alvo.VidaAtual + acao.DanoOuCura);
+                    DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.Cura, acao.DanoOuCura, $"+{acao.DanoOuCura} 💖");
                 }
                 else
                 {
                     alvo.VidaAtual -= acao.DanoOuCura;
-                    if (alvo.VidaAtual <= 0 && alvo is Monstro m)
+                    if (alvo.VidaAtual <= 0 && alvo is Monstro)
                     {
                         alvo.VidaAtual = 0; // garante que não fique negativo
+                    }
+
+                    if (acao.EhAcertoCritico)
+                    {
+                        DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.DanoCritico, acao.DanoOuCura, $"⚡ CRÍTICO! -{acao.DanoOuCura}");
+                    }
+                    else if (acao.EhErroCritico)
+                    {
+                        DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.Erro, 0, "💀 FUMBLE!");
+                    }
+                    else if (acao.DanoOuCura > 0)
+                    {
+                        DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.DanoNormal, acao.DanoOuCura, $"-{acao.DanoOuCura} 🗡️");
+                    }
+                    else
+                    {
+                        DispararEfeitoVisual(alvo.Nome, TipoEfeitoVisual.Erro, 0, "💨 ERROU!");
                     }
                 }
             }

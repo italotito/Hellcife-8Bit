@@ -1,4 +1,4 @@
-// DungeonVTT.Core.Tests — rode com: dotnet test
+﻿// DungeonVTT.Core.Tests — rode com: dotnet test
 // Referencia: xunit 2.x
 
 using DungeonVTT.Core;
@@ -991,3 +991,94 @@ public class BugfixSprintTests
     }
 }
 
+public class VisualAnimationsAndLevelUpTests
+{
+    [Fact]
+    public void EfeitoVisualCombate_InstanciaPropriedadesCorretamente()
+    {
+        var efeito = new EfeitoVisualCombate
+        {
+            AlvoNome = "Guerreiro",
+            Tipo = TipoEfeitoVisual.DanoCritico,
+            Valor = 24,
+            TextoExibicao = "⚡ CRÍTICO! -24"
+        };
+
+        Assert.Equal("Guerreiro", efeito.AlvoNome);
+        Assert.Equal(TipoEfeitoVisual.DanoCritico, efeito.Tipo);
+        Assert.Equal(24, efeito.Valor);
+        Assert.Equal("⚡ CRÍTICO! -24", efeito.TextoExibicao);
+        Assert.False(string.IsNullOrEmpty(efeito.Id));
+    }
+
+    [Fact]
+    public void InfoLevelUp_CalculaEvolucaoCorretamente()
+    {
+        var guerreiro = FichaService.CriarGuerreiroBasico("Chico");
+        int hpAntes = guerreiro.VidaMaxima;
+        int profAntes = guerreiro.BonusProficiencia;
+        int niveisGanhos = guerreiro.GanharXP(300);
+
+        Assert.True(niveisGanhos >= 1);
+        Assert.True(guerreiro.Nivel >= 2);
+
+        var info = new InfoLevelUp
+        {
+            Personagem = guerreiro,
+            NivelAnterior = 1,
+            NivelNovo = guerreiro.Nivel,
+            HpMaxAnterior = hpAntes,
+            HpMaxNovo = guerreiro.VidaMaxima,
+            ProficienciaAnterior = profAntes,
+            ProficienciaNova = guerreiro.BonusProficiencia,
+            ArmaDesbloqueada = CatalogoItens.CriarArma(guerreiro.Classe, guerreiro.Nivel)
+        };
+
+        info.NovasHabilidades.Add($"+{guerreiro.VidaMaxima - hpAntes} HP Máximo");
+
+        Assert.Equal(1, info.NivelAnterior);
+        Assert.True(info.NivelNovo > info.NivelAnterior);
+        Assert.True(info.HpMaxNovo > info.HpMaxAnterior);
+        Assert.NotNull(info.ArmaDesbloqueada);
+        Assert.Single(info.NovasHabilidades);
+    }
+
+    [Fact]
+    public void Personagem_AdicionarItem_OverloadComItemBase()
+    {
+        var pc = FichaService.CriarLadinoBasico("Josué");
+        int contagemInicial = pc.Inventario.Count;
+        var arma = CatalogoItens.CriarArma(ClassePersonagem.Ladino, 2);
+
+        pc.AdicionarItem(arma);
+
+        Assert.Equal(contagemInicial + 1, pc.Inventario.Count);
+        Assert.Contains(pc.Inventario, i => i.Base.Nome == arma.Nome);
+    }
+
+    [Fact]
+    public void LevelUp_DesbloqueiaHabilidadeEspecialNoNivel3()
+    {
+        var guerreiro = FichaService.CriarGuerreiroBasico();
+        Assert.Equal(0, guerreiro.UsosHabilidadeEspecialMaxima);
+
+        // Nível 3 threshold: 1620 XP
+        guerreiro.GanharXP(2000);
+
+        Assert.True(guerreiro.Nivel >= 3);
+        Assert.Equal(1, guerreiro.UsosHabilidadeEspecialMaxima);
+    }
+
+    [Fact]
+    public void LevelUp_DesbloqueiaAtaqueExtraNoNivel5()
+    {
+        var guerreiro = FichaService.CriarGuerreiroBasico();
+        Assert.False(guerreiro.TemAtaqueExtra);
+
+        // Nível 5 threshold: 8400 XP
+        guerreiro.GanharXP(9000);
+
+        Assert.True(guerreiro.Nivel >= 5);
+        Assert.True(guerreiro.TemAtaqueExtra);
+    }
+}

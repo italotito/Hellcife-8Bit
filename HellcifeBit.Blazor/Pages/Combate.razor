@@ -1,4 +1,4 @@
-@inject EstadoJogo Estado
+﻿@inject EstadoJogo Estado
 @inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 @implements IDisposable
 
@@ -38,7 +38,11 @@
                 <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
                     @foreach (var pc in Estado.Jogadores)
                     {
-                        <FichaPersonagemCard Pc="pc" IsDanificado="@(pc.Nome == _alvoAnimacao)" />
+                        var efeitosPc = _efeitosAtivos.Where(e => e.AlvoNome == pc.Nome).ToList();
+                        <FichaPersonagemCard Pc="pc" 
+                                             IsDanificado="@(_alvosComDano.Contains(pc.Nome))" 
+                                             IsCurado="@(_alvosComCura.Contains(pc.Nome))"
+                                             EfeitosVisuais="@efeitosPc" />
                     }
                 </div>
             </div>
@@ -64,7 +68,13 @@
                             </div>
                         }
                         <div style="@(ehAlvoAtual ? "border: 2px solid #ffd700; border-radius: 8px; box-shadow: 0 0 14px rgba(255, 215, 0, 0.7); padding: 2px;" : "")">
-                            <FichaMonstroCard Monstro="m" IsDanificado="@(m.Nome == _alvoAnimacao)" />
+                            @{
+                                var efeitosMonstro = _efeitosAtivos.Where(e => e.AlvoNome == m.Nome).ToList();
+                            }
+                            <FichaMonstroCard Monstro="m" 
+                                              IsDanificado="@(_alvosComDano.Contains(m.Nome))" 
+                                              IsCurado="@(_alvosComCura.Contains(m.Nome))"
+                                              EfeitosVisuais="@efeitosMonstro" />
                         </div>
                         @if (!m.EstaVivo && !m.FoiSaqueado && m.LootGerado.Count > 0)
                         {
@@ -424,15 +434,20 @@
     }
 </div>
 
+<LevelUpModal />
+
 @code {
     @inject HellcifeBit.Blazor.Services.AuthClientService Auth
     private string meuApelido = "";
-    private string? _alvoAnimacao;
+    private readonly List<EfeitoVisualCombate> _efeitosAtivos = new();
+    private readonly HashSet<string> _alvosComDano = new();
+    private readonly HashSet<string> _alvosComCura = new();
 
     protected override async Task OnInitializedAsync()
     {
         Estado.OnChange += StateHasChanged;
         Estado.OnAcaoLocal += HandleAcaoRecebida;
+        Estado.OnEfeitoVisual += HandleEfeitoVisual;
         Multiplayer.OnAcaoRecebida += HandleAcaoRecebida;
         meuApelido = await Auth.GetApelidoAsync() ?? "";
     }
@@ -441,27 +456,101 @@
     {
         Estado.OnChange -= StateHasChanged;
         Estado.OnAcaoLocal -= HandleAcaoRecebida;
+        Estado.OnEfeitoVisual -= HandleEfeitoVisual;
         Multiplayer.OnAcaoRecebida -= HandleAcaoRecebida;
+    }
+
+    private void HandleEfeitoVisual(EfeitoVisualCombate efeito)
+    {
+        _ = RegistrarEfeitoVisualAsync(efeito);
+    }
+
+    private async Task RegistrarEfeitoVisualAsync(EfeitoVisualCombate efeito)
+    {
+        _efeitosAtivos.Add(efeito);
+        if (efeito.Tipo == TipoEfeitoVisual.Cura)
+        {
+            _alvosComCura.Add(efeito.AlvoNome);
+        }
+        else if (efeito.Tipo == TipoEfeitoVisual.DanoNormal || efeito.Tipo == TipoEfeitoVisual.DanoCritico)
+        {
+            _alvosComDano.Add(efeito.AlvoNome);
+        }
+
+        await InvokeAsync(StateHasChanged);
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(550);
+            _alvosComDano.Remove(efeito.AlvoNome);
+            _alvosComCura.Remove(efeito.AlvoNome);
+            await InvokeAsync(StateHasChanged);
+        });
+
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(1300);
+            _efeitosAtivos.Remove(efeito);
+            await InvokeAsync(StateHasChanged);
+        });
     }
 
     private void HandleAcaoRecebida(DungeonVTT.Core.Models.AcaoCombateDto acao)
     {
-        if (!string.IsNullOrEmpty(acao.AlvoId))
-        {
-            _ = DispararAnimacaoAsync(acao.AlvoId);
-        }
-    }
+        if (string.IsNullOrEmpty(acao.AlvoId)) return;
 
-    private async Task DispararAnimacaoAsync(string alvoId)
-    {
-        _alvoAnimacao = alvoId;
-        await InvokeAsync(StateHasChanged);
-        await Task.Delay(400);
-        
-        if (_alvoAnimacao == alvoId)
+        if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.MagiaCura || acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.DescansoCurto)
         {
-            _alvoAnimacao = null;
-            await InvokeAsync(StateHasChanged);
+            _ = RegistrarEfeitoVisualAsync(new EfeitoVisualCombate
+            {
+                AlvoNome = acao.AlvoId,
+                Tipo = TipoEfeitoVisual.Cura,
+                Valor = acao.DanoOuCura,
+                TextoExibicao = $"+{acao.DanoOuCura} 💖"
+            });
+        }
+        else if (acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.AtaqueNormal || acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.MagiaDano || acao.TipoAcao == DungeonVTT.Core.Models.TipoAcaoCombate.AtaqueEspecial)
+        {
+            if (acao.EhAcertoCritico)
+            {
+                _ = RegistrarEfeitoVisualAsync(new EfeitoVisualCombate
+                {
+                    AlvoNome = acao.AlvoId,
+                    Tipo = TipoEfeitoVisual.DanoCritico,
+                    Valor = acao.DanoOuCura,
+                    TextoExibicao = $"⚡ CRÍTICO! -{acao.DanoOuCura}"
+                });
+            }
+            else if (acao.EhErroCritico)
+            {
+                _ = RegistrarEfeitoVisualAsync(new EfeitoVisualCombate
+                {
+                    AlvoNome = acao.AlvoId,
+                    Tipo = TipoEfeitoVisual.Erro,
+                    Valor = 0,
+                    TextoExibicao = "💀 FUMBLE!"
+                });
+            }
+            else if (acao.DanoOuCura > 0)
+            {
+                _ = RegistrarEfeitoVisualAsync(new EfeitoVisualCombate
+                {
+                    AlvoNome = acao.AlvoId,
+                    Tipo = TipoEfeitoVisual.DanoNormal,
+                    Valor = acao.DanoOuCura,
+                    TextoExibicao = $"-{acao.DanoOuCura} 🗡️"
+                });
+            }
+            else
+            {
+                _ = RegistrarEfeitoVisualAsync(new EfeitoVisualCombate
+                {
+                    AlvoNome = acao.AlvoId,
+                    Tipo = TipoEfeitoVisual.Erro,
+                    Valor = 0,
+                    TextoExibicao = "💨 ERROU!"
+                });
+            }
         }
     }
 

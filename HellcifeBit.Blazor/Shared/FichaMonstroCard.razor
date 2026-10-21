@@ -1,14 +1,34 @@
 @* Card de ficha do monstro *@
+@using DungeonVTT.Core.Models
 
 @{
     var _fichaClass = !Monstro.EstaVivo ? "ficha-card inimigo morto" : "ficha-card inimigo";
     bool _isBoss = Monstro.CR >= 4;
     string _bossWrapperStyle = _isBoss ? "margin-bottom:8px; padding-top: 150px;" : "margin-bottom:8px;";
     string _bossImgStyle = _isBoss ? "width: 160px; height: 160px;" : "";
+    var _animCardClass = IsDanificado ? "card-shake-impact" : IsCurado ? "card-heal-glow" : "";
 }
 
-<div class="ficha-hero-wrapper" style="@_bossWrapperStyle">
-    
+<div class="ficha-hero-wrapper" style="@_bossWrapperStyle position: relative;">
+
+    @* ── Números Flutuantes de Dano / Cura / Erro (Opção A) ── *@
+    @if (EfeitosVisuais != null && EfeitosVisuais.Any())
+    {
+        <div class="floating-number-container">
+            @foreach (var ef in EfeitosVisuais)
+            {
+                var cssClass = ef.Tipo switch
+                {
+                    TipoEfeitoVisual.DanoCritico => "floating-number float-critico",
+                    TipoEfeitoVisual.DanoNormal  => "floating-number float-dano",
+                    TipoEfeitoVisual.Cura        => "floating-number float-cura",
+                    _                            => "floating-number float-erro"
+                };
+                <span class="@cssClass">@ef.TextoExibicao</span>
+            }
+        </div>
+    }
+
     @if (!string.IsNullOrEmpty(Monstro.ImagemArquivo))
     {
         var _imgClass = IsDanificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
@@ -20,7 +40,7 @@
         </div>
     }
 
-    <div class="@_fichaClass">
+    <div class="@_fichaClass @_animCardClass">
         <div class="ficha-nome" style="color:var(--texto-vermelho); display: flex; align-items: center; justify-content: space-between;">
             @Monstro.Nome
             <span class="status-badge @(Monstro.EstaVivo ? "status-ok" : "status-morto")">
@@ -28,25 +48,27 @@
             </span>
         </div>
 
-    <BarraHP Atual="Monstro.VidaAtual" Maximo="Monstro.VidaMaxima" Nome="HP" />
+        <BarraHP Atual="Monstro.VidaAtual" Maximo="Monstro.VidaMaxima" Nome="HP" />
 
-    <div style="font-size:0.58rem;color:#888;margin-top:6px;">
-        <span>CA: <span class="text-ciano">@Monstro.ClasseArmadura</span></span>
-        &nbsp;|&nbsp;
-        <span>CR: <span class="text-amarelo">@Monstro.CR</span></span>
-        @if (Monstro.Resistencias.Any())
-        {
-            <text>&nbsp;| <span style="color:#88aaff;">RES: @string.Join(",", Monstro.Resistencias)</span></text>
-        }
-        @if (Monstro.Imunidades.Any())
-        {
-            <text>&nbsp;| <span style="color:#aaffaa;">IMUN: @string.Join(",", Monstro.Imunidades)</span></text>
-        }
-    </div>
+        <div style="font-size:0.58rem;color:#888;margin-top:6px;">
+            <span>CA: <span class="text-ciano">@Monstro.ClasseArmadura</span></span>
+            &nbsp;|&nbsp;
+            <span>CR: <span class="text-amarelo">@Monstro.CR</span></span>
+            @if (Monstro.Resistencias.Any())
+            {
+                <text>&nbsp;| <span style="color:#88aaff;">RES: @string.Join(",", Monstro.Resistencias)</span></text>
+            }
+            @if (Monstro.Imunidades.Any())
+            {
+                <text>&nbsp;| <span style="color:#aaffaa;">IMUN: @string.Join(",", Monstro.Imunidades)</span></text>
+            }
+        </div>
     </div>
 </div>
 
 @code {
     [Parameter, EditorRequired] public Monstro Monstro { get; set; } = null!;
     [Parameter] public bool IsDanificado { get; set; }
+    [Parameter] public bool IsCurado { get; set; }
+    [Parameter] public List<EfeitoVisualCombate>? EfeitosVisuais { get; set; }
 }

@@ -1,25 +1,47 @@
 @* Card de ficha do personagem — sprite flutua ACIMA e FORA da caixa *@
+@using DungeonVTT.Core.Models
+
 @{
     var _fichaClass = Pc.EstaMorto ? "ficha-card morto" : "ficha-card";
     var _classeNome = Pc.Classe.ToString().ToLower();
     var _glowClass  = "sprite-flutuante sprite-" + _classeNome;
     var _imgClass   = IsDanificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
+    var _animCardClass = IsDanificado ? "card-shake-impact" : IsCurado ? "card-heal-glow" : "";
+    var _spriteSrc = Pc.Nivel >= 4 ? $"img/sprites/{_classeNome}_nivel4.png" : $"img/sprites/{_classeNome}.png";
 }
 
 @* Wrapper externo: deixa overflow visível para o sprite "sair" do card *@
-<div class="ficha-hero-wrapper">
+<div class="ficha-hero-wrapper" style="position: relative;">
+
+    @* ── Números Flutuantes de Dano / Cura / Erro (Opção A) ── *@
+    @if (EfeitosVisuais != null && EfeitosVisuais.Any())
+    {
+        <div class="floating-number-container">
+            @foreach (var ef in EfeitosVisuais)
+            {
+                var cssClass = ef.Tipo switch
+                {
+                    TipoEfeitoVisual.DanoCritico => "floating-number float-critico",
+                    TipoEfeitoVisual.DanoNormal  => "floating-number float-dano",
+                    TipoEfeitoVisual.Cura        => "floating-number float-cura",
+                    _                            => "floating-number float-erro"
+                };
+                <span class="@cssClass">@ef.TextoExibicao</span>
+            }
+        </div>
+    }
 
     @* ── Sprite flutuante acima do card ── *@
     <div class="@_glowClass">
         <img class="@_imgClass"
-             src="img/sprites/@(_classeNome).png?v=6"
+             src="@_spriteSrc?v=7"
              alt="@Pc.Classe"
-             onerror="this.style.display='none';this.nextElementSibling.style.display='block'" />
+             onerror="this.onerror=null;this.src='img/sprites/@(_classeNome).png?v=7';if(!this.src){this.style.display='none';this.nextElementSibling.style.display='block';}" />
         <span class="sprite-hero-emoji">@EmojiClasse</span>
     </div>
 
     @* ── Card com dados do personagem ── *@
-    <div class="@_fichaClass">
+    <div class="@_fichaClass @_animCardClass">
         <div class="ficha-nome">
             @Pc.Nome
             <span class="status-badge @StatusClasse">@StatusTexto</span>
@@ -59,6 +81,8 @@
 @code {
     [Parameter, EditorRequired] public Personagem Pc { get; set; } = null!;
     [Parameter] public bool IsDanificado { get; set; }
+    [Parameter] public bool IsCurado { get; set; }
+    [Parameter] public List<EfeitoVisualCombate>? EfeitosVisuais { get; set; }
 
     private string StatusTexto =>
         Pc.EstaMorto    ? "☠ MORTO"   :
@@ -76,7 +100,7 @@
         ClassePersonagem.Ladino     => "🗡",
         ClassePersonagem.Druida     => "🌿",
         ClassePersonagem.Clerigo    => "✝",
-        ClassePersonagem.Paladino   => "️⚔️",
+        ClassePersonagem.Paladino   => "⚔️",
         ClassePersonagem.Bardo      => "🎵",
         ClassePersonagem.Monge      => "👊",
         ClassePersonagem.Ranger     => "🏹",

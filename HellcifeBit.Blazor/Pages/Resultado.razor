@@ -1,4 +1,4 @@
-@inject EstadoJogo Estado
+﻿@inject EstadoJogo Estado
 @inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
 
 @{
@@ -30,9 +30,14 @@
                     <h2 style="color:var(--texto-verde); font-size: 2rem; margin-top: 10px; animation:piscar 0.5s infinite; text-shadow:0 0 15px var(--texto-verde);">
                         🎉 LEVEL UP!
                     </h2>
-                    <p style="color:white; font-size: 0.8rem; margin:0;">
+                    <p style="color:white; font-size: 0.8rem; margin:0 0 15px 0;">
                         HP Restaurado e novos poderes desbloqueados!
                     </p>
+                    <button class="neon-button magic" 
+                            style="border-color:#ffd700; color:#ffd700; box-shadow:0 0 15px rgba(255,215,0,0.7); font-size:0.75rem; padding:8px 16px; cursor:pointer;"
+                            @onclick="Estado.AbrirModalLevelUp">
+                        ⭐ [ VER DETALHES DO LEVEL UP & RECOMPENSAS ]
+                    </button>
                 }
             </div>
         }
@@ -90,6 +95,8 @@
         <p>️⚔️ Rodadas de combate: @Estado.Combate.Rodada</p>
     </div>
 </div>
+
+<LevelUpModal />
 
 @code {
     private void DescansoLongo()
