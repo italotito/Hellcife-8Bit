@@ -10,7 +10,7 @@ namespace DungeonVTT.Core.Models;
 public class Monstro : ICriatura, ITemAtributos
 {
     public Guid Id { get; init; } = Guid.NewGuid();
-    public required string Nome { get; set; }
+    public string Nome { get; set; } = string.Empty;
     public string Tipo { get; set; } = "Monstro";    // ex: "Morto-Vivo", "Besta"
     public int CR { get; set; }                        // Challenge Rating
     /// <summary>
@@ -122,7 +122,7 @@ public class Monstro : ICriatura, ITemAtributos
         {
             if (Random.Shared.Next(1, 101) <= drop.ChanceDrop)
             {
-                itensGerados.Add(new ItemInstancia { Base = drop.ItemFactory() });
+                if (drop.ItemFactory != null) itensGerados.Add(new ItemInstancia { Base = drop.ItemFactory() });
             }
         }
         return itensGerados;
@@ -983,9 +983,9 @@ public class Monstro : ICriatura, ITemAtributos
 
 public class AcaoMonstro
 {
-    public required string Nome { get; set; }
+    public string Nome { get; set; } = string.Empty;
     public int BonusAtaque { get; set; }
-    public required string DadoDano { get; set; }
+    public string DadoDano { get; set; } = string.Empty;
     public TipoDano TipoDano { get; set; }
     public int ModificadorDano { get; set; }
     public string Descricao { get; set; } = string.Empty;
@@ -995,6 +995,7 @@ public class AcaoMonstro
 
 public class LootDrop
 {
-    public required Func<ItemBase> ItemFactory { get; set; }
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Func<ItemBase>? ItemFactory { get; set; }
     public int ChanceDrop { get; set; } // 0 a 100
 }

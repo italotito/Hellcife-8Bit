@@ -109,6 +109,7 @@
     private CancellationTokenSource? _cts;
     private string _ultimoTextoCarregado = "";
     private bool _cardAberto = false;
+    private bool _disposed = false;
 
     protected override void OnInitialized()
     {
@@ -117,6 +118,7 @@
 
     public void Dispose()
     {
+        _disposed = true;
         Estado.OnChange -= AtualizarDialogo;
         _cts?.Cancel();
         _cts?.Dispose();
@@ -129,15 +131,19 @@
 
     private void AtualizarDialogo()
     {
+        if (_disposed) return;
         InvokeAsync(async () =>
         {
+            if (_disposed) return;
             await ProcessarTextoAsync();
-            StateHasChanged();
+            if (!_disposed) StateHasChanged();
         });
     }
 
     private async Task ProcessarTextoAsync()
     {
+        if (_disposed) return;
+
         if (Estado.NpcEmDialogo == null)
         {
             _textoExibido = "";
@@ -160,9 +166,9 @@
         {
             for (int i = 0; i < textoAlvo.Length; i++)
             {
-                if (token.IsCancellationRequested) break;
+                if (token.IsCancellationRequested || _disposed) break;
                 _textoExibido = textoAlvo.Substring(0, i + 1);
-                StateHasChanged();
+                if (!_disposed) StateHasChanged();
                 await Task.Delay(14, token);
             }
         }
@@ -172,9 +178,12 @@
         }
         finally
         {
-            _textoExibido = textoAlvo;
-            _digitando = false;
-            StateHasChanged();
+            if (!_disposed)
+            {
+                _textoExibido = textoAlvo;
+                _digitando = false;
+                StateHasChanged();
+            }
         }
     }
 

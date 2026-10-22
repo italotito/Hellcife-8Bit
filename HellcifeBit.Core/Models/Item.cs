@@ -11,7 +11,7 @@ namespace DungeonVTT.Core;
 public class ItemBase
 {
     public Guid Id { get; init; } = Guid.NewGuid();
-    public required string Nome { get; set; }
+    public string Nome { get; set; } = string.Empty;
     public string Descricao { get; set; } = string.Empty;
     public TipoItem Tipo { get; set; }
     public decimal Peso { get; set; }       // em libras (padrão D&D)
@@ -186,7 +186,7 @@ public class ItemBase
 public class ItemInstancia
 {
     public Guid Id { get; init; } = Guid.NewGuid();
-    public required ItemBase Base { get; set; }
+    public ItemBase Base { get; set; } = null!;
     public int Quantidade { get; set; } = 1;
     public string? NomeCustomizado { get; set; }
     public bool Equipado { get; set; }
