@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("HellcifeBit.Server")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b54fd1642a3bfbf2eeb66a21511c4db5b97b04bc")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+11edc2dcd779ff08e45cfd4ea006abd96f02db84")]
 [assembly: System.Reflection.AssemblyProductAttribute("HellcifeBit.Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("HellcifeBit.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

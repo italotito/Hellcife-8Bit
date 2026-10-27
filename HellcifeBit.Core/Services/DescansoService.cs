@@ -75,7 +75,7 @@ public class DescansoService
         p.SlotsDeMagia.Clear();
         if (p.Classe is ClassePersonagem.Mago or ClassePersonagem.Feiticeiro 
                      or ClassePersonagem.Clerigo or ClassePersonagem.Druida 
-                     or ClassePersonagem.Bardo)
+                     or ClassePersonagem.Bardo or ClassePersonagem.Necromante)
         {
             var slotsOriginais = Calcular.SlotsDeConjurador(p.Nivel);
             for (int circulo = 0; circulo < slotsOriginais.Length; circulo++)

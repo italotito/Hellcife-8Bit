@@ -1,4 +1,4 @@
-﻿using DungeonVTT.Core;
+using DungeonVTT.Core;
 using DungeonVTT.Core.Enums;
 using DungeonVTT.Core.Interfaces;
 using DungeonVTT.Core.Models;
@@ -321,15 +321,8 @@ public class EstadoJogo
             });
         }
         
-        // Se errou o ataque (Erro ou ErroCritico) e ainda está em combate, passa a vez automaticamente.
-        if (Combate.EmCombate && (resultado == ResultadoAtaque.Erro || resultado == ResultadoAtaque.ErroCritico))
-        {
-            FinalizarTurno();
-        }
-        else
-        {
-            FinalizarAcao();
-        }
+        // Finaliza a ação atualizando o combate e notificando os ouvintes
+        FinalizarAcao();
     }
 
     public ResultadoMagia ConjurarFeitico(Personagem conjurador, Feitico feitico, int circulo, ICriatura? alvo = null)
@@ -644,6 +637,7 @@ public class EstadoJogo
         ClassePersonagem.Monge     => FichaService.CriarMongeBasico(nome),
         ClassePersonagem.Ranger    => FichaService.CriarRangerBasico(nome),
         ClassePersonagem.Feiticeiro=> FichaService.CriarFeiticeiroBasico(nome),
+        ClassePersonagem.Necromante=> FichaService.CriarNecromanteBasico(nome),
         _ => FichaService.CriarGuerreiroBasico(nome)
     };
 }

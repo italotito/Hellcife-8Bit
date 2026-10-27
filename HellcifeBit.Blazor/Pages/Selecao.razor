@@ -4,13 +4,38 @@
     ▶ ESCOLHA SEU PERSONAGEM
 </h2>
 
+@if (_exibirAlertaNecromante)
+{
+    <div class="necromante-alerta-desbloqueio">
+        <span style="font-size: 1.8rem;">💀</span>
+        <div style="flex: 1; text-align: left;">
+            <div style="color: #c77dff; font-weight: bold; font-size: 0.82rem; letter-spacing: 1px;">
+                ⚡ PERSONAGEM SECRETO DESBLOQUEADO: NECROMANCER!
+            </div>
+            <div style="color: #00ff88; font-size: 0.6rem; margin-top: 3px;">
+                Mago das trevas dominador das artes ocultas. Seus feitiços nunca erram e o dano é sempre MÁXIMO!
+            </div>
+        </div>
+        <button class="neon-button" style="padding: 4px 12px; font-size: 0.6rem; border-color: #c77dff; color: #fff;" @onclick="() => _exibirAlertaNecromante = false">
+            ENTENDIDO
+        </button>
+    </div>
+}
+
 <div class="selecao-grid">
     @foreach (var opcao in _opcoes)
     {
-        var _cardClass = _selecionado == opcao.Classe ? "card-selecao selecionado" : "card-selecao";
+        var isNecro = opcao.Classe == ClassePersonagem.Necromante;
+        var _cardClass = _selecionado == opcao.Classe 
+            ? (isNecro ? "card-selecao selecionado card-necromante pulso-necromante" : "card-selecao selecionado") 
+            : (isNecro ? "card-selecao card-necromante" : "card-selecao");
         <div class="@_cardClass"
              @onclick="() => Selecionar(opcao.Classe)">
-            <img src="img/sprites/@(opcao.ImagemArquivo)?v=6" 
+            @if (isNecro)
+            {
+                <span class="badge-secreto">SECRETO / DEBUG</span>
+            }
+            <img src="img/sprites/@(opcao.ImagemArquivo)?v=7" 
                  style="width: 100%; max-width: 150px; height: 150px; object-fit: contain; margin-bottom: 12px; image-rendering: pixelated;" 
                  class="sprite-@(opcao.Classe.ToString().ToLower())"
                  onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
@@ -24,8 +49,6 @@
     }
 </div>
 
-
-
 <div style="margin-top:20px;text-align:center;">
     <button class="neon-button" disabled="@(_selecionado == null)"
             @onclick="IniciarCombate">
@@ -38,6 +61,9 @@
 
 @code {
     private ClassePersonagem? _selecionado;
+    private int _cliquesFeiticeiro = 0;
+    private bool _necromanteDesbloqueado = false;
+    private bool _exibirAlertaNecromante = false;
 
     private readonly List<OpcaoPersonagem> _opcoes =
     [
@@ -55,6 +81,29 @@
 
     private void Selecionar(ClassePersonagem classe)
     {
+        if (classe == ClassePersonagem.Feiticeiro && !_necromanteDesbloqueado)
+        {
+            _cliquesFeiticeiro++;
+            if (_cliquesFeiticeiro >= 6)
+            {
+                _necromanteDesbloqueado = true;
+                _exibirAlertaNecromante = true;
+                var necroOpcao = new OpcaoPersonagem(
+                    ClassePersonagem.Necromante, 
+                    "💀", 
+                    "NECROMANCER", 
+                    "TREVAS / OCULTO", 
+                    "Mago das trevas dominador das artes ocultas. Dano sempre máximo e magias infalíveis para testes rápidos nos mapas.", 
+                    "necromante.png"
+                );
+                _opcoes.Add(necroOpcao);
+                _selecionado = ClassePersonagem.Necromante;
+                Estado.DefinirJogador1(ClassePersonagem.Necromante);
+                StateHasChanged();
+                return;
+            }
+        }
+
         _selecionado = classe;
         Estado.DefinirJogador1(classe);
     }

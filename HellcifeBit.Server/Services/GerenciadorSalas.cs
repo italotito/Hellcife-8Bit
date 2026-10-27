@@ -240,6 +240,7 @@ public class GerenciadorSalas
         ClassePersonagem.Monge      => FichaService.CriarMongeBasico(apelido),
         ClassePersonagem.Ranger     => FichaService.CriarRangerBasico(apelido),
         ClassePersonagem.Feiticeiro => FichaService.CriarFeiticeiroBasico(apelido),
+        ClassePersonagem.Necromante => FichaService.CriarNecromanteBasico(apelido),
         _                           => FichaService.CriarGuerreiroBasico(apelido)
     };
 

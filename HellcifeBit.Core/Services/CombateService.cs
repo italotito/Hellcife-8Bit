@@ -45,6 +45,7 @@ public class CombateService
         foreach (var c in criaturas.Where(x => x.EstaVivo))
         {
             int modIniciativa = c is ITemAtributos a ? a.ModDestreza : 0;
+            if (c is Personagem p && p.Classe == ClassePersonagem.Necromante) modIniciativa += 20;
             var rolagem = _motor.RolarD20(modIniciativa, $"Iniciativa - {c.Nome}");
 
             _ordem.Add(new EntradaIniciativa
@@ -208,8 +209,10 @@ public class CombateService
         else
             rolagemAtaque = _motor.RolarD20(bonusAtaque, $"{atacante.Nome} ataca {alvo.Nome}");
 
-        bool acertoCritico = rolagemAtaque.EhCritico;
-        bool erroCritico   = rolagemAtaque.EhFumble;
+        bool acertoCritico = (atacante is Personagem pNecroCrit && pNecroCrit.Classe == ClassePersonagem.Necromante) || rolagemAtaque.EhCritico;
+        bool erroCritico   = (atacante is Personagem pNecroFumble && pNecroFumble.Classe == ClassePersonagem.Necromante) ? false : rolagemAtaque.EhFumble;
+        bool ehNecromante = atacante is Personagem pNecroAtacante && pNecroAtacante.Classe == ClassePersonagem.Necromante;
+        if (ehNecromante) Logar($"💀 PODER DAS TREVAS! {atacante.Nome} canaliza a Morte: ACERTO CRÍTICO GARANTIDO!");
 
         if (erroCritico)
         {
@@ -238,13 +241,13 @@ public class CombateService
         }
 
         // ── Rolagem de dano ───────────────────────────────────────────────────
-        var rolagemDano = _motor.RolarExpressao(dadoDano);
+        var rolagemDano = ehNecromante ? _motor.RolarExpressaoMaxima(dadoDano) : _motor.RolarExpressao(dadoDano);
         int danoBase = rolagemDano.Individuais.Sum();
 
         if (acertoCritico)
         {
             // Crítico: rola os dados de dano uma segunda vez e soma
-            var rolagemExtra = _motor.RolarExpressao(dadoDano);
+            var rolagemExtra = ehNecromante ? _motor.RolarExpressaoMaxima(dadoDano) : _motor.RolarExpressao(dadoDano);
             danoBase += rolagemExtra.Individuais.Sum();
             Logar($"★ CRÍTICO! {atacante.Nome} acertou {alvo.Nome}!");
         }
@@ -252,7 +255,7 @@ public class CombateService
         // INTEGRAÇÃO: Paralisado/Inconsciente = crítico automático em corpo a corpo
         if (!acertoCritico && EfeitosCondicao.ForcaCritico(alvo))
         {
-            var rolagemExtra = _motor.RolarExpressao(dadoDano);
+            var rolagemExtra = ehNecromante ? _motor.RolarExpressaoMaxima(dadoDano) : _motor.RolarExpressao(dadoDano);
             danoBase += rolagemExtra.Individuais.Sum();
             Logar($"☆ CRÍTICO automático! {alvo.Nome} está paralisado/inconsciente!");
             acertoCritico = true;

@@ -109,4 +109,67 @@ public class Feitico
         AtributoSalvaguarda = null,
         UsaAtaqueMagico = true   // PHB: truques de dano são ataques mágicos — somam o mod ao dano
     };
+
+    // ── Magias das Trevas (Necromancer) ───────────────────────────────────────
+
+    public static Feitico ToqueNecrotico() => new()
+    {
+        Nome = "Toque Necrótico",
+        Descricao = "Canaliza as trevas do manguezal, drenando a alma do alvo com 2d10 de dano necrótico.",
+        Escola = EscolaMagia.Necromancia,
+        Circulo = 0, Alcance = "18m",
+        Efeito = EfeitoFeitico.Dano,
+        DadoEfeito = "2d10", TipoDanoFeitico = TipoDano.Necrotico,
+        AtributoSalvaguarda = null,
+        UsaAtaqueMagico = true
+    };
+
+    public static Feitico RaioDaPodridao() => new()
+    {
+        Nome = "Raio da Podridão",
+        Descricao = "Dispara um feixe de podridão pútrida causando 4d8 de dano necrótico e apodrecendo as carnes.",
+        Escola = EscolaMagia.Necromancia,
+        Circulo = 1, Alcance = "27m",
+        Efeito = EfeitoFeitico.Dano,
+        DadoEfeito = "4d8", TipoDanoFeitico = TipoDano.Necrotico,
+        CondicaoAplicada = CondicaoStatus.Envenenado,
+        DadoUpcast = "1d8",
+        UsaAtaqueMagico = true
+    };
+
+    public static Feitico FoiceEspectral() => new()
+    {
+        Nome = "Foice Espectral",
+        Descricao = "Invoca uma foice translúcida de almas condenadas que decepa o espírito causando 6d8 de dano necrótico.",
+        Escola = EscolaMagia.Necromancia,
+        Circulo = 2, Alcance = "18m",
+        Efeito = EfeitoFeitico.Dano,
+        DadoEfeito = "6d8", TipoDanoFeitico = TipoDano.Necrotico,
+        DadoUpcast = "2d8",
+        UsaAtaqueMagico = true
+    };
+
+    public static Feitico DedoDaMorte() => new()
+    {
+        Nome = "Dedo da Morte",
+        Descricao = "Aponta para uma criatura e dispara energia necrótica terminal causando 10d10 de dano necrótico.",
+        Escola = EscolaMagia.Necromancia,
+        Circulo = 3, Alcance = "36m",
+        Efeito = EfeitoFeitico.Dano,
+        DadoEfeito = "10d10", TipoDanoFeitico = TipoDano.Necrotico,
+        DadoUpcast = "2d10",
+        UsaAtaqueMagico = true
+    };
+
+    public static Feitico ArmaduraDeOssos() => new()
+    {
+        Nome = "Armadura de Ossos",
+        Descricao = "Ergue uma couraça de ossos espectrais que regenera 50 de vida e protege o Necromante.",
+        Escola = EscolaMagia.Necromancia,
+        Circulo = 1, Alcance = "Pessoal",
+        Efeito = EfeitoFeitico.Cura,
+        DadoEfeito = "5d10",
+        DadoUpcast = "1d10",
+        AtributoConjurador = Atributo.Inteligencia
+    };
 }

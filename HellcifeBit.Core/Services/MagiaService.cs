@@ -92,6 +92,7 @@ public class MagiaService
                     ClassePersonagem.Druida     => conjurador.ModSabedoria,
                     ClassePersonagem.Bardo      => conjurador.ModCarisma,
                     ClassePersonagem.Feiticeiro => conjurador.ModCarisma,
+                    ClassePersonagem.Necromante => conjurador.ModInteligencia,
                     ClassePersonagem.Paladino   => conjurador.ModCarisma,
                     ClassePersonagem.Ranger     => conjurador.ModSabedoria,
                     _                           => conjurador.ModInteligencia
@@ -117,14 +118,16 @@ public class MagiaService
             else
                 rolagemAtaque = _motor.RolarD20(bonusAtaque, $"{conjurador.Nome} dispara {feitico.Nome} em {alvo.Nome}");
 
-            if (rolagemAtaque.EhFumble)
+            bool ehNecro = conjurador.Classe == ClassePersonagem.Necromante;
+            if (!ehNecro && rolagemAtaque.EhFumble)
             {
                 Logar($"✗ FUMBLE! {conjurador.Nome} errou {feitico.Nome} feio (natural 1).");
                 return ResultadoMagia.AtaqueErrou;
             }
 
-            acertoCritico = rolagemAtaque.EhCritico;
-            bool acertou = acertoCritico || rolagemAtaque.Total >= alvo.ClasseArmadura;
+            if (ehNecro) acertoCritico = true;
+            else acertoCritico = rolagemAtaque.EhCritico;
+            bool acertou = ehNecro || acertoCritico || rolagemAtaque.Total >= alvo.ClasseArmadura;
 
             if (!acertou)
             {
@@ -138,13 +141,14 @@ public class MagiaService
             }
         }
 
-        var rolagem = _motor.RolarExpressao(feitico.DadoEfeito ?? "1d6");
+        bool conjuradorNecro = conjurador.Classe == ClassePersonagem.Necromante;
+        var rolagem = conjuradorNecro ? _motor.RolarExpressaoMaxima(feitico.DadoEfeito ?? "1d6") : _motor.RolarExpressao(feitico.DadoEfeito ?? "1d6");
         int dano = rolagem.Total;
 
         // Em acerto crítico, dobra os dados de dano do feitiço
         if (acertoCritico)
         {
-            var rolagemCritica = _motor.RolarExpressao(feitico.DadoEfeito ?? "1d6");
+            var rolagemCritica = conjuradorNecro ? _motor.RolarExpressaoMaxima(feitico.DadoEfeito ?? "1d6") : _motor.RolarExpressao(feitico.DadoEfeito ?? "1d6");
             dano += rolagemCritica.Individuais.Sum();
         }
 
@@ -189,6 +193,11 @@ public class MagiaService
                 dano /= 2;
                 Logar($"🛡 {alvo.Nome} resistiu! {dano} de dano ({feitico.TipoDanoFeitico}).");
                 alvo.ReceberDano(dano, feitico.TipoDanoFeitico ?? TipoDano.Forca);
+        if (feitico.Nome.Contains("Toque Necrótico") && conjurador.EstaVivo)
+        {
+            conjurador.Curar(dano);
+            Logar($"💀 DRENO VITAL! {conjurador.Nome} absorveu {dano} de vida da vítima!");
+        }
                 if (alvo is Personagem pcResistiu && pcResistiu.EstaVivo && dano > 0)
                     TestarConcentracao(pcResistiu, dano);
                 return ResultadoMagia.SalvaguardaPassou;
@@ -198,6 +207,11 @@ public class MagiaService
         Logar($"💥 {alvo.Nome} sofre {dano} de dano ({feitico.TipoDanoFeitico})." +
               $" HP: {alvo.VidaAtual}/{alvo.VidaMaxima}");
         alvo.ReceberDano(dano, feitico.TipoDanoFeitico ?? TipoDano.Forca);
+        if (feitico.Nome.Contains("Toque Necrótico") && conjurador.EstaVivo)
+        {
+            conjurador.Curar(dano);
+            Logar($"💀 DRENO VITAL! {conjurador.Nome} absorveu {dano} de vida da vítima!");
+        }
 
         // Se o alvo for personagem com concentração ativa, testa se manteve
         if (alvo is Personagem pcDano && pcDano.EstaVivo && dano > 0)
@@ -216,7 +230,7 @@ public class MagiaService
     {
         var alvoReal = alvo as Personagem ?? conjurador; // padrão: auto-cura
 
-        var rolagem = _motor.RolarExpressao(feitico.DadoEfeito ?? "1d8");
+        var rolagem = (conjurador.Classe == ClassePersonagem.Necromante) ? _motor.RolarExpressaoMaxima(feitico.DadoEfeito ?? "1d8") : _motor.RolarExpressao(feitico.DadoEfeito ?? "1d8");
         int cura = rolagem.Total;
 
         if (!feitico.EhTruque && feitico.DadoUpcast != null && circuloUsado > feitico.Circulo)

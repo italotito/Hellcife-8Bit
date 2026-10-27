@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization;
 using DungeonVTT.Core.Enums;
@@ -70,7 +70,8 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
                 Classe == ClassePersonagem.Feiticeiro  ||
                 Classe == ClassePersonagem.Clerigo     ||
                 Classe == ClassePersonagem.Druida      ||
-                Classe == ClassePersonagem.Bardo)
+                Classe == ClassePersonagem.Bardo       ||
+                Classe == ClassePersonagem.Necromante)
             {
                 // Usa a tabela oficial de slots por nível
                 var slotsNivel = Calcular.SlotsDeConjurador(Nivel);

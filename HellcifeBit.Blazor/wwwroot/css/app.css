@@ -1007,3 +1007,356 @@ footer {
     flex-wrap: wrap;
     gap: 10px;
 }
+
+/* ── Layout Combate & Barra Lateral Esquerda (Lado do Jogador) ── */
+.combate-wrapper {
+    position: relative;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding-left: 235px;
+    padding-right: 0;
+    transition: padding-left 0.3s ease;
+}
+
+@media (max-width: 1200px) {
+    .combate-wrapper {
+        padding-left: 0;
+    }
+}
+
+.barra-acoes-esquerda,
+.barra-acoes-direita {
+    position: fixed;
+    left: 18px;
+    top: 92px;
+    width: 210px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+    z-index: 1000;
+    background: rgba(14, 14, 18, 0.96);
+    border: 2px solid var(--texto-amarelo);
+    border-radius: 8px;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.9), 0 0 12px rgba(255, 215, 0, 0.25);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    backdrop-filter: blur(4px);
+}
+
+@media (max-width: 1200px) {
+    .barra-acoes-esquerda,
+    .barra-acoes-direita {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 100%;
+        max-width: 500px;
+        margin: 20px auto;
+        max-height: none;
+    }
+}
+
+.barra-acoes-header {
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.3);
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+}
+
+.barra-acoes-header h4 {
+    margin: 0;
+    font-size: 0.65rem;
+    color: var(--texto-amarelo);
+    letter-spacing: 1px;
+}
+
+.barra-acoes-turno {
+    font-size: 0.52rem;
+    color: #fff;
+    margin-top: 2px;
+}
+
+/* ── Ícone do Dado na Barra Lateral Direita ────────────────── */
+.dado-lateral-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px dashed rgba(255, 215, 0, 0.3);
+    margin-bottom: 4px;
+    transition: all 0.3s ease;
+}
+
+.dado-lateral-container.inativo {
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.dado-btn-ativo {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    outline: none;
+    transition: transform 0.2s ease;
+    animation: pulso-dado-ativo 1.5s infinite ease-in-out;
+}
+
+.dado-btn-ativo:hover {
+    transform: scale(1.12);
+}
+
+.dado-btn-ativo img {
+    width: 3.5rem;
+    height: 3.5rem;
+    image-rendering: pixelated;
+}
+
+.dado-btn-inativo {
+    background: transparent;
+    border: none;
+    cursor: not-allowed;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    opacity: 0.35;
+    filter: grayscale(1);
+    outline: none;
+}
+
+.dado-btn-inativo img {
+    width: 3.5rem;
+    height: 3.5rem;
+    image-rendering: pixelated;
+}
+
+@keyframes pulso-dado-ativo {
+    0% {
+        filter: drop-shadow(0 0 6px #ffd700);
+        transform: scale(1);
+    }
+    50% {
+        filter: drop-shadow(0 0 18px #ffd700) drop-shadow(0 0 28px #ff8800);
+        transform: scale(1.08);
+    }
+    100% {
+        filter: drop-shadow(0 0 6px #ffd700);
+        transform: scale(1);
+    }
+}
+
+@keyframes pulso-dado-inimigo {
+    0% {
+        filter: drop-shadow(0 0 8px #ff0044);
+        transform: scale(1);
+    }
+    50% {
+        filter: drop-shadow(0 0 22px #ff0044) drop-shadow(0 0 35px #ff0000);
+        transform: scale(1.08);
+    }
+    100% {
+        filter: drop-shadow(0 0 8px #ff0044);
+        transform: scale(1);
+    }
+}
+
+.dado-label-ativo {
+    font-size: 0.52rem;
+    color: #ffd700;
+    font-weight: bold;
+    margin-top: 4px;
+    text-shadow: 0 0 8px #ffd700;
+    text-align: center;
+    animation: piscar 1.2s infinite;
+}
+
+.dado-label-inativo {
+    font-size: 0.5rem;
+    color: #777;
+    margin-top: 4px;
+    text-align: center;
+}
+
+/* ── Botões de Ação em Bloco Vertical ──────────────────────── */
+.btn-acao-bloco {
+    width: 100%;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    font-size: 0.58rem;
+    line-height: 1.3;
+    border-radius: 4px;
+    box-sizing: border-box;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s ease;
+    white-space: normal;
+}
+
+.btn-acao-bloco.selecionado {
+    border-color: #ffd700 !important;
+    background: rgba(255, 215, 0, 0.2) !important;
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+    color: #ffd700 !important;
+}
+
+/* ── Modal Pop-up de Rolagem de Dados (Jogador e Inimigo) ── */
+.modal-dado-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 3000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(5px);
+}
+
+.modal-dado-card {
+    background: #0f0f13;
+    border: 3px solid #ffd700;
+    border-radius: 10px;
+    padding: 24px 28px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.8);
+    max-width: 440px;
+    width: 90%;
+    position: relative;
+}
+
+.modal-dado-card.inimigo {
+    border-color: #ff0044;
+    box-shadow: 0 0 35px rgba(255, 0, 68, 0.5), inset 0 0 25px rgba(0, 0, 0, 0.9);
+}
+
+.modal-dado-header {
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    padding-bottom: 10px;
+}
+
+.modal-dado-header h3 {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #ffd700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.modal-dado-card.inimigo .modal-dado-header h3 {
+    color: #ff0044;
+}
+
+.modal-dado-detalhe {
+    font-size: 0.62rem;
+    color: #ccc;
+    margin-top: 6px;
+    line-height: 1.3;
+}
+
+.modal-dado-centro {
+    margin: 18px 0;
+    min-height: 110px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-dado-resultado {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #fff;
+    margin-top: 10px;
+    text-shadow: 0 0 10px #ffd700;
+}
+
+.modal-dado-card.inimigo .modal-dado-resultado {
+    text-shadow: 0 0 10px #ff0044;
+}
+
+/* ── Necromancer Personagem Secreto ────────────────────────────── */
+.card-selecao.card-necromante {
+    border-color: #9d4edd !important;
+    background: radial-gradient(circle at top, rgba(157, 78, 221, 0.25), rgba(10, 5, 20, 0.95)) !important;
+    box-shadow: 0 0 15px rgba(157, 78, 221, 0.4);
+}
+
+.card-selecao.card-necromante:hover {
+    border-color: #00ff88 !important;
+    box-shadow: 0 0 25px rgba(0, 255, 136, 0.6), 0 0 10px rgba(157, 78, 221, 0.8) !important;
+}
+
+.card-selecao.card-necromante.selecionado,
+.pulso-necromante {
+    border-color: #00ff88 !important;
+    box-shadow: 0 0 35px rgba(0, 255, 136, 0.7), inset 0 0 20px rgba(157, 78, 221, 0.5) !important;
+    animation: pulso-necro 1.8s ease-in-out infinite !important;
+}
+
+@keyframes pulso-necro {
+    0%, 100% {
+        box-shadow: 0 0 20px rgba(157, 78, 221, 0.6), inset 0 0 15px rgba(0, 255, 136, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 35px rgba(0, 255, 136, 0.8), inset 0 0 25px rgba(157, 78, 221, 0.6);
+    }
+}
+
+.badge-secreto {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: #7209b7;
+    color: #00ff88;
+    font-size: 0.48rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #00ff88;
+    letter-spacing: 1px;
+    animation: piscar 1.2s infinite;
+}
+
+.necromante-alerta-desbloqueio {
+    background: rgba(20, 5, 30, 0.95);
+    border: 2px solid #9d4edd;
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin: 15px auto;
+    max-width: 800px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 0 30px rgba(157, 78, 221, 0.7);
+    animation: slide-in 0.4s ease-out;
+}
+
+.pulso-fim-turno {
+    animation: pulso-verde 1.5s infinite ease-in-out !important;
+}
+
+@keyframes pulso-verde {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(57, 255, 20, 0.4);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 20px rgba(57, 255, 20, 0.9);
+        transform: scale(1.02);
+    }
+}

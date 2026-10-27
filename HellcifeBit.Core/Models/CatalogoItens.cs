@@ -27,6 +27,7 @@ public static class CatalogoItens
             ClassePersonagem.Monge => CriarArmaMonge(nivel),
             ClassePersonagem.Ranger => CriarArmaRanger(nivel),
             ClassePersonagem.Feiticeiro => CriarArmaFeiticeiro(nivel),
+            ClassePersonagem.Necromante => CriarArmaNecromante(nivel),
             _ => CriarArmaGuerreiro(nivel)
         };
     }
@@ -1225,6 +1226,65 @@ public static class CatalogoItens
         _ => CriarArmaFeiticeiro(1)
     };
 
+    private static ItemBase CriarArmaNecromante(int nivel) => nivel switch
+    {
+        1 => new ItemBase
+        {
+            Nome = "Foice de Ossos do Pina",
+            Descricao = "Foice curvada esculpida a partir de ossadas profanadas da Bacia do Pina, envolta em energia necrótica.",
+            Tipo = TipoItem.Arma,
+            DadoDano = "1d10+3",
+            TipoDanoArma = TipoDano.Necrotico,
+            Peso = 2.0m,
+            Preco = 50,
+            ImagemArquivo = "../Armas/Foice_Necromante_Nivel1.png"
+        },
+        2 => new ItemBase
+        {
+            Nome = "Foice Espectral de Santo Amaro",
+            Descricao = "Lâmina gélida que corta entre os mundos dos vivos e dos mortos, drenando o vigor inimigo.",
+            Tipo = TipoItem.Arma,
+            DadoDano = "2d8+4",
+            TipoDanoArma = TipoDano.Necrotico,
+            Peso = 2.2m,
+            Preco = 200,
+            ImagemArquivo = "../Armas/Foice_Necromante_Nivel2.png"
+        },
+        3 => new ItemBase
+        {
+            Nome = "Cajado das Almas do Capibaribe",
+            Descricao = "Cajado de madeira escura com crânio fossilizado que canaliza os lamentos dos afogados.",
+            Tipo = TipoItem.Arma,
+            DadoDano = "2d10+5",
+            TipoDanoArma = TipoDano.Necrotico,
+            Peso = 2.5m,
+            Preco = 800,
+            ImagemArquivo = "../Armas/Foice_Necromante_Nivel3.png"
+        },
+        4 => new ItemBase
+        {
+            Nome = "Foice Ceifadora do Mangue Maldito",
+            Descricao = "Arma cerimonial das profundezas do manguezal oculto, capaz de colher espíritos instantaneamente.",
+            Tipo = TipoItem.Arma,
+            DadoDano = "3d10+6",
+            TipoDanoArma = TipoDano.Necrotico,
+            Peso = 2.5m,
+            Preco = 2500,
+            ImagemArquivo = "../Armas/Foice_Necromante_Nivel4.png"
+        },
+        _ => new ItemBase
+        {
+            Nome = "Ceifador Supremo de Hellcife",
+            Descricao = "A foice lendária do arauto da morte de Hellcife, rasgando o tecido da realidade com poder absoluto.",
+            Tipo = TipoItem.Arma,
+            DadoDano = "4d12+8",
+            TipoDanoArma = TipoDano.Necrotico,
+            Peso = 3.0m,
+            Preco = 10000,
+            ImagemArquivo = "../Armas/Foice_Necromante_Nivel5.png"
+        }
+    };
+
     #endregion
 
     #region Armaduras por Classe e Nível (1 a 10)
@@ -1241,6 +1301,7 @@ public static class CatalogoItens
             ClassePersonagem.Guerreiro or ClassePersonagem.Paladino => CriarArmaduraPesada(nivel),
             ClassePersonagem.Clerigo or ClassePersonagem.Druida => CriarArmaduraMedia(nivel),
             ClassePersonagem.Ladino or ClassePersonagem.Bardo or ClassePersonagem.Ranger or ClassePersonagem.Monge => CriarArmaduraLeve(nivel),
+            ClassePersonagem.Necromante => CriarMantoNecromanteOuArcano(nivel),
             ClassePersonagem.Mago or ClassePersonagem.Feiticeiro => CriarMantoArcano(nivel),
             _ => CriarArmaduraMedia(nivel)
         };
@@ -1286,6 +1347,14 @@ public static class CatalogoItens
             return new ItemBase { Nome = "Traje de Seda Noturna dos Passistas", Descricao = "Tecido encantado que se funde às sombras durante movimentos rápidos.", Tipo = TipoItem.Armadura, BonusCA = 14, LimiteDestreza = null, Peso = 5m, Preco = 1800, ImagemArquivo = "../Armaduras/Armadura-Leve-Nivel-7.png" };
 
         return new ItemBase { Nome = "Manto das Sombras do Marco Zero", Descricao = "Tecido primordial confeccionado com a própria escuridão do Mangue Invertido.", Tipo = TipoItem.Armadura, BonusCA = 15, LimiteDestreza = null, Peso = 4m, Preco = 6000, ImagemArquivo = "../Armaduras/Armadura-Leve-Nivel-10.png" };
+    }
+
+    public static ItemBase CriarMantoNecromanteOuArcano(int nivel)
+    {
+        if (nivel <= 3)
+            return new ItemBase { Nome = "Manto do Senhor das Trevas", Descricao = "Manto sombrio com runas espectrais que pulsam com a energia dos mortos.", Tipo = TipoItem.Armadura, BonusCA = 14, LimiteDestreza = null, Peso = 2.5m, Preco = 100, ImagemArquivo = "../Armaduras/Manto_Necromante_Nivel1.png" };
+        
+        return new ItemBase { Nome = "Vestes Eternas da Morte de Hellcife", Descricao = "Tecido etéreo forjado com as almas perdidas da Bacia do Pina.", Tipo = TipoItem.Armadura, BonusCA = 18, LimiteDestreza = null, Peso = 2m, Preco = 5000, ImagemArquivo = "../Armaduras/Manto_Necromante_Nivel4.png" };
     }
 
     public static ItemBase CriarMantoArcano(int nivel)

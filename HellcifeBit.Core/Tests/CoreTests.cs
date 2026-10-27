@@ -1,4 +1,4 @@
-﻿// DungeonVTT.Core.Tests — rode com: dotnet test
+// DungeonVTT.Core.Tests — rode com: dotnet test
 // Referencia: xunit 2.x
 
 using DungeonVTT.Core;
@@ -984,7 +984,10 @@ public class BugfixSprintTests
         };
 
         // Causa dano massivo que leva o mago a 0 HP
-        combate.ResolverAtaque(monstro, mago, "50d6", bonusAtaque: 99, modificadorDano: 0, TipoDano.Concussao);
+        ResultadoAtaque res;
+        do {
+            res = combate.ResolverAtaque(monstro, mago, "50d6", bonusAtaque: 99, modificadorDano: 0, TipoDano.Concussao);
+        } while (res == ResultadoAtaque.ErroCritico);
 
         Assert.True(mago.EstaMorrendo || mago.EstaMorto);
         Assert.Null(mago.FeiticoConcentracao); // Concentração deve ser quebrada a 0 HP
@@ -1140,5 +1143,53 @@ public class DialogoNpcTests
         };
 
         Assert.Equal("img/sprites/NPC/Cards/Card_DonaMocinhaErvas.png", npc.ImagemCard);
+    }
+
+    [Fact]
+    public void Necromante_CriarBasico_PossuiAtributosEEspoliosDeMestreDasTrevas()
+    {
+        var necro = FichaService.CriarNecromanteBasico("Thanatos");
+        Assert.NotNull(necro);
+        Assert.Equal(ClassePersonagem.Necromante, necro.Classe);
+        Assert.Equal(20, necro.Inteligencia);
+        Assert.Equal(18, necro.Constituicao);
+        Assert.True(necro.VidaMaxima >= 50);
+        Assert.True(necro.SlotsDeMagia[1] >= 4);
+        Assert.NotNull(necro.ArmaEquipada);
+        Assert.Contains("Foice", necro.ArmaEquipada.Base.Nome);
+        Assert.NotNull(necro.ArmaduraEquipada);
+        Assert.Contains("Manto", necro.ArmaduraEquipada.Base.Nome);
+    }
+
+    [Fact]
+    public void Necromante_AtaqueComArma_NuncaErra_EDanoSempreMaximo()
+    {
+        var motor = new MotorRpg();
+        var combate = new CombateService(motor);
+        var necro = FichaService.CriarNecromanteBasico("MestreDasTrevas");
+        var monstro = Monstro.CriarGoblin();
+        monstro.ClasseArmadura = 99;
+
+        var resultado = combate.ResolverAtaque(necro, monstro, "1d10+3", 0, 5, TipoDano.Necrotico);
+
+        Assert.Equal(ResultadoAtaque.AcertoCritico, resultado);
+        Assert.True(monstro.VidaAtual < monstro.VidaMaxima);
+    }
+
+    [Fact]
+    public void Necromante_MagiaDano_NuncaErra_EDanoSempreMaximo()
+    {
+        var motor = new MotorRpg();
+        var magia = new MagiaService(motor);
+        var necro = FichaService.CriarNecromanteBasico("MestreDasTrevas");
+        var monstro = Monstro.CriarEsqueleto();
+        monstro.ClasseArmadura = 99;
+
+        var toque = Feitico.ToqueNecrotico();
+        var hpAntes = monstro.VidaAtual;
+        var resultado = magia.Conjurar(necro, toque, 0, monstro);
+
+        Assert.Equal(ResultadoMagia.Sucesso, resultado);
+        Assert.True(monstro.VidaAtual < hpAntes);
     }
 }

@@ -11,7 +11,8 @@ public enum ClassePersonagem
     Bardo,
     Monge,
     Ranger,
-    Feiticeiro
+    Feiticeiro,
+    Necromante
 }
 
 public enum Raca

@@ -425,6 +425,52 @@ public class FichaService
         return AdicionarItensIniciais(p);
     }
 
+    public static Personagem CriarNecromanteBasico(string nome = "Necromancer")
+    {
+        var p = new Personagem
+        {
+            Nome          = nome,
+            Classe        = ClassePersonagem.Necromante,
+            Raca          = Raca.Tiefling,
+            Alinhamento   = Alinhamento.NeutralMau,
+            Nivel         = 1,
+            Forca         = 14,
+            Destreza      = 16,
+            Constituicao  = 18,
+            Inteligencia  = 20,
+            Sabedoria     = 16,
+            Carisma       = 18,
+            DadoDeVida    = 10,
+            CABase        = 16,
+            Movimento     = 35,
+            UsosHabilidadeEspecial = 3
+        };
+
+        p.ProficienciasSalvaguarda.Add(Atributo.Inteligencia);
+        p.ProficienciasSalvaguarda.Add(Atributo.Constituicao);
+        p.ProficienciasSalvaguarda.Add(Atributo.Sabedoria);
+
+        p.Proficiencias.Add(TipoPericia.Arcanismo);
+        p.Proficiencias.Add(TipoPericia.Historia);
+        p.Proficiencias.Add(TipoPericia.Intimidacao);
+        p.Proficiencias.Add(TipoPericia.Percepcao);
+
+        p.VidaMaximaBonus = 40;
+        p.VidaAtual = p.VidaMaxima;
+        p.SlotsDeVida = p.Nivel;
+
+        p.SlotsDeMagia[1] = 6;
+        p.SlotsDeMagia[2] = 4;
+        p.SlotsDeMagia[3] = 4;
+
+        p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarArmaInicial(p.Classe), Equipado = true });
+        p.AdicionarItem(new ItemInstancia { Base = CatalogoItens.CriarMantoNecromanteOuArcano(1), Equipado = true });
+        p.AdicionarItem(new ItemInstancia { Base = CatalogoItens.CriarPocaoVidaGrande(), Quantidade = 5 });
+        p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarCaldoCanaMutante(), Quantidade = 3 });
+
+        return p;
+    }
+
     private static Personagem AdicionarItensIniciais(Personagem p)
     {
         p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarArmaInicial(p.Classe), Equipado = true });

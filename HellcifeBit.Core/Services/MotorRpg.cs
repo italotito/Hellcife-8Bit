@@ -142,6 +142,58 @@ public class MotorRpg
         return Rolar(faces, qtd, modificador, $"{qtd}d{faces}{(modificador != 0 ? (sinal > 0 ? $"+{modificador}" : $"{modificador}") : "")}");
     }
 
+    /// <summary>
+    /// Interpreta uma expressão como "2d6+3" ou "1d8-1" retornando o valor MÁXIMO possível de cada dado.
+    /// Utilizado pelo Necromancer (personagem de teste onde o dano é sempre máximo).
+    /// </summary>
+    public ResultadoRolagem RolarExpressaoMaxima(string expressao)
+    {
+        expressao = expressao.Trim().ToLowerInvariant().Replace(" ", "");
+
+        int modificador = 0;
+        int sinal = 1;
+
+        int posOp = expressao.IndexOfAny(['+', '-'], 1);
+        if (posOp > 0)
+        {
+            sinal = expressao[posOp] == '+' ? 1 : -1;
+            modificador = sinal * int.Parse(expressao[(posOp + 1)..]);
+            expressao = expressao[..posOp];
+        }
+
+        int posd = expressao.IndexOf('d');
+        if (posd < 0)
+        {
+            int fixo = int.Parse(expressao);
+            var fixoResult = new ResultadoRolagem
+            {
+                Faces = 0, Quantidade = 0, Modificador = modificador,
+                Individuais = [], Total = fixo + modificador,
+                Rotulo = expressao, Timestamp = DateTime.Now
+            };
+            Registrar(fixoResult);
+            return fixoResult;
+        }
+
+        int qtd   = posd > 0 ? int.Parse(expressao[..posd]) : 1;
+        int faces = int.Parse(expressao[(posd + 1)..]);
+
+        var individuais = Enumerable.Repeat(faces, qtd).ToList();
+        var resultado = new ResultadoRolagem
+        {
+            Faces = faces,
+            Quantidade = qtd,
+            Modificador = modificador,
+            Individuais = individuais,
+            Total = individuais.Sum() + modificador,
+            Rotulo = $"{qtd}d{faces}{(modificador != 0 ? (sinal > 0 ? $"+{modificador}" : $"{modificador}") : "")} (MAX)",
+            Timestamp = DateTime.Now
+        };
+
+        Registrar(resultado);
+        return resultado;
+    }
+
     // ── Conjunto de Atributos (criação de personagem) ─────────────────────────
 
     /// <summary>
