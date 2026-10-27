@@ -11,6 +11,8 @@ builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.
 builder.Services.AddBlazoredLocalStorage();
 builder.Services.AddScoped<AuthClientService>();
 builder.Services.AddScoped<MultiplayerService>();
+builder.Services.AddSingleton<DungeonVTT.Core.Services.SaveGameService>();
+builder.Services.AddScoped<SaveStorageService>();
 
 // Estado global do jogo (singleton — persiste entre navegações)
 builder.Services.AddSingleton<EstadoJogo>();

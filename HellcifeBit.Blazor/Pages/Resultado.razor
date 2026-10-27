@@ -1,5 +1,6 @@
 @inject EstadoJogo Estado
 @inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
+@inject HellcifeBit.Blazor.Services.SaveStorageService SaveStorage
 
 @{
     bool vitoria = Estado.Jogadores.Any(j => j.EstaVivo);
@@ -69,11 +70,16 @@
             O Mangue devorou tudo.<br />
             Nenhum galo vai cantar esta manhã.
         </p>
-        <div style="margin-top:30px;">
+        <div style="margin-top:30px; display:flex; flex-direction:column; align-items:center; gap:12px;">
             @if (souHost)
             {
+                <button class="neon-button magic" 
+                        style="border-color:#00ff41; color:#00ff41; box-shadow:0 0 15px rgba(0,255,65,0.4); font-size:0.75rem; padding:10px 20px;"
+                        @onclick="RecarregarUltimoCheckpoint">
+                    ↺ [ RECARREGAR ÚLTIMO CHECKPOINT ]
+                </button>
                 <button class="neon-button" @onclick="JogarNovamente">
-                    [ TENTAR NOVAMENTE ]
+                    [ REINICIAR DO ZERO ]
                 </button>
                 <button class="neon-button danger" @onclick="VoltarMenu">
                     [ MENU PRINCIPAL ]
@@ -108,6 +114,19 @@
     private void AvancarCampanha()
     {
         Estado.AvancarEstagio();
+    }
+
+    private async Task RecarregarUltimoCheckpoint()
+    {
+        var autoSave = await SaveStorage.ObterAutoSaveAsync();
+        if (autoSave != null)
+        {
+            SaveStorage.CarregarEstadoNoJogo(Estado, autoSave);
+        }
+        else
+        {
+            Estado.IniciarCampanha();
+        }
     }
 
     private void JogarNovamente() => Estado.IniciarCampanha();

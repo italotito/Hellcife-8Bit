@@ -1,8 +1,19 @@
 @inherits LayoutComponentBase
+@using HellcifeBit.Blazor.Shared
+@using HellcifeBit.Blazor.Services
 @inject EstadoJogo Estado
+@inject SaveStorageService SaveStorage
 @implements IDisposable
 
 <div style="min-height:100vh;">
+    @* Toast Retrô de Progresso Salvo *@
+    @if (Estado.ExibirAvisoSalvo)
+    {
+        <div class="toast-salvo-retro">
+            💾 @Estado.MensagemSalvo
+        </div>
+    }
+
     @* Mini-header aparece em todas as telas exceto o menu *@
     @if (Estado.Tela != TelaAtiva.Menu)
     {
@@ -10,20 +21,50 @@
                     display:flex;justify-content:space-between;align-items:center;
                     font-size:0.55rem;color:#444;">
             <span style="color:var(--texto-verde);">HELLCIFE 8-BIT</span>
-            <button class="neon-button" style="padding:4px 10px;font-size:0.5rem;margin:0;"
-                    @onclick="VoltarMenu">
-                [ MENU ]
-            </button>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button class="neon-button secondary" style="padding:4px 10px;font-size:0.5rem;margin:0;"
+                        @onclick="AbrirModalSaves">
+                    💾 [ SALVAR / CARREGAR ]
+                </button>
+                <button class="neon-button" style="padding:4px 10px;font-size:0.5rem;margin:0;"
+                        @onclick="VoltarMenu">
+                    [ MENU ]
+                </button>
+            </div>
         </div>
     }
+
     <div style="padding:10px 16px;">
         @Body
     </div>
+
+    <!-- Modal Global de Gerenciador de Saves -->
+    <ModalSaves @bind-Visivel="_exibirModalSaves" AoCarregarSave="StateHasChanged" />
 </div>
 
 @code {
-    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
-    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+    private bool _exibirModalSaves = false;
 
-    private void VoltarMenu() => Estado.IrPara(TelaAtiva.Menu);
+    protected override void OnInitialized()
+    {
+        Estado.OnChange += StateHasChanged;
+        Estado.AoSolicitarAutoSave += ExecutarAutoSaveAsync;
+    }
+
+    public void Dispose()
+    {
+        Estado.OnChange -= StateHasChanged;
+        Estado.AoSolicitarAutoSave -= ExecutarAutoSaveAsync;
+    }
+
+    private async Task ExecutarAutoSaveAsync()
+    {
+        if (Estado.CampanhaAtual != null && Estado.Jogadores.Any())
+        {
+            await SaveStorage.SalvarEstadoJogoAsync(Estado);
+        }
+    }
+
+    private void AbrirModalSaves() => _exibirModalSaves = true;
+    private void VoltarMenu()     => Estado.IrPara(TelaAtiva.Menu);
 }

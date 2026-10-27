@@ -1218,29 +1218,33 @@ footer {
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.85);
+    background: rgba(0, 0, 0, 0.35); /* Transparência suave para manter a arena e personagens visíveis */
     z-index: 3000;
     display: flex;
     justify-content: center;
     align-items: center;
-    backdrop-filter: blur(5px);
+    backdrop-filter: blur(1.5px);
+    -webkit-backdrop-filter: blur(1.5px);
 }
 
 .modal-dado-card {
-    background: #0f0f13;
-    border: 3px solid #ffd700;
-    border-radius: 10px;
-    padding: 24px 28px;
+    background: rgba(12, 12, 18, 0.65); /* Fundo translúcido estilo HUD de vidro */
+    border: 2px solid rgba(255, 215, 0, 0.85);
+    border-radius: 12px;
+    padding: 22px 26px;
     text-align: center;
-    box-shadow: 0 0 30px rgba(255, 215, 0, 0.4), inset 0 0 20px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.3), inset 0 0 15px rgba(255, 215, 0, 0.08);
     max-width: 440px;
     width: 90%;
     position: relative;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 
 .modal-dado-card.inimigo {
-    border-color: #ff0044;
-    box-shadow: 0 0 35px rgba(255, 0, 68, 0.5), inset 0 0 25px rgba(0, 0, 0, 0.9);
+    background: rgba(22, 4, 12, 0.65); /* Fundo translúcido com matiz carmesim */
+    border-color: rgba(255, 0, 68, 0.85);
+    box-shadow: 0 0 30px rgba(255, 0, 68, 0.4), inset 0 0 15px rgba(255, 0, 68, 0.12);
 }
 
 .modal-dado-header {
@@ -1359,4 +1363,78 @@ footer {
         box-shadow: 0 0 20px rgba(57, 255, 20, 0.9);
         transform: scale(1.02);
     }
+}
+
+/* ── Modal de Gerenciamento de Saves e Checkpoints ── */
+.modal-saves-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 4000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-saves-card {
+    background: #0d0d14;
+    border: 2px solid #00ffff;
+    border-radius: 8px;
+    box-shadow: 0 0 35px rgba(0, 255, 255, 0.35), inset 0 0 15px rgba(0, 255, 255, 0.08);
+    max-width: 650px;
+    width: 95%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px;
+    color: #eee;
+}
+
+.save-slot-card {
+    background: rgba(18, 18, 28, 0.9);
+    border: 1px solid #333;
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease-in-out;
+}
+
+.save-slot-card:hover {
+    border-color: #00ffff;
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.2);
+}
+
+.save-slot-card.autosave {
+    border-color: #00ff41;
+    background: rgba(8, 28, 12, 0.85);
+}
+
+.save-slot-card.autosave:hover {
+    box-shadow: 0 0 15px rgba(0, 255, 65, 0.3);
+}
+
+.save-slot-card.vazio {
+    border-style: dashed;
+    border-color: #444;
+    opacity: 0.85;
+}
+
+.toast-salvo-retro {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    background: rgba(5, 25, 10, 0.95);
+    border: 2px solid #00ff41;
+    color: #00ff41;
+    padding: 10px 18px;
+    font-size: 0.65rem;
+    font-family: 'Press Start 2P', monospace;
+    box-shadow: 0 0 20px rgba(0, 255, 65, 0.6);
+    border-radius: 4px;
+    z-index: 5000;
+    animation: slide-in 0.3s ease-out, piscar 2s infinite;
 }

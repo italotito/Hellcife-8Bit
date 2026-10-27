@@ -463,6 +463,13 @@ public class FichaService
         p.SlotsDeMagia[2] = 4;
         p.SlotsDeMagia[3] = 4;
 
+        p.FeiticosConhecidos.Add(Feitico.ToqueNecrotico());
+        p.FeiticosConhecidos.Add(Feitico.RaioDaPodridao());
+        p.FeiticosConhecidos.Add(Feitico.MissilMagico());
+        p.FeiticosPreparados.Add(Feitico.ToqueNecrotico());
+        p.FeiticosPreparados.Add(Feitico.RaioDaPodridao());
+        p.FeiticosPreparados.Add(Feitico.MissilMagico());
+
         p.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarArmaInicial(p.Classe), Equipado = true });
         p.AdicionarItem(new ItemInstancia { Base = CatalogoItens.CriarMantoNecromanteOuArcano(1), Equipado = true });
         p.AdicionarItem(new ItemInstancia { Base = CatalogoItens.CriarPocaoVidaGrande(), Quantidade = 5 });

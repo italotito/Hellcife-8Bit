@@ -331,7 +331,7 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
     public bool EstaMorto
     {
         get => _estaMorto;
-        private set
+        set
         {
             SetField(ref _estaMorto, value);
             OnPropertyChanged(nameof(EstaVivo));
@@ -440,7 +440,7 @@ public class Personagem : INotifyPropertyChanged, ICriatura, ITemAtributos, ITem
         private set => SetField(ref _classeArmadura, value);
     }
 
-    private void RecalcularCA()
+    public void RecalcularCA()
     {
         var armadura = ArmaduraEquipada;
         var capacete = CapaceteEquipado;

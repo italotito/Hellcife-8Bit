@@ -1,5 +1,6 @@
 @inject EstadoJogo Estado
 @inject HellcifeBit.Blazor.Services.MultiplayerService Multiplayer
+@inject HellcifeBit.Blazor.Services.SaveStorageService SaveStorage
 @implements IDisposable
 
 <div style="max-width:1200px;margin:0 auto;">
@@ -94,10 +95,16 @@
                 }
                 @if (souHost)
                 {
-                    <button class="neon-button danger" style="padding:15px 30px;"
-                            @onclick="IniciarEncontroLocal">
-                        [ AVANÇAR PARA A CAMPANHA ]
-                    </button>
+                    <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; align-items:center;">
+                        <button class="neon-button danger" style="padding:14px 28px; font-size:0.75rem;"
+                                @onclick="IniciarEncontroLocal">
+                            [ AVANÇAR PARA A CAMPANHA ⚔️ ]
+                        </button>
+                        <button class="neon-button secondary" style="padding:14px 20px; font-size:0.7rem;"
+                                @onclick="SalvarProgressoManual">
+                            💾 [ SALVAR CHECKPOINT ]
+                        </button>
+                    </div>
                 }
                 else
                 {
@@ -165,6 +172,10 @@
         if (estagioAtual != estagioRenderizado)
         {
             estagioRenderizado = estagioAtual;
+            if (estagioAtual != null)
+            {
+                Estado.DispararAutoSave();
+            }
             if (estagioAtual != null && !string.IsNullOrEmpty(estagioAtual.VideoCutscene))
             {
                 exibindoCutscene = true;
@@ -191,6 +202,11 @@
     {
         exibindoCutscene = false;
         StateHasChanged();
+    }
+
+    private async Task SalvarProgressoManual()
+    {
+        await SaveStorage.SalvarEstadoJogoAsync(Estado);
     }
 
     private void IniciarEncontroLocal()

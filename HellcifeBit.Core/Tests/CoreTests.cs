@@ -1192,4 +1192,84 @@ public class DialogoNpcTests
         Assert.Equal(ResultadoMagia.Sucesso, resultado);
         Assert.True(monstro.VidaAtual < hpAntes);
     }
+
+    [Fact]
+    public void SaveGameService_CriarESerializar_PreservaDadosECampanha()
+    {
+        var service = new SaveGameService();
+        var campanha = CampanhaService.CriarCampanhaHellcife();
+        campanha.MapaAtualIndex = 1;
+        campanha.MapaAtual!.EstagioAtualIndex = 2;
+
+        var guerreiro = FichaService.CriarGuerreiroBasico("Chico Science");
+        guerreiro.GanharXP(2500); // Level 3+
+        var ladino = FichaService.CriarLadinoBasico("Josué de Castro");
+
+        var save = service.CriarSave(campanha, new List<Personagem> { guerreiro, ladino }, "Historia", dadosLancados: 15, rodadasCombate: 4);
+
+        Assert.Equal(1, save.MapaAtualIndex);
+        Assert.Equal(2, save.EstagioAtualIndex);
+        Assert.Equal(2, save.Jogadores.Count);
+        Assert.Equal(15, save.DadosLancados);
+        Assert.Equal(4, save.RodadaCombate);
+        Assert.Contains("Chico Science", save.Subtitulo);
+
+        string json = service.Serializar(save);
+        Assert.False(string.IsNullOrWhiteSpace(json));
+
+        var saveRecuperado = service.Desserializar(json);
+        Assert.NotNull(saveRecuperado);
+        Assert.Equal(save.Id, saveRecuperado!.Id);
+        Assert.Equal(1, saveRecuperado.MapaAtualIndex);
+        Assert.Equal(2, saveRecuperado.EstagioAtualIndex);
+
+        var (campanhaRestaurada, jogadoresRestaurados, tela) = service.CarregarSave(saveRecuperado);
+        Assert.Equal(1, campanhaRestaurada.MapaAtualIndex);
+        Assert.Equal(2, campanhaRestaurada.MapaAtual!.EstagioAtualIndex);
+        Assert.Equal(2, jogadoresRestaurados.Count);
+        Assert.Equal("Chico Science", jogadoresRestaurados[0].Nome);
+        Assert.Equal(guerreiro.Nivel, jogadoresRestaurados[0].Nivel);
+        Assert.Equal(guerreiro.VidaMaxima, jogadoresRestaurados[0].VidaMaxima);
+        Assert.Equal("Historia", tela);
+    }
+
+    [Fact]
+    public void SaveGameService_PreservaInventarioEEquipamentos()
+    {
+        var service = new SaveGameService();
+        var campanha = CampanhaService.CriarCampanhaHellcife();
+        var guerreiro = FichaService.CriarGuerreiroBasico("Caboco Central");
+        
+        var pocao = ItemBase.CriarPocaoVidaGrande();
+        guerreiro.AdicionarItem(pocao, quantidade: 3);
+
+        var save = service.CriarSave(campanha, new List<Personagem> { guerreiro });
+        string json = service.Serializar(save);
+        var saveDesserializado = service.Desserializar(json)!;
+
+        var (_, jogadores, _) = service.CarregarSave(saveDesserializado);
+        var recuperado = jogadores.First();
+
+        Assert.Contains(recuperado.Inventario, i => i.Base.Nome == pocao.Nome && i.Quantidade == 3);
+        Assert.NotNull(recuperado.ArmaEquipada);
+    }
+
+    [Fact]
+    public void SaveGameService_PreservaNecromanteESpells()
+    {
+        var service = new SaveGameService();
+        var campanha = CampanhaService.CriarCampanhaHellcife();
+        var necro = FichaService.CriarNecromanteBasico("Malak");
+
+        var save = service.CriarSave(campanha, new List<Personagem> { necro });
+        string json = service.Serializar(save);
+        var saveDesserializado = service.Desserializar(json)!;
+
+        var (_, jogadores, _) = service.CarregarSave(saveDesserializado);
+        var necroRecuperado = jogadores.First();
+
+        Assert.Equal(ClassePersonagem.Necromante, necroRecuperado.Classe);
+        Assert.Contains(necroRecuperado.FeiticosConhecidos, f => f.Nome == "Toque Necrótico");
+        Assert.Contains(necroRecuperado.Inventario, i => i.Base.Nome.Contains("Foice"));
+    }
 }

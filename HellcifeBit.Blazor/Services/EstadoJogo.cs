@@ -46,6 +46,67 @@ public class EstadoJogo
     public string TextoDialogoAtual { get; private set; } = string.Empty;
     public string? UltimaRecompensaTexto { get; private set; }
 
+    // ── Sistema de Salvamento & Checkpoints ────────────────────────────────────
+    public SaveGameService SaveService { get; } = new();
+    public bool ExibirAvisoSalvo { get; private set; }
+    public string? MensagemSalvo { get; private set; }
+    public event Func<Task>? AoSolicitarAutoSave;
+
+    public void DispararAutoSave()
+    {
+        if (ModoOnline) return; // Saves locais automáticos ocorrem no modo campanha local
+        _ = AoSolicitarAutoSave?.Invoke();
+    }
+
+    public void NotificarSalvo(string mensagem = "PROGRESSO SALVO!")
+    {
+        MensagemSalvo = mensagem;
+        ExibirAvisoSalvo = true;
+        NotificarMudanca();
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(2500);
+            ExibirAvisoSalvo = false;
+            NotificarMudanca();
+        });
+    }
+
+    public SaveGameDto CriarSaveDto()
+    {
+        return SaveService.CriarSave(
+            CampanhaAtual,
+            Jogadores,
+            Tela.ToString(),
+            Motor.Historico.Count,
+            Combate.Rodada,
+            UltimoXPGanho
+        );
+    }
+
+    public void CarregarDeSaveDto(SaveGameDto save)
+    {
+        if (save == null) return;
+        var (campanha, jogadores, telaDestino) = SaveService.CarregarSave(save);
+        CampanhaAtual = campanha;
+        Jogadores.Clear();
+        Jogadores.AddRange(jogadores);
+        Inimigos.Clear();
+        LogCombate.Clear();
+        UltimoXPGanho = save.UltimoXPGanho;
+
+        if (Enum.TryParse<TelaAtiva>(telaDestino, out var tela))
+        {
+            Tela = tela;
+        }
+        else
+        {
+            Tela = TelaAtiva.Historia;
+        }
+
+        AdicionarLog($"💾 [SISTEMA] Progresso restaurado: {save.Titulo} ({save.Subtitulo})!");
+        NotificarMudanca();
+    }
+
     public event Action? OnChange;
     public event Action<DungeonVTT.Core.Models.AcaoCombateDto>? OnAcaoLocal;
     public event Action<string>? OnLogLocal;
@@ -105,6 +166,7 @@ public class EstadoJogo
             }
         }
         FecharModalLevelUp();
+        DispararAutoSave();
     }
 
     // ── Efeitos Visuais de Combate (Opção A) ───────────────────────────────────
@@ -244,6 +306,7 @@ public class EstadoJogo
             OnAcaoLocal?.Invoke(new DungeonVTT.Core.Models.AcaoCombateDto { TipoAcao = DungeonVTT.Core.Models.TipoAcaoCombate.AvancarEstagio });
         }
 
+        DispararAutoSave();
         NotificarMudanca();
     }
 
@@ -486,6 +549,8 @@ public class EstadoJogo
                         ExibirModalLevelUp = true;
                     }
                 }
+
+                DispararAutoSave();
             }
         }
     }
@@ -527,6 +592,7 @@ public class EstadoJogo
             Descanso.DescansoLongo(jogador);
         }
         AdicionarLog("🌅 O grupo descansou. HP e slots restaurados.");
+        DispararAutoSave();
         NotificarMudanca();
     }
 

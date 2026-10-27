@@ -1,5 +1,9 @@
 @page "/"
+@using DungeonVTT.Core.Models
+@using HellcifeBit.Blazor.Shared
+@using HellcifeBit.Blazor.Services
 @inject EstadoJogo Estado
+@inject SaveStorageService SaveStorage
 @implements IDisposable
 
 @if (Estado.Tela == TelaAtiva.Menu)
@@ -18,17 +22,50 @@
                 Um RPG de sobrevivência cheio de mistérios,<br />
                 lendas e assombrações em Recife.
             </p>
-            <button id="btn-entrar" class="neon-button"
-                    style="margin-top:30px;font-size:1rem;padding:16px 28px;"
-                    @onclick="IniciarJogo">
-                [ ENTRAR NO MANGUE ]
-            </button>
-            <br />
-            <button class="neon-button magic"
-                    style="margin-top:15px;font-size:0.8rem;padding:12px 24px;"
-                    @onclick="IrParaLogin">
-                🌐 CAMPANHA ONLINE
-            </button>
+
+            <!-- Card de Continuação de Campanha Salva -->
+            @if (_autoSave != null)
+            {
+                <div style="margin:25px auto 15px auto; max-width:480px; padding:14px 18px; background:rgba(0,255,65,0.08); border:2px solid #00ff41; border-radius:8px; box-shadow:0 0 20px rgba(0,255,65,0.3); text-align:center;">
+                    <div style="font-size:0.65rem; color:#00ff41; font-weight:bold; letter-spacing:1px; margin-bottom:5px;">
+                        ⚡ CHECKPOINT ENCONTRADO
+                    </div>
+                    <div style="font-size:0.85rem; color:#ffd700; font-weight:bold;">
+                        @_autoSave.Titulo
+                    </div>
+                    <div style="font-size:0.62rem; color:#ccc; margin-top:4px;">
+                        @_autoSave.Subtitulo
+                    </div>
+                    <div style="font-size:0.55rem; color:#888; margin-top:2px;">
+                        Salvo em: @_autoSave.DataFormatada
+                    </div>
+                    <button class="neon-button magic"
+                            style="margin-top:12px; font-size:0.85rem; padding:10px 24px; border-color:#00ff41; color:#00ff41; box-shadow:0 0 15px rgba(0,255,65,0.5); width:100%; cursor:pointer;"
+                            @onclick="ContinuarCampanha">
+                        ▶ [ CONTINUAR CAMPANHA ]
+                    </button>
+                </div>
+            }
+
+            <div style="display:flex; flex-direction:column; align-items:center; gap:12px; margin-top:20px;">
+                <button id="btn-entrar" class="neon-button"
+                        style="font-size:0.95rem; padding:14px 28px; width:100%; max-width:380px;"
+                        @onclick="IniciarNovoJogo">
+                    [ NOVO JOGO / SELEÇÃO ]
+                </button>
+
+                <button class="neon-button secondary"
+                        style="font-size:0.75rem; padding:10px 22px; width:100%; max-width:380px;"
+                        @onclick="() => _exibirModalSaves = true">
+                    📂 [ GERENCIADOR DE SAVES ]
+                </button>
+
+                <button class="neon-button magic"
+                        style="font-size:0.8rem; padding:12px 24px; width:100%; max-width:380px;"
+                        @onclick="IrParaLogin">
+                    🌐 CAMPANHA ONLINE
+                </button>
+            </div>
         </section>
 
         <hr class="divisor" />
@@ -47,9 +84,11 @@
         <hr class="divisor" />
 
         <footer style="font-size:0.55rem;color:#333;margin-top:20px;">
-            <p>⚙ ENGINE: D&D 5e | 63 TESTES ✓ | DESENVOLVIDO NO IPSEP, 2026</p>
+            <p>⚙ ENGINE: D&D 5e | SISTEMA DE SAVES & CHECKPOINTS ATIVO ✓ | DESENVOLVIDO NO IPSEP, 2026</p>
         </footer>
     </main>
+
+    <ModalSaves @bind-Visivel="_exibirModalSaves" AoCarregarSave="VerificarSavesAsync" />
 }
 else if (Estado.Tela == TelaAtiva.Selecao)
 {
@@ -85,9 +124,31 @@ else if (Estado.Tela == TelaAtiva.Lobby)
 }
 
 @code {
-    protected override void OnInitialized() => Estado.OnChange += StateHasChanged;
-    public void Dispose()                  => Estado.OnChange -= StateHasChanged;
+    private SaveGameDto? _autoSave;
+    private bool _exibirModalSaves = false;
 
-    private void IniciarJogo() => Estado.IrPara(TelaAtiva.Selecao);
-    private void IrParaLogin() => Estado.IrPara(TelaAtiva.Login);
+    protected override async Task OnInitializedAsync()
+    {
+        Estado.OnChange += StateHasChanged;
+        await VerificarSavesAsync();
+    }
+
+    public void Dispose() => Estado.OnChange -= StateHasChanged;
+
+    private async Task VerificarSavesAsync()
+    {
+        _autoSave = await SaveStorage.ObterAutoSaveAsync();
+        StateHasChanged();
+    }
+
+    private void ContinuarCampanha()
+    {
+        if (_autoSave != null)
+        {
+            SaveStorage.CarregarEstadoNoJogo(Estado, _autoSave);
+        }
+    }
+
+    private void IniciarNovoJogo() => Estado.IrPara(TelaAtiva.Selecao);
+    private void IrParaLogin()     => Estado.IrPara(TelaAtiva.Login);
 }

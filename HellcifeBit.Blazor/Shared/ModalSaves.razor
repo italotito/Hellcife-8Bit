@@ -1,0 +1,343 @@
+@using DungeonVTT.Core.Models
+@using HellcifeBit.Blazor.Services
+@inject EstadoJogo Estado
+@inject SaveStorageService SaveStorage
+@inject IJSRuntime JS
+
+@if (Visivel)
+{
+    <div class="modal-saves-backdrop" @onclick="Fechar">
+        <div class="modal-saves-card" @onclick:stopPropagation>
+            <!-- Header do Modal -->
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #333; padding-bottom:12px; margin-bottom:18px;">
+                <h3 style="margin:0; font-size:0.95rem; color:#00ffff; letter-spacing:1px; display:flex; align-items:center; gap:8px;">
+                    💾 GERENCIADOR DE SAVES & CHECKPOINTS
+                </h3>
+                <button type="button" class="neon-button danger" style="padding:4px 10px; font-size:0.6rem; margin:0;" @onclick="Fechar">
+                    [ X ]
+                </button>
+            </div>
+
+            <!-- Feedback de Ação -->
+            @if (!string.IsNullOrEmpty(_mensagemFeedback))
+            {
+                <div style="padding:8px 12px; margin-bottom:14px; border-radius:4px; font-size:0.65rem; text-align:center; @(_sucessoFeedback ? "background:rgba(0,255,65,0.15); border:1px solid #00ff41; color:#00ff41;" : "background:rgba(255,0,68,0.15); border:1px solid #ff0044; color:#ff0044;")">
+                    @_mensagemFeedback
+                </div>
+            }
+
+            <!-- ── SEÇÃO 1: AUTO-SAVE (CHECKPOINT) ── -->
+            <div style="font-size:0.68rem; color:#00ff41; font-weight:bold; margin-bottom:8px; display:flex; align-items:center; gap:6px;">
+                ⚡ CHECKPOINT AUTOMÁTICO (AUTO-SAVE)
+            </div>
+
+            @if (_autoSave != null)
+            {
+                <div class="save-slot-card autosave">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <div style="font-size:0.75rem; color:#ffd700; font-weight:bold;">
+                                @_autoSave.Titulo
+                            </div>
+                            <div style="font-size:0.6rem; color:#ccc; margin-top:3px;">
+                                👥 @_autoSave.Subtitulo
+                            </div>
+                            <div style="font-size:0.55rem; color:#00ff41; margin-top:4px;">
+                                🕒 Salvo em: @_autoSave.DataFormatada
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="neon-button magic" style="padding:6px 12px; font-size:0.6rem;" @onclick="CarregarAutoSave">
+                                ▶ CARREGAR
+                            </button>
+                            <button type="button" class="neon-button secondary" style="padding:6px 8px; font-size:0.55rem;" @onclick='() => ExportarSave(_autoSave, "auto")'>
+                                📥 EXPORTAR
+                            </button>
+                            <button type="button" class="neon-button danger" style="padding:6px 8px; font-size:0.55rem;" @onclick="ExcluirAutoSave">
+                                🗑️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="save-slot-card vazio">
+                    <p style="margin:0; font-size:0.62rem; color:#777; text-align:center;">
+                        Nenhum checkpoint automático registrado ainda. O jogo salva ao vencer combates, descansar ou subir de nível.
+                    </p>
+                </div>
+            }
+
+            <hr style="border:none; border-top:1px dashed #333; margin:18px 0;" />
+
+            <!-- ── SEÇÃO 2: SLOTS MANUAIS (1, 2, 3) ── -->
+            <div style="font-size:0.68rem; color:#00ffff; font-weight:bold; margin-bottom:8px;">
+                📂 SLOTS DE GRAVAÇÃO MANUAL
+            </div>
+
+            @for (int i = 1; i <= 3; i++)
+            {
+                int slotNum = i;
+                bool temSave = _slots.ContainsKey(slotNum);
+                var save = temSave ? _slots[slotNum] : null;
+
+                <div class="save-slot-card @(temSave ? "" : "vazio")">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                        <div>
+                            <span style="font-size:0.65rem; color:#00ffff; font-weight:bold; margin-right:8px;">[SLOT @slotNum]</span>
+                            @if (temSave && save != null)
+                            {
+                                <span style="font-size:0.7rem; color:#fff; font-weight:bold;">@save.Titulo</span>
+                                <div style="font-size:0.58rem; color:#aaa; margin-top:2px;">
+                                    @save.Subtitulo • @save.DataFormatada
+                                </div>
+                            }
+                            else
+                            {
+                                <span style="font-size:0.62rem; color:#666;">-- SLOT VAZIO --</span>
+                            }
+                        </div>
+
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            @if (temSave && save != null)
+                            {
+                                <button type="button" class="neon-button magic" style="padding:5px 10px; font-size:0.58rem;" @onclick="() => CarregarSlot(slotNum)">
+                                    ▶ CARREGAR
+                                </button>
+                                @if (Estado.CampanhaAtual != null && Estado.Jogadores.Any())
+                                {
+                                    <button type="button" class="neon-button secondary" style="padding:5px 8px; font-size:0.55rem;" @onclick="() => SalvarSlot(slotNum)" title="Sobrescrever com o jogo atual">
+                                        💾 SOBRESCREVER
+                                    </button>
+                                }
+                                <button type="button" class="neon-button secondary" style="padding:5px 8px; font-size:0.55rem;" @onclick="() => ExportarSave(save, slotNum.ToString())">
+                                    📥
+                                </button>
+                                <button type="button" class="neon-button danger" style="padding:5px 8px; font-size:0.55rem;" @onclick="() => ExcluirSlot(slotNum)">
+                                    🗑️
+                                </button>
+                            }
+                            else
+                            {
+                                @if (Estado.CampanhaAtual != null && Estado.Jogadores.Any())
+                                {
+                                    <button type="button" class="neon-button" style="padding:6px 12px; font-size:0.6rem;" @onclick="() => SalvarSlot(slotNum)">
+                                        💾 SALVAR AQUI
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span style="font-size:0.55rem; color:#555;">Inicie uma campanha para salvar</span>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <hr style="border:none; border-top:1px dashed #333; margin:18px 0;" />
+
+            <!-- ── SEÇÃO 3: BACKUP / IMPORTAR / EXPORTAR JSON ── -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <div style="font-size:0.65rem; color:#aaa;">
+                    📦 BACKUP EM ARQUIVO (.JSON):
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    @if (Estado.CampanhaAtual != null && Estado.Jogadores.Any())
+                    {
+                        <button type="button" class="neon-button secondary" style="padding:6px 10px; font-size:0.58rem;" @onclick="ExportarJogoAtual">
+                            📥 BAIXAR SAVE ATUAL (.JSON)
+                        </button>
+                    }
+                    <button type="button" class="neon-button magic" style="padding:6px 10px; font-size:0.58rem;" @onclick="() => _modoImportarTexto = !_modoImportarTexto">
+                        📤 IMPORTAR SAVE (.JSON)
+                    </button>
+                </div>
+            </div>
+
+            @if (_modoImportarTexto)
+            {
+                <div style="margin-top:12px; padding:12px; background:rgba(0,0,0,0.6); border:1px solid #00ffff; border-radius:4px;">
+                    <p style="font-size:0.6rem; color:#00ffff; margin:0 0 6px 0;">
+                        Cole abaixo o conteúdo JSON do save ou carregue um arquivo:
+                    </p>
+                    <textarea @bind="_jsonImportar" rows="4" style="width:100%; background:#111; color:#00ff41; border:1px solid #333; font-family:monospace; font-size:0.6rem; padding:6px; box-sizing:border-box; outline:none; border-radius:3px;" placeholder='{"Id": "...", "Versao": 1, ...}'></textarea>
+                    
+                    <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+                        <InputFile OnChange="CarregarArquivoUpload" style="font-size:0.58rem; color:#aaa;" accept=".json" />
+                        <button type="button" class="neon-button magic" style="padding:6px 14px; font-size:0.6rem;" @onclick="ProcessarImportacaoTexto">
+                            [ RESTAURAR AGORA ]
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <div style="margin-top:20px; text-align:center;">
+                <button type="button" class="neon-button danger" style="padding:8px 24px; font-size:0.68rem;" @onclick="Fechar">
+                    [ FECHAR ]
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Visivel { get; set; }
+    [Parameter] public EventCallback<bool> VisivelChanged { get; set; }
+    [Parameter] public EventCallback AoCarregarSave { get; set; }
+
+    private SaveGameDto? _autoSave;
+    private Dictionary<int, SaveGameDto> _slots = new();
+    private bool _modoImportarTexto = false;
+    private string _jsonImportar = string.Empty;
+    private string? _mensagemFeedback;
+    private bool _sucessoFeedback;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Visivel)
+        {
+            await CarregarDadosSlots();
+        }
+    }
+
+    public async Task AbrirModal()
+    {
+        Visivel = true;
+        await VisivelChanged.InvokeAsync(true);
+        await CarregarDadosSlots();
+        StateHasChanged();
+    }
+
+    private async Task Fechar()
+    {
+        Visivel = false;
+        _mensagemFeedback = null;
+        _modoImportarTexto = false;
+        await VisivelChanged.InvokeAsync(false);
+    }
+
+    private async Task CarregarDadosSlots()
+    {
+        _autoSave = await SaveStorage.ObterAutoSaveAsync();
+        _slots = await SaveStorage.ObterTodosSlotsAsync();
+    }
+
+    private async Task SalvarSlot(int slot)
+    {
+        await SaveStorage.SalvarEstadoJogoAsync(Estado, slot);
+        await CarregarDadosSlots();
+        ExibirFeedback($"Progresso salvo com sucesso no Slot {slot}!", true);
+    }
+
+    private async Task CarregarSlot(int slot)
+    {
+        if (_slots.TryGetValue(slot, out var save))
+        {
+            SaveStorage.CarregarEstadoNoJogo(Estado, save);
+            ExibirFeedback($"Slot {slot} carregado com sucesso!", true);
+            await AoCarregarSave.InvokeAsync();
+            await Fechar();
+        }
+    }
+
+    private async Task CarregarAutoSave()
+    {
+        if (_autoSave != null)
+        {
+            SaveStorage.CarregarEstadoNoJogo(Estado, _autoSave);
+            ExibirFeedback("Checkpoint automático carregado com sucesso!", true);
+            await AoCarregarSave.InvokeAsync();
+            await Fechar();
+        }
+    }
+
+    private async Task ExcluirSlot(int slot)
+    {
+        await SaveStorage.ExcluirSlotAsync(slot);
+        await CarregarDadosSlots();
+        ExibirFeedback($"Slot {slot} excluído.", true);
+    }
+
+    private async Task ExcluirAutoSave()
+    {
+        await SaveStorage.ExcluirAutoSaveAsync();
+        await CarregarDadosSlots();
+        ExibirFeedback("Checkpoint automático excluído.", true);
+    }
+
+    private async Task ExportarSave(SaveGameDto save, string sufixo)
+    {
+        string json = SaveStorage.ExportarJson(save);
+        string nomeArquivo = $"Hellcife8Bit_Save_{sufixo}_{DateTime.Now:yyyyMMdd_HHmm}.json";
+        await BaixarArquivo(nomeArquivo, json);
+        ExibirFeedback($"Arquivo {nomeArquivo} baixado com sucesso!", true);
+    }
+
+    private async Task ExportarJogoAtual()
+    {
+        var save = Estado.CriarSaveDto();
+        string json = SaveStorage.ExportarJson(save);
+        string nomeArquivo = $"Hellcife8Bit_Save_Manual_{DateTime.Now:yyyyMMdd_HHmm}.json";
+        await BaixarArquivo(nomeArquivo, json);
+        ExibirFeedback($"Save do jogo baixado com sucesso!", true);
+    }
+
+    private async Task BaixarArquivo(string nomeArquivo, string conteudo)
+    {
+        try
+        {
+            string script = $"(function() {{ let a = document.createElement('a'); a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent({System.Text.Json.JsonSerializer.Serialize(conteudo)}); a.download = '{nomeArquivo}'; document.body.appendChild(a); a.click(); document.body.removeChild(a); }})()";
+            await JS.InvokeVoidAsync("eval", script);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Erro ao baixar arquivo: {ex.Message}");
+        }
+    }
+
+    private async Task CarregarArquivoUpload(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            using var stream = e.File.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
+            using var reader = new System.IO.StreamReader(stream);
+            _jsonImportar = await reader.ReadToEndAsync();
+            ProcessarImportacaoTexto();
+        }
+        catch (Exception ex)
+        {
+            ExibirFeedback($"Erro ao ler arquivo: {ex.Message}", false);
+        }
+    }
+
+    private async void ProcessarImportacaoTexto()
+    {
+        if (string.IsNullOrWhiteSpace(_jsonImportar))
+        {
+            ExibirFeedback("Cole um JSON válido antes de restaurar.", false);
+            return;
+        }
+
+        var save = SaveStorage.ImportarJson(_jsonImportar);
+        if (save != null && save.Jogadores != null && save.Jogadores.Count > 0)
+        {
+            SaveStorage.CarregarEstadoNoJogo(Estado, save);
+            ExibirFeedback("Save importado e aplicado com sucesso!", true);
+            await AoCarregarSave.InvokeAsync();
+            await Fechar();
+        }
+        else
+        {
+            ExibirFeedback("Arquivo de save inválido ou incompatível.", false);
+        }
+    }
+
+    private void ExibirFeedback(string msg, bool sucesso)
+    {
+        _mensagemFeedback = msg;
+        _sucessoFeedback = sucesso;
+        StateHasChanged();
+    }
+}
