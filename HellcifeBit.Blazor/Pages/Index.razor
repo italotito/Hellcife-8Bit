@@ -4,6 +4,7 @@
 @using HellcifeBit.Blazor.Services
 @inject EstadoJogo Estado
 @inject SaveStorageService SaveStorage
+@inject NavigationManager Nav
 @implements IDisposable
 
 @if (Estado.Tela == TelaAtiva.Menu)
@@ -64,6 +65,12 @@
                         style="font-size:0.8rem; padding:12px 24px; width:100%; max-width:380px;"
                         @onclick="IrParaLogin">
                     🌐 CAMPANHA ONLINE
+                </button>
+
+                <button class="neon-button danger"
+                        style="font-size:0.75rem; padding:10px 22px; width:100%; max-width:380px; border-color:#ff0044; color:#ff0044; box-shadow:0 0 12px rgba(255,0,68,0.4);"
+                        @onclick="IrParaPainelGM">
+                    👁️ [ PAINEL DO MESTRE (GM) ]
                 </button>
             </div>
         </section>
@@ -151,4 +158,5 @@ else if (Estado.Tela == TelaAtiva.Lobby)
 
     private void IniciarNovoJogo() => Estado.IrPara(TelaAtiva.Selecao);
     private void IrParaLogin()     => Estado.IrPara(TelaAtiva.Login);
+    private void IrParaPainelGM()  => Nav.NavigateTo("/gm");
 }

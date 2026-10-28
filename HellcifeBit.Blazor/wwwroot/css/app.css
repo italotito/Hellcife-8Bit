@@ -1438,3 +1438,99 @@ footer {
     z-index: 5000;
     animation: slide-in 0.3s ease-out, piscar 2s infinite;
 }
+
+/* ── Estilos do Painel do GM (Seletor de Mapas e Estágios) ── */
+.gm-seletor-container {
+    background: rgba(15, 10, 25, 0.9);
+    border: 2px solid #ff0044;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 25px;
+    box-shadow: 0 0 25px rgba(255, 0, 68, 0.25);
+}
+
+.gm-mapas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.gm-mapa-btn {
+    background: rgba(25, 15, 35, 0.85);
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+.gm-mapa-btn:hover {
+    border-color: #ffd700;
+    transform: translateY(-2px);
+    box-shadow: 0 0 12px rgba(255, 215, 0, 0.3);
+}
+
+.gm-mapa-btn.ativo {
+    border: 2px solid #ffd700;
+    background: rgba(45, 25, 60, 0.95);
+    box-shadow: 0 0 16px rgba(255, 215, 0, 0.5);
+}
+
+.gm-estagios-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.gm-estagio-card {
+    background: rgba(18, 18, 28, 0.9);
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    display: flex;
+    flex-direction: column;
+}
+
+.gm-estagio-card:hover {
+    border-color: #00ffff;
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.3);
+}
+
+.gm-estagio-card.ativo {
+    border: 2px solid #00ffff;
+    background: rgba(15, 30, 45, 0.95);
+    box-shadow: 0 0 18px rgba(0, 255, 255, 0.5);
+}
+
+.gm-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.5rem;
+    font-weight: bold;
+    margin-right: 4px;
+    margin-bottom: 4px;
+}
+
+.gm-badge.npc {
+    background: rgba(0, 255, 255, 0.2);
+    border: 1px solid #00ffff;
+    color: #00ffff;
+}
+
+.gm-badge.monstro {
+    background: rgba(255, 0, 68, 0.2);
+    border: 1px solid #ff0044;
+    color: #ff0044;
+}
+
+.gm-badge.video {
+    background: rgba(255, 215, 0, 0.2);
+    border: 1px solid #ffd700;
+    color: #ffd700;
+}

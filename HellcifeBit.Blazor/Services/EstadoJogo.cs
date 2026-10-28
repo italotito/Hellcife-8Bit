@@ -281,6 +281,54 @@ public class EstadoJogo
         NotificarMudanca();
     }
 
+    /// <summary>
+    /// Inicia a campanha em um mapa e estágio específicos selecionados pelo Mestre (GM).
+    /// </summary>
+    public void IniciarCampanhaNoEstagio(int mapaIndex, int estagioIndex = 0, List<Personagem>? grupoCustomizado = null, bool diretoNoCombate = false)
+    {
+        ModoOnline = false;
+        CampanhaAtual = CampanhaService.CriarCampanhaHellcife();
+
+        if (CampanhaAtual.Mapas.Count > 0)
+        {
+            CampanhaAtual.MapaAtualIndex = Math.Clamp(mapaIndex, 0, CampanhaAtual.Mapas.Count - 1);
+            if (CampanhaAtual.MapaAtual != null && CampanhaAtual.MapaAtual.Estagios.Count > 0)
+            {
+                CampanhaAtual.MapaAtual.EstagioAtualIndex = Math.Clamp(estagioIndex, 0, CampanhaAtual.MapaAtual.Estagios.Count - 1);
+            }
+        }
+
+        if (grupoCustomizado != null && grupoCustomizado.Count > 0)
+        {
+            Jogadores.Clear();
+            Jogadores.AddRange(grupoCustomizado);
+        }
+        else if (!Jogadores.Any())
+        {
+            int nivelSugerido = Math.Max(1, mapaIndex + 1);
+            var necro = FichaService.CriarNecromanteBasico("Mestre GM (Necromancer)");
+            necro.Nivel = Math.Min(10, nivelSugerido);
+            var guerreiro = FichaService.CriarGuerreiroBasico("Guardião GM");
+            guerreiro.Nivel = Math.Min(10, nivelSugerido);
+
+            Jogadores.Clear();
+            Jogadores.Add(necro);
+            Jogadores.Add(guerreiro);
+        }
+
+        DispararAutoSave();
+
+        if (diretoNoCombate)
+        {
+            IniciarEncontro();
+        }
+        else
+        {
+            Tela = TelaAtiva.Historia;
+            NotificarMudanca();
+        }
+    }
+
     public void AvancarEstagio()
     {
         if (CampanhaAtual?.MapaAtual == null) return;

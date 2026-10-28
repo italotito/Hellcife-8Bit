@@ -138,3 +138,25 @@ Foram adicionados novos testes unitários em [`HellcifeBit.Core/Tests/CoreTests.
 3. `SaveGameService_PreservaNecromanteESpells`: Valida a compatibilidade com a nova classe secreta Necromante, seus feitiços e equipamentos.
 
 **Resultado dos Testes**: 99 testes aprovados (100% de sucesso).
+
+---
+
+## 7. Painel do Mestre (GM) & Seletor de Mapas / Estágios
+
+Para testes ágeis de balanceamento e escolha livre do ponto de partida da campanha pelo GM:
+* **Acesso**:
+  * Disponível em `/gm` com atalhos em `Index.razor`, `Lobby.razor` e no mini-header permanente de `MainLayout.razor` (`👁️ [ GM ]`).
+  * Desbloqueio direto por senha mestre (`hellcife2026`) ou autenticação JWT de Mestre.
+* **Seletor de Mapas**:
+  * Navegação entre os 6 Mapas oficiais (Ipsep, Ibura, Araçá, Afogados, Cais Estelita, Museu de Arte).
+* **Seletor de Estágios**:
+  * Visualização de miniaturas de imagem, lore de cada estágio, NPCs presentes e lista de monstros previstos.
+* **Seleção de Grupo para Teste**:
+  * *Grupo Supremo do Mestre*: Necromante (Nv. 5) + Guerreiro (Nv. 5) totalmente equipados.
+  * *Grupo Adaptado*: Aventureiros automaticamente escalados ao nível recomendado daquele mapa.
+  * *Manter Grupo Atual*: Preserva os heróis já carregados em memória.
+* **Ações de Início**:
+  * `[ INICIAR CAMPANHA NESTE ESTÁGIO ]`: Navega para a história da fase e gera um auto-save imediatamente.
+  * `[ PULAR HISTÓRIA E IR DIRETO AO COMBATE ]`: Entra direto na arena de batalha do estágio selecionado.
+  * `[ SALVAR COMO CHECKPOINT ]`: Atualiza o save padrão para que o botão 'Continuar Campanha' no menu aponte para essa fase.
+

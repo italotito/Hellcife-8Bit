@@ -246,4 +246,4 @@ C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\D
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\HellcifeBit.Server.genruntimeconfig.cache
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\ref\HellcifeBit.Server.dll
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\c8e213j614-smhi4zdcvb.gz
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\xb79i7qyaj-anrazfwgxv.gz
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Server\obj\Debug\net9.0\compressed\xb79i7qyaj-2loqv8ejnn.gz

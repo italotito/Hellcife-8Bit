@@ -59,8 +59,11 @@ else if (Multiplayer.SalaAtual == null)
             </div>
         </div>
 
-        <div style="margin-top: 30px;">
-            <button class="neon-button danger" style="padding: 5px 10px; font-size: 0.55rem;" @onclick="VoltarMenu">
+        <div style="margin-top: 30px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button class="neon-button danger" style="padding: 6px 14px; font-size: 0.58rem; border-color:#ff0044; color:#ff0044;" @onclick='() => Nav.NavigateTo("/gm")'>
+                👁️ [ PAINEL DO MESTRE (GM) ]
+            </button>
+            <button class="neon-button danger" style="padding: 6px 14px; font-size: 0.58rem;" @onclick="VoltarMenu">
                 [ VOLTAR AO MENU ]
             </button>
         </div>

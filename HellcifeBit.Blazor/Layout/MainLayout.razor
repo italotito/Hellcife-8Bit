@@ -3,6 +3,7 @@
 @using HellcifeBit.Blazor.Services
 @inject EstadoJogo Estado
 @inject SaveStorageService SaveStorage
+@inject NavigationManager Nav
 @implements IDisposable
 
 <div style="min-height:100vh;">
@@ -22,6 +23,10 @@
                     font-size:0.55rem;color:#444;">
             <span style="color:var(--texto-verde);">HELLCIFE 8-BIT</span>
             <div style="display:flex; gap:8px; align-items:center;">
+                <button class="neon-button danger" style="padding:4px 8px;font-size:0.5rem;margin:0; border-color:#ff0044; color:#ff0044;"
+                        @onclick='() => Nav.NavigateTo("/gm")' title="Acessar o Painel do Mestre Supremo">
+                    👁️ [ GM ]
+                </button>
                 <button class="neon-button secondary" style="padding:4px 10px;font-size:0.5rem;margin:0;"
                         @onclick="AbrirModalSaves">
                     💾 [ SALVAR / CARREGAR ]
