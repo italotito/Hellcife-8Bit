@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using DungeonVTT.Core.Models;
 using DungeonVTT.Core.Enums;
 
@@ -258,7 +258,7 @@ public class CampanhaService
             Nome        = "Área 1: O Labirinto da Névoa Alucinógena",
             Descricao   = "A névoa tóxica ciano e roxa obscurece o caminho e confunde a percepção da party. " +
                           "As árvores de mangue parecem se mover quando ninguém está olhando e sussurros desorientadores ecoam entre as raízes.",
-            ImagemFundo = "/img/mapas/Mapa_Boqueirao_Invertido.png",
+            ImagemFundo = "/img/mapas/Mapa_LagoaAraca_Invertido.png",
             VideoCutscene = "img/mapas/Cenas/mp_.mp4",
             Npcs = new List<Npc>
             {
@@ -284,7 +284,7 @@ public class CampanhaService
             Nome        = "Área 2: A Encruzilhada - O Resgate de Lyra",
             Descricao   = "Após navegar pelas curvas do labirinto vivo, a névoa se dissipa por um breve instante. " +
                           "Lyra, uma Elfa da Floresta com vestes de folhas luminescentes, está cercada por saqueadores corrompidos pela lama!",
-            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            ImagemFundo = "/img/mapas/Mapa_LagoaAraca_Invertido.png",
             Npcs = new List<Npc>
             {
                 new Npc
@@ -310,7 +310,7 @@ public class CampanhaService
             Nome        = "Área 3: O Oásis dos Druidas (Ponto Seguro)",
             Descricao   = "Um santuário livre do nevoeiro tóxico, iluminado por reflexos vibrantes de verde-esmeralda e azul-cristalino. " +
                           "Aqui os heróis podem descansar, purificar suas mentes e receber os ensinamentos dos mestres do mangue.",
-            ImagemFundo = "/img/mapas/Mapa_Sudene_Dia.png",
+            ImagemFundo = "/img/mapas/Mapa_LagoaAraca_Oasis.png",
             Npcs = new List<Npc>
             {
                 new Npc
@@ -354,7 +354,7 @@ public class CampanhaService
             Nome        = "Área 4: As Profundezas da Floresta de Mangue",
             Descricao   = "As copas colossais das árvores mutantes cobrem completamente o céu. " +
                           "A terra estremece com os passos pesados de autômatos de pedra e sapos gigantescos que espreitam nos charcos venenosos.",
-            ImagemFundo = "/img/mapas/Mapa_MarcoZero_Invertido2.png",
+            ImagemFundo = "/img/mapas/Mapa_LagoaAraca_Invertido.png",
             Npcs = new List<Npc>
             {
                 new Npc
@@ -379,7 +379,7 @@ public class CampanhaService
             Nome          = "Área 5: O Coração de Lodo - O Núcleo do Delírio",
             Descricao     = "No centro da Lagoa, uma massa monumental de raízes negras e lama fluorescente pulsa como um coração enfermo. " +
                             "O Guardião do Coração de Lodo emerge da crosta salobra para defender a semente da infecção dimensional!",
-            ImagemFundo   = "/img/mapas/Mapa_AvenidaRecife_Invertido.png",
+            ImagemFundo   = "/img/mapas/Mapa_LagoaAraca_Coracao.png",
             VideoCutscene = "img/mapas/Cenas/AvenidaRecife-Boss.mp4",
             Npcs = new List<Npc>
             {
@@ -435,7 +435,7 @@ public class CampanhaService
             Nome        = "Área 1: A Estação de Metrô Submersa",
             Descricao   = "A Linha Centro do Metrô virou um canal subterrâneo de lama e detritos. " +
                           "Vagões enferrujados descarrilaram e passageiros infectados vagam pelos trilhos com água pela cintura.",
-            ImagemFundo = "/img/mapas/Mapa_IburadeBaixo_Invertido1.png",
+            ImagemFundo = "/img/mapas/Mapa_Afogados_MetroSubmerso.png",
             Npcs = new List<Npc>
             {
                 new Npc
@@ -460,7 +460,7 @@ public class CampanhaService
             Nome        = "Área 2: O Mercado Público de Afogados",
             Descricao   = "As históricas bancas de vísceras, ervas e peixes estão debaixo d'água. " +
                           "Peixeiros mutantes brandem facões enferrujados e crustáceos vorazes emboscam quem tenta atravessar os corredores inundados.",
-            ImagemFundo = "/img/mapas/Mapa_Boqueirao_Invertido.png",
+            ImagemFundo = "/img/mapas/Mapa_Afogados_Mercado_Invertido.png",
             Npcs = new List<Npc>
             {
                 new Npc
@@ -512,7 +512,7 @@ public class CampanhaService
             Nome          = "Área 3: A Ponte de Ferro do Rio Tejipió",
             Descricao     = "A antiga estrutura de ferro geme sob a pressão da cheia violenta. " +
                             "Das profundezas do rio barrento surge o Leviatã do Tejipió - uma serpente mutante colossal com dentes pontiagudos de arraia!",
-            ImagemFundo   = "/img/mapas/Mapa_Sudene_Invertido.png",
+            ImagemFundo   = "/img/mapas/Mapa_Afogados_PonteTejipio.png",
             VideoCutscene = "img/mapas/Cenas/f_b_c_d_e_f_e_c_bmp_.mp4",
             Npcs = new List<Npc>
             {
@@ -564,7 +564,7 @@ public class CampanhaService
             Nome        = "Área 4: O Terreiro da Estação Velha",
             Descricao   = "Uma elevação de terra firme preservada pelas tochas de azeite de dendê e o som firme dos atabaques. " +
                           "A água escura não consegue invadir este solo sagrado de acolhimento e refazimento.",
-            ImagemFundo = "/img/mapas/Mapa_Sudene_Dia.png",
+            ImagemFundo = "/img/mapas/Mapa_Afogados_Terreiro.png",
             Npcs = new List<Npc>
             {
                 new Npc
@@ -648,7 +648,7 @@ public class CampanhaService
             Descricao     = "No paredão de concreto onde as águas da cheia encontram o vórtice do Mangue Invertido, " +
                             "o Hidro-Colosso de Afogados ruge com a força de cem marés. " +
                             "A Fita K7 Secreta do Galo da Madrugada pulsa no seu núcleo biomecânico!",
-            ImagemFundo   = "/img/mapas/Mapa_MarcoZero_InvertidoFull.png",
+            ImagemFundo   = "/img/mapas/Mapa_Afogados_Comportas.png",
             VideoCutscene = "img/mapas/Cenas/Anime_essa_imagem_mantendo_o.mp4",
             Npcs = new List<Npc>
             {
@@ -725,7 +725,7 @@ public class CampanhaService
             Nome        = "Área 2: Labirinto dos Containers",
             Descricao   = "Containers marítimos empilhados em alturas impossíveis formam um labirinto opressivo de metal enferrujado. " +
                           "Um caranguejo titânico blindado com chapas de navio rasteja pelo topo das pilhas.",
-            ImagemFundo = "/img/mapas/Mapa_MarcoZero_Invertido2.png",
+            ImagemFundo = "/img/mapas/Mapa_CaisEstelita_Containers.png",
             Npcs = new List<Npc>
             {
                 new Npc
@@ -879,7 +879,7 @@ public class CampanhaService
             Nome        = "Área 2: Galeria do Frevo Invertido",
             Descricao   = "O salão nobre de assoalho encerado reverbera metais tocando um frevo acelerado e invertido. " +
                           "Passistas espectrais com sombrinhas de aço pontiagudas executam saltos mortais acrobáticos no ar.",
-            ImagemFundo = "/img/mapas/Mapa_Boqueirao_Invertido.png",
+            ImagemFundo = "/img/mapas/Mapa_MuseuNordeste_Frevo.png",
             Npcs = new List<Npc>
             {
                 new Npc
