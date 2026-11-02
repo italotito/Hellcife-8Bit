@@ -1,7 +1,7 @@
 {
   "mainAssemblyName": "HellcifeBit.Blazor",
   "resources": {
-    "hash": "sha256-MXDz182Zm1hDX4puaG9s8vwZGIlrsSNipW8rHGBQeJw=",
+    "hash": "sha256-M7KDZ0IsZ0QCDWOFaBv23VwLK7/ktKDN0ng0Oq7lF+U=",
     "jsModuleNative": {
       "dotnet.native.js": "sha256-9NoXeVUo4WNrEqrjAp/y3Yc8NmDcymQkzMGOIbIpGio="
     },
@@ -232,12 +232,12 @@
       "mscorlib.wasm": "sha256-YI5F+NHcYCSuCGvvp5vyTL2orAoMlXo4ep5foTyMfeg=",
       "netstandard.wasm": "sha256-jVzOxH5q4FYYDM01Qwoa/2MjK7CwbDVo6rPFjrBorII=",
       "System.Private.CoreLib.wasm": "sha256-d+N5gZbidgB9OgmPuYn1T6BQWHjajGzz+AvKnZJ+zmA=",
-      "Hellcifebit.Core.wasm": "sha256-oalapZQDbxkygJJj8BojzeOVrvB8Em3TGAvVafdt3bg=",
-      "HellcifeBit.Blazor.wasm": "sha256-f+1hzT5J0JkfX2RVg79OhjKpOiBpxXqHE/OWrr75gzM="
+      "Hellcifebit.Core.wasm": "sha256-h2M1Q2XAoxBLu17lOKyKzxkyO2swGVe3wHp7Ha7hFtA=",
+      "HellcifeBit.Blazor.wasm": "sha256-GkMO/9Tbo9EXU3WKYJDrPhw7TsIA1gpwx9zoDvTeUvg="
     },
     "pdb": {
-      "Hellcifebit.Core.pdb": "sha256-UGstRF5zx+rZAF/+fDZZLbhAkbARvcjEMGZeTkBQgvk=",
-      "HellcifeBit.Blazor.pdb": "sha256-HqP3gPPP1muqJIBJVcRag+IEK45u5G5o65Azp3DlU3k="
+      "Hellcifebit.Core.pdb": "sha256-cIHSILg9FBzHySXfFN93b5YbHI3rMAU/5sBqC6XOAqA=",
+      "HellcifeBit.Blazor.pdb": "sha256-NfeVl9QFUFQbb7ic7O67ijF8/Msx/h3SEsA6PzFr/Zw="
     },
     "satelliteResources": {
       "cs": {
