@@ -293,4 +293,4 @@ C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Deb
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\bin\Debug\net8.0\zh-Hant\Microsoft.VisualStudio.TestPlatform.Common.resources.dll
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\obj\Debug\net8.0\Hellcifebit.Core.genruntimeconfig.cache
 C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\obj\Debug\net8.0\ref\Hellcifebit.Core.dll
-C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\obj\Debug\net8.0\Hellcife.41A010A3.Up2Date
+C:\Users\Italo Rodrigues\Documents\GitHub\Hellcife-8Bit\HellcifeBit.Core\obj\Debug\net8.0\Hellcife.41B17443.Up2Date

@@ -10,12 +10,12 @@
 using System;
 using System.Reflection;
 
-[assembly: System.Reflection.AssemblyCompanyAttribute("Hellcifebit.Core")]
+[assembly: System.Reflection.AssemblyCompanyAttribute("HellcifeBit.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bf796d5e74107ca976a39b7c125da99e082948c3")]
-[assembly: System.Reflection.AssemblyProductAttribute("Hellcifebit.Core")]
-[assembly: System.Reflection.AssemblyTitleAttribute("Hellcifebit.Core")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e61b4e4819c3271521f48233b4f61225d8b5ac12")]
+[assembly: System.Reflection.AssemblyProductAttribute("HellcifeBit.Core")]
+[assembly: System.Reflection.AssemblyTitleAttribute("HellcifeBit.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
 
 // Gerado pela classe WriteCodeFragment do MSBuild.
