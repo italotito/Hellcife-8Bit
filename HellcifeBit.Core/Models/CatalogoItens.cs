@@ -45,7 +45,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Cortante,
             Peso = 3.0m,
             Preco = 15,
-            ImagemArquivo = "../Armas/EspadaGuerreiro-nivel-1.png"
+            ImagemArquivo = "../Armas/Guerreiro-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -166,7 +166,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Concussao,
             Peso = 2.0m,
             Preco = 15,
-            ImagemArquivo = "../Armas/CajadoMago-nivel-1.png"
+            ImagemArquivo = "../Armas/Mago-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -281,7 +281,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Perfurante,
             Peso = 1.0m,
             Preco = 10,
-            ImagemArquivo = "../Armas/Adaga-nivel-1.png"
+            ImagemArquivo = "../Armas/Ladino-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -396,7 +396,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Concussao,
             Peso = 3.5m,
             Preco = 15,
-            ImagemArquivo = "../Armas/Maca-nivel-1.png"
+            ImagemArquivo = "../Armas/Clerigo-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -513,7 +513,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Cortante,
             Peso = 3.0m,
             Preco = 15,
-            ImagemArquivo = "../Armas/EspadaPaladino-nivel-1.png"
+            ImagemArquivo = "../Armas/Paladino-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -632,7 +632,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Concussao,
             Peso = 2.5m,
             Preco = 15,
-            ImagemArquivo = "../Armas/CajadoDruida-nivel-1.png"
+            ImagemArquivo = "../Armas/Druida-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -747,7 +747,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Concussao,
             Peso = 1.0m,
             Preco = 15,
-            ImagemArquivo = "../Armas/Flauta-nivel-1.png"
+            ImagemArquivo = "../Armas/Bardo-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -862,7 +862,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Concussao,
             Peso = 2.0m,
             Preco = 10,
-            ImagemArquivo = "../Armas/Bastao-nivel-1.png"
+            ImagemArquivo = "../Armas/Monge-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -980,7 +980,7 @@ public static class CatalogoItens
             AlcanceLongo = 320,
             Peso = 2.0m,
             Preco = 15,
-            ImagemArquivo = "../Armas/Arco-nivel-1.png"
+            ImagemArquivo = "../Armas/Ranger-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -1122,7 +1122,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Concussao,
             Peso = 1.5m,
             Preco = 15,
-            ImagemArquivo = "../Armas/TomoArcano-nivel-1.png"
+            ImagemArquivo = "../Armas/Feiticeiro-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
@@ -1237,7 +1237,7 @@ public static class CatalogoItens
             TipoDanoArma = TipoDano.Necrotico,
             Peso = 2.0m,
             Preco = 50,
-            ImagemArquivo = "../Armas/Foice_Necromante_Nivel1.png"
+            ImagemArquivo = "../Armas/Necromante-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
