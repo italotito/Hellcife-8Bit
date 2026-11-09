@@ -1,0 +1,1090 @@
+@using DungeonVTT.Core.Models
+@using HellcifeBit.Blazor.Services
+@inject EstadoJogo Estado
+@implements IDisposable
+
+@if (ModoEmbutido || Estado.ExibirMesaDomino)
+{
+    <div class="@(ModoEmbutido ? "domino-embutido-wrapper" : "domino-modal-backdrop")">
+        <div class="domino-mesa-container" @onclick:stopPropagation="true">
+
+            <!-- Cabeçalho da Mesa e Placar de Quedas (6 Vitórias / Buchuda) -->
+            <div class="domino-top-header">
+                <div class="domino-title-block">
+                    <span class="domino-badge-modo">🎲 MANO A MANO (1v1) • META: 6 VITÓRIAS (BUCHUDA)</span>
+                    <h3>MESA DE DOMINÓ DA CASA DO FLYER — QUEDA #@Domino.QuedaAtual</h3>
+                </div>
+
+                <div class="domino-header-actions">
+                    <button class="neon-button secondary" style="font-size:0.52rem; padding:4px 10px;"
+                            title="Reiniciar partida do zero"
+                            @onclick="ReiniciarPartidaCompleta">
+                        🔄 [ NOVA PARTIDA ]
+                    </button>
+                    @if (!ModoEmbutido)
+                    {
+                        <button class="neon-button danger" style="font-size:0.55rem; padding:4px 12px;"
+                                @onclick="Estado.FecharMesaDomino">
+                            ✕ [ SAIR DA MESA ]
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Placar Mano a Mano: Líder da Campanha vs Seu Aderbal -->
+            <div class="domino-scoreboard">
+                <!-- Jogador (Líder) -->
+                <div class="domino-player-card @(Domino.VezDoJogador && !Domino.QuedaEncerrada ? "turno-ativo" : "")">
+                    <div class="domino-avatar-wrap">
+                        @if (Estado.Jogador1 != null)
+                        {
+                            var classeLider = Estado.Jogador1.Classe.ToString().ToLower();
+                            var spriteLider = Estado.Jogador1.Nivel >= 4 ? $"img/sprites/{classeLider}_nivel4.png" : $"img/sprites/{classeLider}.png";
+                            <img src="@spriteLider" alt="@Domino.NomeLider" class="domino-avatar-img" onerror="this.style.display='none';" />
+                        }
+                    </div>
+                    <div class="domino-player-info">
+                        <div class="domino-player-name" style="color:#39ff14;">
+                            👤 @Domino.NomeLider.ToUpper() <span style="font-size:0.48rem; color:#aaa;">(LÍDER)</span>
+                        </div>
+                        <div class="domino-quedas-row">
+                            <span class="domino-quedas-label">VITÓRIAS: @Domino.VitoriasJogador/@Domino.MetaVitorias</span>
+                            <div class="domino-stars">
+                                @for (int i = 0; i < Domino.MetaVitorias; i++)
+                                {
+                                    <span class="domino-star @(i < Domino.VitoriasJogador ? "ativa-verde" : "")">★</span>
+                                }
+                            </div>
+                        </div>
+                        <div style="font-size:0.5rem; color:#bbb;">
+                            Pedras na mão: <strong>@Domino.MaoJogador.Count</strong> (Soma: @Domino.MaoJogador.Sum(p => p.Soma))
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VS / Dorme Info -->
+                <div class="domino-vs-center">
+                    <div class="domino-placar-numeros">
+                        <span style="color:#39ff14;">@Domino.VitoriasJogador</span>
+                        <span style="color:#888; font-size:0.8rem; margin:0 6px;">X</span>
+                        <span style="color:#00ffff;">@Domino.VitoriasBot</span>
+                    </div>
+                    <div class="domino-dorme-counter">
+                        🦴 DORME: <strong>@Domino.Dorme.Count</strong>
+                    </div>
+                </div>
+
+                <!-- Seu Aderbal (NPC Bot) -->
+                <div class="domino-player-card bot @(!Domino.VezDoJogador && !Domino.QuedaEncerrada ? "turno-ativo-bot" : "")">
+                    <div class="domino-avatar-wrap bot">
+                        <img src="img/sprites/NPC/SeuAderbal.png" alt="Seu Aderbal" class="domino-avatar-img" onerror="this.style.display='none';" />
+                    </div>
+                    <div class="domino-player-info">
+                        <div class="domino-player-name" style="color:#00ffff;">
+                            🧓 SEU ADERBAL <span style="font-size:0.48rem; color:#aaa;">(MESTRE DO IBURA)</span>
+                        </div>
+                        <div class="domino-quedas-row">
+                            <span class="domino-quedas-label">VITÓRIAS: @Domino.VitoriasBot/@Domino.MetaVitorias</span>
+                            <div class="domino-stars">
+                                @for (int i = 0; i < Domino.MetaVitorias; i++)
+                                {
+                                    <span class="domino-star @(i < Domino.VitoriasBot ? "ativa-ciano" : "")">★</span>
+                                }
+                            </div>
+                        </div>
+                        <div style="font-size:0.5rem; color:#bbb;">
+                            Pedras na mão: <strong>@Domino.MaoBot.Count</strong>
+                            @if (Domino.QuedaEncerrada)
+                            {
+                                <span>(Soma: @Domino.MaoBot.Sum(p => p.Soma))</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fala do Seu Aderbal + Mão do Bot -->
+            <div class="domino-bot-zone">
+                <div class="domino-fala-aderbal">
+                    <span style="color:#00ffff; font-weight:bold;">💬 Seu Aderbal:</span>
+                    <span style="font-style:italic; color:#fff;">"@Domino.FalaSeuAderbal"</span>
+                </div>
+
+                <div class="domino-mao-bot-row">
+                    <span class="domino-mao-bot-label">MÃO DE SEU ADERBAL (@Domino.MaoBot.Count):</span>
+                    <div class="domino-mao-bot-tiles">
+                        @foreach (var pedraBot in Domino.MaoBot)
+                        {
+                            @if (Domino.QuedaEncerrada)
+                            {
+                                <!-- Mostra as pedras de Seu Aderbal ao final da queda -->
+                                <div class="domino-tile-mini revelada" title="@pedraBot.Texto">
+                                    <span>@pedraBot.LadoA</span>
+                                    <span class="domino-mini-sep">|</span>
+                                    <span>@pedraBot.LadoB</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="domino-tile-back" title="Pedra oculta de Seu Aderbal">
+                                    <div class="domino-tile-back-inner"></div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabuleiro / Feltro Verde da Mesa de Dominó -->
+            <div class="domino-feltro-mesa">
+                @if (Domino.Mesa.Count > 0)
+                {
+                    <div class="domino-pontas-indicador">
+                        <div class="ponta-badge esquerda">
+                            ⬅ PONTA ESQUERDA: <strong>[@Domino.PontaEsquerda]</strong>
+                        </div>
+                        <div style="font-size:0.52rem; color:#a7f3d0;">
+                            @Domino.Mesa.Count PEDRA(S) NA MESA
+                        </div>
+                        <div class="ponta-badge direita">
+                            PONTA DIREITA: <strong>[@Domino.PontaDireita]</strong> ➡
+                        </div>
+                    </div>
+
+                    <div class="domino-mesa-chain">
+                        @for (int idx = 0; idx < Domino.Mesa.Count; idx++)
+                        {
+                            var pm = Domino.Mesa[idx];
+                            bool ehPrimeira = idx == 0;
+                            bool ehUltima = idx == Domino.Mesa.Count - 1;
+                            string classeDestaque = (ehPrimeira && ehUltima) ? "ponta-ambas" :
+                                                    ehPrimeira ? "ponta-esq-highlight" :
+                                                    ehUltima ? "ponta-dir-highlight" : "";
+
+                            <div class="domino-mesa-pedra @(pm.EhBucha ? "bucha-vertical" : "normal-horizontal") @classeDestaque @(pm.JogadaPeloJogador ? "jogada-player" : "jogada-bot")"
+                                 title="@($"{pm.TextoMesa} ({(pm.JogadaPeloJogador ? Domino.NomeLider : "Seu Aderbal")})")">
+                                <div class="domino-half">
+                                    @RenderizarPontos(pm.LadoEsquerdo)
+                                </div>
+                                <div class="domino-divider"></div>
+                                <div class="domino-half">
+                                    @RenderizarPontos(pm.LadoDireito)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div style="text-align:center; padding:30px; color:#a7f3d0; font-size:0.65rem;">
+                        🁣 A mesa está vazia. Selecione uma pedra para abrir a queda!
+                    </div>
+                }
+            </div>
+
+            <!-- Barra de Status / Escolha de Ponta / Ações do Dorme -->
+            <div class="domino-status-bar">
+                <div class="domino-status-msg">
+                    @if (_botPensando)
+                    {
+                        <span style="color:#00ffff; animation:piscar 1s infinite;">🤔 Seu Aderbal está analisando a mesa...</span>
+                    }
+                    else
+                    {
+                        <span>@Domino.MensagemStatus</span>
+                    }
+                </div>
+
+                <!-- Se a pedra selecionada encaixa nas duas pontas diferentes, pede escolha ao jogador -->
+                @if (_pedraSelecionadaDuplaPonta != null && Domino.VezDoJogador && !Domino.QuedaEncerrada)
+                {
+                    <div class="domino-escolha-ponta-box">
+                        <span style="color:#ffd700; font-size:0.58rem; font-weight:bold;">
+                            🎯 A pedra @_pedraSelecionadaDuplaPonta.Texto encaixa nos dois lados! Onde deseja jogar?
+                        </span>
+                        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:6px;">
+                            <button class="neon-button magic" style="padding:6px 14px; font-size:0.56rem; border-color:#ffd700; color:#ffd700;"
+                                    @onclick="() => ConfirmarJogadaNaPonta(_pedraSelecionadaDuplaPonta, true)">
+                                [ ⬅ JOGAR NA ESQUERDA (@Domino.PontaEsquerda) ]
+                            </button>
+                            <button class="neon-button magic" style="padding:6px 14px; font-size:0.56rem; border-color:#00ffff; color:#00ffff;"
+                                    @onclick="() => ConfirmarJogadaNaPonta(_pedraSelecionadaDuplaPonta, false)">
+                                [ JOGAR NA DIREITA (@Domino.PontaDireita) ➡ ]
+                            </button>
+                            <button class="neon-button danger" style="padding:6px 10px; font-size:0.52rem;"
+                                    @onclick="() => _pedraSelecionadaDuplaPonta = null">
+                                [ ✖ CANCELAR ]
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <!-- Botões de Dorme (Cemitério) e Passar a Vez -->
+                @if (Domino.VezDoJogador && !Domino.QuedaEncerrada && !_botPensando)
+                {
+                    bool temJogada = Domino.JogadorTemJogadaValida();
+                    <div class="domino-dorme-actions">
+                        @if (!temJogada && Domino.Dorme.Count > 0)
+                        {
+                            <button class="neon-button warning-pulse" style="padding:8px 18px; font-size:0.62rem;"
+                                    @onclick="ComprarDoDorme">
+                                🦴 [ PUXAR PEDRA DO DORME (@Domino.Dorme.Count RESTANTES) ]
+                            </button>
+                        }
+                        else if (Domino.Dorme.Count > 0)
+                        {
+                            <button class="neon-button secondary" style="padding:5px 12px; font-size:0.52rem;"
+                                    title="Você já tem pedra compatível na mão, mas pode puxar do dorme se quiser"
+                                    @onclick="ComprarDoDorme">
+                                🦴 [ PUXAR DO DORME (@Domino.Dorme.Count) ]
+                            </button>
+                        }
+
+                        @if (!temJogada && Domino.Dorme.Count == 0)
+                        {
+                            <button class="neon-button danger warning-pulse" style="padding:8px 18px; font-size:0.62rem;"
+                                    @onclick="PassarVez">
+                                ⏭ [ PASSAR A VEZ ("TOQUEI!" — DORME VAZIO) ]
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Banner de Fim de Queda ou Fim de Partida (Buchuda / 6 Vitórias) -->
+            @if (Domino.QuedaEncerrada)
+            {
+                <div class="domino-resultado-banner @(Domino.PartidaEncerrada ? "partida-final" : "queda-final")">
+                    @if (!Domino.PartidaEncerrada)
+                    {
+                        <h4 style="color:#ffd700; margin:0 0 8px 0; font-size:0.75rem;">
+                            🔔 FIM DA QUEDA #@Domino.QuedaAtual — VENCEDOR: @(Domino.VencedorQueda?.ToUpper() ?? "EMPATE")
+                        </h4>
+                        <p style="color:#ddd; font-size:0.58rem; margin:0 0 12px 0;">
+                            @Domino.MensagemStatus
+                        </p>
+                        <button class="neon-button" style="padding:10px 24px; font-size:0.65rem;"
+                                @onclick="IniciarProximaQueda">
+                            [ ▶ DISTRIBUIR PEDRAS DA QUEDA #@(Domino.QuedaAtual + 1) ]
+                        </button>
+                    }
+                    else
+                    {
+                        bool playerVenceu = Domino.VencedorPartida == Domino.NomeLider;
+                        <h3 style="color:@(playerVenceu ? "#39ff14" : "#ff4444"); margin:0 0 8px 0; font-size:0.85rem;">
+                            @if (playerVenceu)
+                            {
+                                @(Domino.EhBuchuda
+                                    ? $"🏆 VITÓRIA DE BUCHUDA INVICTA ({Domino.VitoriasJogador}x0) CONTRA SEU ADERBAL!"
+                                    : $"🏆 VITÓRIA NA PARTIDA ({Domino.VitoriasJogador}x{Domino.VitoriasBot}) CONTRA SEU ADERBAL!")
+                            }
+                            else
+                            {
+                                @($"💀 SEU ADERBAL VENCEU A PARTIDA ({Domino.VitoriasBot}x{Domino.VitoriasJogador})!")
+                            }
+                        </h3>
+
+                        @if (playerVenceu && Estado.UltimasRecompensasDomino.Count > 0)
+                        {
+                            <div class="domino-recompensas-box">
+                                <div style="color:#ffd700; font-size:0.62rem; font-weight:bold; margin-bottom:6px;">
+                                    🎁 RECOMPENSAS DE MESTRE DO DOMINÓ ENTREGUES AO GRUPO:
+                                </div>
+                                <ul class="domino-recompensas-lista">
+                                    @foreach (var itemTxt in Estado.UltimasRecompensasDomino)
+                                    {
+                                        <li>@itemTxt</li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+
+                        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:12px;">
+                            @if (playerVenceu)
+                            {
+                                <button class="neon-button" style="padding:10px 22px; font-size:0.65rem;"
+                                        @onclick="AvancarParaProximaArea">
+                                    [ ▶ SEGUIR VIAGEM (PRÓXIMA ÁREA: GRUTA DO MANGUE) ⚔️ ]
+                                </button>
+                            }
+                            <button class="neon-button secondary" style="padding:10px 18px; font-size:0.6rem;"
+                                    @onclick="ReiniciarPartidaCompleta">
+                                [ 🔄 JOGAR NOVA PARTIDA DE DOMINÓ ]
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Mão do Jogador (Líder da Campanha) -->
+            <div class="domino-mao-jogador-section">
+                <div class="domino-mao-header">
+                    <span>🖐️ SUA MÃO — @Domino.NomeLider.ToUpper() (@Domino.MaoJogador.Count PEDRAS)</span>
+                    <span style="font-size:0.5rem; color:#aaa;">
+                        @(Domino.VezDoJogador && !Domino.QuedaEncerrada
+                            ? "Clique em uma pedra destacada em verde para jogar na mesa"
+                            : "Aguarde a sua vez...")
+                    </span>
+                </div>
+
+                <div class="domino-mao-jogador-grid">
+                    @foreach (var pedra in Domino.MaoJogador)
+                    {
+                        bool podeJogar = Domino.VezDoJogador && !Domino.QuedaEncerrada && !_botPensando && Domino.PodeJogarPedra(pedra);
+                        bool selecionada = _pedraSelecionadaDuplaPonta == pedra;
+
+                        <button type="button"
+                                class="domino-tile-player @(podeJogar ? "jogavel" : "bloqueada") @(selecionada ? "selecionada" : "")"
+                                disabled="@(!podeJogar)"
+                                title="@(podeJogar ? $"Jogar pedra {pedra.Texto}" : $"Pedra {pedra.Texto} não encaixa nas pontas [{Domino.PontaEsquerda}] ou [{Domino.PontaDireita}]")"
+                                @onclick="() => AoClicarPedraJogador(pedra)">
+                            <div class="domino-half">
+                                @RenderizarPontos(pedra.LadoA)
+                            </div>
+                            <div class="domino-divider"></div>
+                            <div class="domino-half">
+                                @RenderizarPontos(pedra.LadoB)
+                            </div>
+                            <div class="domino-tile-caption">@pedra.LadoA | @pedra.LadoB</div>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Histórico Resumido de Lances da Queda -->
+            @if (Domino.HistoricoQueda.Count > 0)
+            {
+                <div class="domino-historico-box">
+                    <div style="font-size:0.5rem; color:#00ffff; margin-bottom:4px; font-weight:bold;">📜 LANCES DA QUEDA #@Domino.QuedaAtual:</div>
+                    <div class="domino-historico-scroll">
+                        @foreach (var lance in Domino.HistoricoQueda.AsEnumerable().Reverse().Take(8))
+                        {
+                            <div style="font-size:0.48rem; color:#ccc; line-height:1.4;">• @lance</div>
+                        }
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+}
+
+<style>
+    .domino-modal-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.88);
+        backdrop-filter: blur(5px);
+        z-index: 10005;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 16px;
+        overflow-y: auto;
+    }
+
+    .domino-embutido-wrapper {
+        width: 100%;
+        margin: 14px 0;
+    }
+
+    .domino-mesa-container {
+        width: 100%;
+        max-width: 1020px;
+        background: linear-gradient(180deg, #101418 0%, #0a0d10 100%);
+        border: 2px solid #00ffff;
+        box-shadow: 0 0 25px rgba(0, 255, 255, 0.25), inset 0 0 30px rgba(0, 0, 0, 0.8);
+        border-radius: 10px;
+        padding: 16px;
+        color: #fff;
+    }
+
+    .domino-top-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-bottom: 1px solid rgba(0, 255, 255, 0.25);
+        padding-bottom: 10px;
+        margin-bottom: 12px;
+    }
+
+    .domino-badge-modo {
+        display: inline-block;
+        font-size: 0.48rem;
+        color: #ffd700;
+        background: rgba(255, 215, 0, 0.12);
+        border: 1px solid rgba(255, 215, 0, 0.4);
+        padding: 2px 8px;
+        border-radius: 4px;
+        margin-bottom: 4px;
+    }
+
+    .domino-title-block h3 {
+        margin: 0;
+        font-size: 0.78rem;
+        color: #00ffff;
+        text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+    }
+
+    .domino-header-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+    /* Placar */
+    .domino-scoreboard {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    @@media (max-width: 720px) {
+        .domino-scoreboard {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .domino-player-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(20, 28, 34, 0.85);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 8px 12px;
+        transition: all 0.2s ease;
+    }
+
+    .domino-player-card.turno-ativo {
+        border-color: #39ff14;
+        box-shadow: 0 0 12px rgba(57, 255, 20, 0.35);
+    }
+
+    .domino-player-card.turno-ativo-bot {
+        border-color: #00ffff;
+        box-shadow: 0 0 12px rgba(0, 255, 255, 0.35);
+    }
+
+    .domino-avatar-wrap {
+        width: 48px;
+        height: 48px;
+        border-radius: 6px;
+        border: 1px solid #39ff14;
+        background: #050505;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .domino-avatar-wrap.bot {
+        border-color: #00ffff;
+    }
+
+    .domino-avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        image-rendering: pixelated;
+    }
+
+    .domino-player-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .domino-player-name {
+        font-size: 0.6rem;
+        font-weight: bold;
+    }
+
+    .domino-quedas-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .domino-quedas-label {
+        font-size: 0.5rem;
+        color: #e2e8f0;
+    }
+
+    .domino-stars {
+        display: flex;
+        gap: 3px;
+    }
+
+    .domino-star {
+        font-size: 0.7rem;
+        color: #334155;
+    }
+
+    .domino-star.ativa-verde {
+        color: #39ff14;
+        text-shadow: 0 0 6px #39ff14;
+    }
+
+    .domino-star.ativa-ciano {
+        color: #00ffff;
+        text-shadow: 0 0 6px #00ffff;
+    }
+
+    .domino-vs-center {
+        text-align: center;
+        padding: 4px 10px;
+    }
+
+    .domino-placar-numeros {
+        font-size: 1.15rem;
+        font-weight: bold;
+        letter-spacing: 1px;
+    }
+
+    .domino-dorme-counter {
+        font-size: 0.52rem;
+        color: #ffd700;
+        background: rgba(255, 215, 0, 0.1);
+        border: 1px solid rgba(255, 215, 0, 0.35);
+        border-radius: 4px;
+        padding: 3px 8px;
+        margin-top: 4px;
+    }
+
+    /* Bot Zone */
+    .domino-bot-zone {
+        background: rgba(0, 255, 255, 0.04);
+        border: 1px solid rgba(0, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 8px 12px;
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .domino-fala-aderbal {
+        font-size: 0.58rem;
+        line-height: 1.4;
+    }
+
+    .domino-mao-bot-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .domino-mao-bot-label {
+        font-size: 0.48rem;
+        color: #94a3b8;
+    }
+
+    .domino-mao-bot-tiles {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+    }
+
+    .domino-tile-back {
+        width: 22px;
+        height: 36px;
+        background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 100%);
+        border: 2px solid #1e293b;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+
+    .domino-tile-back-inner {
+        width: 14px;
+        height: 28px;
+        border: 1px dashed #64748b;
+        border-radius: 2px;
+        background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 2px, #cbd5e1 2px, #cbd5e1 4px);
+    }
+
+    .domino-tile-mini.revelada {
+        padding: 3px 6px;
+        background: #fef9c3;
+        color: #0f172a;
+        border: 1px solid #ca8a04;
+        border-radius: 4px;
+        font-size: 0.52rem;
+        font-weight: bold;
+    }
+
+    /* Feltro Verde da Mesa */
+    .domino-feltro-mesa {
+        background: radial-gradient(circle at center, #0e4f2f 0%, #062c19 85%, #041d10 100%);
+        border: 4px solid #5c3a21;
+        box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85), 0 4px 12px rgba(0, 0, 0, 0.6);
+        border-radius: 10px;
+        padding: 12px 14px;
+        min-height: 150px;
+        margin-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .domino-pontas-indicador {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.18);
+    }
+
+    .ponta-badge {
+        font-size: 0.54rem;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: rgba(0, 0, 0, 0.55);
+    }
+
+    .ponta-badge.esquerda {
+        color: #ffd700;
+        border: 1px solid #ffd700;
+    }
+
+    .ponta-badge.direita {
+        color: #00ffff;
+        border: 1px solid #00ffff;
+    }
+
+    .domino-mesa-chain {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 10px 4px;
+    }
+
+    /* Pedras na Mesa */
+    .domino-mesa-pedra {
+        background: linear-gradient(180deg, #fffbeb 0%, #f1f5f9 100%);
+        border: 2px solid #1e293b;
+        border-radius: 6px;
+        box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3px;
+        position: relative;
+        transition: transform 0.15s ease;
+    }
+
+    .domino-mesa-pedra.normal-horizontal {
+        flex-direction: row;
+        width: 68px;
+        height: 36px;
+    }
+
+    .domino-mesa-pedra.bucha-vertical {
+        flex-direction: column;
+        width: 36px;
+        height: 68px;
+    }
+
+    .domino-mesa-pedra.ponta-esq-highlight {
+        border-color: #ffd700;
+        box-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+    }
+
+    .domino-mesa-pedra.ponta-dir-highlight {
+        border-color: #00ffff;
+        box-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+    }
+
+    .domino-mesa-pedra.ponta-ambas {
+        border-color: #39ff14;
+        box-shadow: 0 0 12px rgba(57, 255, 20, 0.85);
+    }
+
+    .domino-half {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        place-items: center;
+        padding: 2px;
+    }
+
+    .domino-mesa-pedra.normal-horizontal .domino-divider {
+        width: 2px;
+        height: 82%;
+        background: #334155;
+        margin: 0 2px;
+    }
+
+    .domino-mesa-pedra.bucha-vertical .domino-divider {
+        height: 2px;
+        width: 82%;
+        background: #334155;
+        margin: 2px 0;
+    }
+
+    /* Pontos (Pips) das Pedras */
+    .pip {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #0f172a;
+        box-shadow: inset 0 1px 1px rgba(255,255,255,0.3);
+    }
+
+    .pip-1 { background: #dc2626; }
+    .pip-2 { background: #16a34a; }
+    .pip-3 { background: #2563eb; }
+    .pip-4 { background: #9333ea; }
+    .pip-5 { background: #ea580c; }
+    .pip-6 { background: #0f172a; }
+
+    /* Status & Dorme Bar */
+    .domino-status-bar {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 10px 14px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .domino-status-msg {
+        font-size: 0.6rem;
+        color: #f8fafc;
+        line-height: 1.4;
+    }
+
+    .domino-escolha-ponta-box {
+        margin-top: 8px;
+        padding: 8px;
+        background: rgba(255, 215, 0, 0.08);
+        border: 1px dashed #ffd700;
+        border-radius: 6px;
+    }
+
+    .domino-dorme-actions {
+        margin-top: 8px;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .warning-pulse {
+        animation: piscar 1.3s infinite;
+    }
+
+    /* Resultado Queda / Partida */
+    .domino-resultado-banner {
+        border-radius: 8px;
+        padding: 14px;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .domino-resultado-banner.queda-final {
+        background: rgba(255, 215, 0, 0.1);
+        border: 1px solid #ffd700;
+    }
+
+    .domino-resultado-banner.partida-final {
+        background: rgba(57, 255, 20, 0.1);
+        border: 2px solid #39ff14;
+        box-shadow: 0 0 20px rgba(57, 255, 20, 0.25);
+    }
+
+    .domino-recompensas-box {
+        background: rgba(0, 0, 0, 0.65);
+        border: 1px solid #ffd700;
+        border-radius: 6px;
+        padding: 10px 14px;
+        margin: 10px auto;
+        max-width: 780px;
+        text-align: left;
+    }
+
+    .domino-recompensas-lista {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 0.55rem;
+        color: #e2e8f0;
+        line-height: 1.6;
+    }
+
+    /* Mão do Jogador */
+    .domino-mao-jogador-section {
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+    }
+
+    .domino-mao-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 0.56rem;
+        color: #39ff14;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .domino-mao-jogador-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+    }
+
+    .domino-tile-player {
+        width: 48px;
+        height: 92px;
+        background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+        border: 2px solid #475569;
+        border-radius: 7px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 3px;
+        cursor: pointer;
+        transition: all 0.16s ease;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.6);
+    }
+
+    .domino-tile-player .domino-divider {
+        width: 85%;
+        height: 2px;
+        background: #334155;
+    }
+
+    .domino-tile-caption {
+        font-size: 0.44rem;
+        color: #334155;
+        font-weight: bold;
+    }
+
+    .domino-tile-player.jogavel {
+        border-color: #39ff14;
+        box-shadow: 0 0 12px rgba(57, 255, 20, 0.55);
+    }
+
+    .domino-tile-player.jogavel:hover {
+        transform: translateY(-6px) scale(1.04);
+        box-shadow: 0 6px 16px rgba(57, 255, 20, 0.85);
+    }
+
+    .domino-tile-player.selecionada {
+        border-color: #ffd700;
+        box-shadow: 0 0 16px #ffd700;
+        transform: translateY(-6px);
+    }
+
+    .domino-tile-player.bloqueada {
+        opacity: 0.48;
+        cursor: not-allowed;
+        filter: grayscale(35%);
+    }
+
+    /* Histórico */
+    .domino-historico-box {
+        background: rgba(0, 0, 0, 0.5);
+        border: 1px solid #1e293b;
+        border-radius: 6px;
+        padding: 6px 10px;
+    }
+
+    .domino-historico-scroll {
+        max-height: 75px;
+        overflow-y: auto;
+    }
+</style>
+
+@code {
+    [Parameter] public bool ModoEmbutido { get; set; } = false;
+
+    private PartidaDomino Domino => Estado.Domino;
+    private PedraDomino? _pedraSelecionadaDuplaPonta;
+    private bool _botPensando = false;
+
+    protected override void OnInitialized()
+    {
+        Estado.OnChange += AoMudarEstado;
+
+        if (Domino.MaoJogador.Count == 0 && Domino.Mesa.Count == 0)
+        {
+            Domino.IniciarNovaPartida(Estado.Jogador1?.Nome ?? "Líder da Campanha", metaVitorias: 6);
+        }
+
+        VerificarTurnoAutomaticoBot();
+    }
+
+    public void Dispose()
+    {
+        Estado.OnChange -= AoMudarEstado;
+    }
+
+    private void AoMudarEstado()
+    {
+        VerificarTurnoAutomaticoBot();
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void VerificarTurnoAutomaticoBot()
+    {
+        if (!Domino.QuedaEncerrada && !Domino.VezDoJogador && !_botPensando)
+        {
+            _ = ExecutarTurnoBotComDelayAsync();
+        }
+    }
+
+    private void AoClicarPedraJogador(PedraDomino pedra)
+    {
+        if (!Domino.VezDoJogador || Domino.QuedaEncerrada || _botPensando) return;
+        if (!Domino.PodeJogarPedra(pedra)) return;
+
+        // Se a pedra cabe tanto na esquerda quanto na direita (e as pontas têm números diferentes),
+        // permite ao jogador escolher em qual ponta encaixar
+        if (Domino.RequerEscolhaDePonta(pedra))
+        {
+            _pedraSelecionadaDuplaPonta = pedra;
+            StateHasChanged();
+            return;
+        }
+
+        var (cabeEsq, _) = Domino.ObterPontasPossiveis(pedra);
+        ConfirmarJogadaNaPonta(pedra, jogarNaEsquerda: cabeEsq);
+    }
+
+    private void ConfirmarJogadaNaPonta(PedraDomino pedra, bool jogarNaEsquerda)
+    {
+        _pedraSelecionadaDuplaPonta = null;
+        bool jogou = Domino.JogarPedraJogador(pedra, jogarNaEsquerda);
+        if (jogou)
+        {
+            VerificarPremiacaoSePartidaEncerrada();
+            StateHasChanged();
+            VerificarTurnoAutomaticoBot();
+        }
+    }
+
+    private void ComprarDoDorme()
+    {
+        if (!Domino.VezDoJogador || Domino.QuedaEncerrada || _botPensando) return;
+        _pedraSelecionadaDuplaPonta = null;
+        Domino.ComprarDoDormeJogador();
+        StateHasChanged();
+    }
+
+    private void PassarVez()
+    {
+        if (!Domino.VezDoJogador || Domino.QuedaEncerrada || _botPensando) return;
+        _pedraSelecionadaDuplaPonta = null;
+        if (Domino.PassarVezJogador())
+        {
+            VerificarPremiacaoSePartidaEncerrada();
+            StateHasChanged();
+            VerificarTurnoAutomaticoBot();
+        }
+    }
+
+    private async Task ExecutarTurnoBotComDelayAsync()
+    {
+        if (_botPensando || Domino.QuedaEncerrada || Domino.VezDoJogador) return;
+        _botPensando = true;
+        await InvokeAsync(StateHasChanged);
+
+        await Task.Delay(700);
+
+        if (!Domino.QuedaEncerrada && !Domino.VezDoJogador)
+        {
+            Domino.ExecutarTurnoBot();
+            VerificarPremiacaoSePartidaEncerrada();
+        }
+
+        _botPensando = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void VerificarPremiacaoSePartidaEncerrada()
+    {
+        if (Domino.PartidaEncerrada && Domino.VencedorPartida == Domino.NomeLider && !Domino.RecompensaEntregue)
+        {
+            Estado.EntregarRecompensasDomino();
+        }
+    }
+
+    private void IniciarProximaQueda()
+    {
+        _pedraSelecionadaDuplaPonta = null;
+        Domino.IniciarNovaQueda();
+        StateHasChanged();
+        VerificarTurnoAutomaticoBot();
+    }
+
+    private void ReiniciarPartidaCompleta()
+    {
+        _pedraSelecionadaDuplaPonta = null;
+        Estado.AbrirMesaDomino(reiniciarPartida: true);
+        VerificarTurnoAutomaticoBot();
+    }
+
+    private void AvancarParaProximaArea()
+    {
+        Estado.FecharMesaDomino();
+        Estado.AvancarEstagio();
+    }
+
+    /// <summary>
+    /// Renderiza os pontos (pips 0..6) de uma metade da pedra de dominó em uma grade 3x3.
+    /// </summary>
+    private RenderFragment RenderizarPontos(int valor) => __builder =>
+    {
+        // Posições ativas na grade 3x3 (índices 0 a 8):
+        // 0 1 2
+        // 3 4 5
+        // 6 7 8
+        bool[] ativos = valor switch
+        {
+            1 => new[] { false, false, false, false, true,  false, false, false, false },
+            2 => new[] { true,  false, false, false, false, false, false, false, true  },
+            3 => new[] { true,  false, false, false, true,  false, false, false, true  },
+            4 => new[] { true,  false, true,  false, false, false, true,  false, true  },
+            5 => new[] { true,  false, true,  false, true,  false, true,  false, true  },
+            6 => new[] { true,  false, true,  true,  false, true,  true,  false, true  },
+            _ => new[] { false, false, false, false, false, false, false, false, false }
+        };
+
+        for (int i = 0; i < 9; i++)
+        {
+            if (ativos[i])
+            {
+                <span class="pip pip-@valor"></span>
+            }
+            else
+            {
+                <span></span>
+            }
+        }
+    };
+}

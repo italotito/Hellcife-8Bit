@@ -46,6 +46,11 @@ public class EstadoJogo
     public string TextoDialogoAtual { get; private set; } = string.Empty;
     public string? UltimaRecompensaTexto { get; private set; }
 
+    // ── Minigame de Dominó (Casa do Flyer - Seu Aderbal) ──────────────────────
+    public PartidaDomino Domino { get; } = new();
+    public bool ExibirMesaDomino { get; set; }
+    public List<string> UltimasRecompensasDomino { get; } = new();
+
     // ── Sistema de Salvamento & Checkpoints ────────────────────────────────────
     public SaveGameService SaveService { get; } = new();
     public bool ExibirAvisoSalvo { get; private set; }
@@ -212,6 +217,14 @@ public class EstadoJogo
         TextoDialogoAtual = opcao.RespostaNpc;
         UltimaRecompensaTexto = null;
 
+        if (opcao.TipoRecompensa == TipoRecompensaDialogo.IniciarDomino)
+        {
+            opcao.FoiUsada = true;
+            UltimaRecompensaTexto = opcao.RecompensaTexto ?? "Mesa de Dominó iniciada!";
+            AbrirMesaDomino();
+            return;
+        }
+
         if (!opcao.FoiUsada)
         {
             opcao.FoiUsada = true;
@@ -249,6 +262,96 @@ public class EstadoJogo
             }
         }
 
+        NotificarMudanca();
+    }
+
+    public void AbrirMesaDomino(bool reiniciarPartida = false)
+    {
+        NpcEmDialogo = null;
+        string nomeLider = Jogador1?.Nome ?? "Líder da Campanha";
+
+        if (reiniciarPartida || (Domino.MaoJogador.Count == 0 && Domino.Mesa.Count == 0) || Domino.PartidaEncerrada)
+        {
+            Domino.IniciarNovaPartida(nomeLider, metaVitorias: 6);
+            UltimasRecompensasDomino.Clear();
+        }
+
+        ExibirMesaDomino = true;
+        AdicionarLog($"🁣 [DOMINÓ] {nomeLider} sentou na mesa com Seu Aderbal! Modo Mano a Mano (6 vitórias / Buchuda).");
+        NotificarMudanca();
+    }
+
+    public void FecharMesaDomino()
+    {
+        ExibirMesaDomino = false;
+        NotificarMudanca();
+    }
+
+    /// <summary>
+    /// Entrega as recompensas de vitória da partida de Dominó (6 quedas / Buchuda) contra Seu Aderbal:
+    /// consumíveis raros e armas/armaduras de nível alto para todos os heróis da campanha.
+    /// </summary>
+    public void EntregarRecompensasDomino()
+    {
+        if (Domino.RecompensaEntregue) return;
+        Domino.RecompensaEntregue = true;
+        UltimasRecompensasDomino.Clear();
+
+        bool ehBuchuda = Domino.EhBuchuda;
+        int xpPremio = ehBuchuda ? 500 : 350;
+
+        foreach (var pc in Jogadores)
+        {
+            // 1. Descanso completo e restauração de HP/recursos
+            Descanso.DescansoLongo(pc);
+            pc.Curar(pc.VidaMaxima);
+
+            // 2. XP de Mestre do Dominó
+            pc.GanharXP(xpPremio);
+
+            // 3. Nível de equipamento alto (mínimo Nível 5, ou Nível atual + 2 até Nível 7)
+            int nivelEquipAlto = Math.Clamp(Math.Max(5, pc.Nivel + 2), 5, 8);
+
+            // 4. Arma de Nível Alto da classe do herói (equipada automaticamente)
+            var armaAlta = CatalogoItens.CriarArma(pc.Classe, nivelEquipAlto);
+            var instArma = new ItemInstancia { Base = armaAlta, Quantidade = 1 };
+            pc.AdicionarItem(instArma);
+            pc.EquiparItem(instArma);
+            UltimasRecompensasDomino.Add($"⚔️ {pc.Nome}: {armaAlta.Nome} ({armaAlta.DadoDano}, Nv.{nivelEquipAlto}) [EQUIPADO]");
+
+            // 5. Armadura de Nível Alto da classe do herói (equipada automaticamente)
+            var armaduraAlta = CatalogoItens.CriarArmadura(pc.Classe, nivelEquipAlto);
+            var instArmadura = new ItemInstancia { Base = armaduraAlta, Quantidade = 1 };
+            pc.AdicionarItem(instArmadura);
+            pc.EquiparItem(instArmadura);
+            UltimasRecompensasDomino.Add($"🛡️ {pc.Nome}: {armaduraAlta.Nome} (CA {armaduraAlta.BonusCA}, Nv.{nivelEquipAlto}) [EQUIPADO]");
+
+            // 6. Acessório Lendário Manguebeat + Amuleto dos Orixás
+            if (!pc.Inventario.Any(i => i.Base.Nome.Contains("Óculos Escuros do Manguebeat")))
+            {
+                pc.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarOculosManguebeat(), Quantidade = 1 });
+            }
+            var colarOrixas = CatalogoItens.CriarAcessorio(5);
+            if (!pc.Inventario.Any(i => i.Base.Nome == colarOrixas.Nome))
+            {
+                var instColar = new ItemInstancia { Base = colarOrixas, Quantidade = 1 };
+                pc.AdicionarItem(instColar);
+                pc.EquiparItem(instColar);
+            }
+
+            // 7. Pacote de Consumíveis Raros
+            pc.AdicionarItem(new ItemInstancia { Base = ItemBase.CriarCaldoCanaMutante(), Quantidade = 2 });
+            pc.AdicionarItem(new ItemInstancia { Base = CatalogoItens.CriarGarrafadaRezadeira(), Quantidade = 2 });
+            pc.AdicionarItem(new ItemInstancia { Base = CatalogoItens.CriarElixirCapibaribe(), Quantidade = 1 });
+            pc.AdicionarItem(new ItemInstancia { Base = CatalogoItens.CriarCachacaAlquimia(), Quantidade = 2 });
+        }
+
+        UltimasRecompensasDomino.Add("🧪 Consumíveis Raros (x2 Caldo de Cana Mutante, x2 Garrafada Sagrada das Rezadeiras, x1 Elixir das Águas Profundas do Capibaribe, x2 Dose de Cachaça da Alquimia)");
+        UltimasRecompensasDomino.Add("🕶️ Acessórios Raros: Óculos Escuros do Manguebeat (+2 RAC) & Colar de Búzios dos Orixás (+5 HP Máx)");
+        UltimasRecompensasDomino.Add($"🌟 +{xpPremio} XP e 100% de HP/Magias restaurados para todo o grupo!");
+
+        AdicionarLog($"🏆 [DOMINÓ] Vitória {(ehBuchuda ? "DE BUCHUDA (6x0)" : $"({Domino.VitoriasJogador}x{Domino.VitoriasBot})")} contra Seu Aderbal! Armas e Armaduras de Nível Alto e Consumíveis Raros entregues!");
+        DispararAutoSave();
         NotificarMudanca();
     }
 
@@ -375,7 +478,23 @@ public class EstadoJogo
         }
 
         Tela = TelaAtiva.Combate;
-        Combate.IniciarEncontro(Jogadores.Cast<ICriatura>().Concat(Inimigos));
+
+        if (Inimigos.Count == 0 && CampanhaAtual.MapaAtual.EstagioAtual.Nome.Contains("Casa do Flyer"))
+        {
+            foreach (var pc in Jogadores)
+            {
+                pc.Curar(pc.VidaMaxima);
+            }
+            if (Domino.MaoJogador.Count == 0 && Domino.Mesa.Count == 0)
+            {
+                Domino.IniciarNovaPartida(Jogador1?.Nome ?? "Líder da Campanha", 6);
+            }
+            AdicionarLog("🏠 [CHECKPOINT: CASA DO FLYER] Zona Segura! O grupo recuperou 100% de HP e Seu Aderbal armou a mesa de dominó.");
+        }
+        else
+        {
+            Combate.IniciarEncontro(Jogadores.Cast<ICriatura>().Concat(Inimigos));
+        }
 
         if (ModoOnline && !_processandoRede)
         {

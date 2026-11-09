@@ -1,15 +1,15 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj": {}
+    "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj": {}
   },
   "projects": {
-    "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj": {
+    "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj",
-        "projectName": "HellcifeBit.Core",
-        "projectPath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj",
+        "projectUniqueName": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
+        "projectName": "Hellcifebit.Core",
+        "projectPath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
         "packagesPath": "C:\\Users\\Italo Rodrigues\\.nuget\\packages\\",
         "outputPath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\obj\\",
         "projectStyle": "PackageReference",

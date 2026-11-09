@@ -3,8 +3,19 @@
 @implements IDisposable
 
 <div class="combate-wrapper">
+    @{
+        bool ehCheckpointCasaDoFlyer = Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Nome.Contains("Casa do Flyer") == true && Estado.Inimigos.Count == 0;
+        bool isHostLocal = !Estado.ModoOnline || (Multiplayer.SalaAtual?.Jogadores.FirstOrDefault(j => j.ConnectionId == Multiplayer.MeuConnectionId)?.IsHost == true);
+        var bgMap = Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.ImagemFundo;
+        var bgStyle = !string.IsNullOrEmpty(bgMap) ? $"background-image: url('{bgMap}'); background-size: cover; background-position: center;" : "";
+    }
 
-    @if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcVez)
+    @if (ehCheckpointCasaDoFlyer && Estado.Jogadores.Any())
+    {
+        var pcInv = _pcInventarioCheckpoint ?? Estado.Jogador1 ?? Estado.Jogadores.First();
+        <PainelInventario Personagem="pcInv" />
+    }
+    else if (Estado.Combate.EmCombate && Estado.Combate.CriaturaDaVez?.Criatura is Personagem pcVez)
     {
         bool podeVerInventario = !Estado.ModoOnline || pcVez.Nome == meuApelido;
         if (podeVerInventario)
@@ -16,127 +27,167 @@
     <!-- Conteúdo Central: Arena, NPCs, Checkpoints e Log -->
     <div style="max-width:1050px;margin:0 auto;position:relative;">
 
-        <!-- Cabeçalho -->
-        <h2 style="color:var(--texto-vermelho);font-size:0.75rem;margin:20px 0 4px;">
-            ⚔️ ARENA DO MANGUE - RODADA @Estado.Combate.Rodada
-        </h2>
-        <p style="font-size:0.55rem;color:var(--texto-cinza);margin:0 0 16px;">
-            @(Estado.Combate.CriaturaDaVez != null
-                ? $"▶ VEZ DE: {Estado.Combate.CriaturaDaVez.Criatura.Nome.ToUpper()}"
-                : "AGUARDANDO...")
-        </p>
-
-        @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Nome.Contains("Sesi") == true)
+        @if (ehCheckpointCasaDoFlyer)
         {
-            <div style="margin-bottom:12px; padding:8px; border: 1px solid red; background:rgba(255,0,0,0.15); border-radius: 6px;">
-                <p style="color:red; font-size:0.6rem; margin:0; text-align:center;">🌊 MARÉ ALTA / ANOMALIA: Role testes de FUGA e RAC no chat!</p>
-            </div>
-        }
+            <!-- Cabeçalho de Zona Segura / Checkpoint Casa do Flyer -->
+            <h2 style="color:#39ff14;font-size:0.85rem;margin:20px 0 4px; text-align:center;">
+                🏠 ÁREA 3: A CASA DO FLYER — SAFE ZONE &amp; MESA DE DOMINÓ
+            </h2>
+            <p style="font-size:0.58rem;color:#a7f3d0;margin:0 0 14px; text-align:center;">
+                ✨ Todos os heróis recuperaram 100% de HP! Jogue Dominó (Mano a Mano — 6 Vitórias / Buchuda) com Seu Aderbal para ganhar consumíveis raros e armas/armaduras de nível alto.
+            </p>
 
-        @{
-            var bgMap = Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.ImagemFundo;
-            var bgStyle = !string.IsNullOrEmpty(bgMap) ? $"background-image: url('{bgMap}'); background-size: cover; background-position: center;" : "";
-        }
-        
-        <!-- NPCs Presentes no Estágio (Diálogo Opção C) -->
-        @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Npcs?.Any() == true)
-        {
-            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-                @foreach (var npc in Estado.CampanhaAtual.MapaAtual.EstagioAtual.Npcs)
-                {
-                    <button class="neon-button secondary" 
-                            style="font-size: 0.62rem; padding: 6px 14px; border-color: #00ffff; color: #00ffff; display: flex; align-items: center; gap: 6px;"
-                            @onclick="() => Estado.IniciarDialogo(npc)">
-                        <span>💬</span>
-                        <span>FALAR COM @npc.Nome.ToUpper()</span>
-                    </button>
-                }
-            </div>
-        }
+            <!-- Banner da Casa do Flyer com Heróis Descansando e Controles de Inventário/NPC -->
+            <div style="@bgStyle border: 2px solid #39ff14; padding: 28px 24px; box-shadow: inset 0 0 50px #000, 0 0 18px rgba(57,255,20,0.2); border-radius: 8px; margin-bottom: 16px;">
+                <div style="background: rgba(10, 15, 12, 0.88); padding: 18px; border-radius: 8px; border: 1px solid rgba(57, 255, 20, 0.4);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div class="painel-header" style="margin:0; color:#39ff14;">🛡️ GRUPO NA CASA DO FLYER (HP 100%)</div>
 
-        <!-- Arena: Heróis vs Inimigos -->
-        <div style="@bgStyle border: 2px solid var(--texto-vermelho); padding: 80px 40px; box-shadow: inset 0 0 50px #000; border-radius: 8px; margin-bottom: 20px;">
-            <div class="arena-grid" style="background: rgba(13,13,13,0.85); padding: 25px; border-radius: 8px; border: 1px solid var(--texto-cinza);">
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                            @if (Estado.Jogadores.Count > 1)
+                            {
+                                @foreach (var hero in Estado.Jogadores)
+                                {
+                                    bool ativoInv = (_pcInventarioCheckpoint ?? Estado.Jogador1) == hero;
+                                    <button class="neon-button secondary"
+                                            style="font-size:0.52rem; padding:4px 10px; @(ativoInv ? "border-color:#ffd700; color:#ffd700;" : "")"
+                                            @onclick="() => _pcInventarioCheckpoint = hero">
+                                        🎒 INVENTÁRIO: @hero.Nome.ToUpper()
+                                    </button>
+                                }
+                            }
+                            @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Npcs?.Any() == true)
+                            {
+                                @foreach (var npc in Estado.CampanhaAtual.MapaAtual.EstagioAtual.Npcs)
+                                {
+                                    <button class="neon-button secondary"
+                                            style="font-size: 0.55rem; padding: 5px 12px; border-color: #00ffff; color: #00ffff;"
+                                            @onclick="() => Estado.IniciarDialogo(npc)">
+                                        💬 FALAR COM @npc.Nome.ToUpper()
+                                    </button>
+                                }
+                            }
+                        </div>
+                    </div>
 
-                <!-- Heróis -->
-                <div style="overflow:visible;">
-                    <div class="painel-header" style="text-align:center;">HERÓIS</div>
-                    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+                    <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
                         @foreach (var pc in Estado.Jogadores)
                         {
                             var efeitosPc = _efeitosAtivos.Where(e => e.AlvoNome == pc.Nome).ToList();
-                            <FichaPersonagemCard Pc="pc" 
-                                                 IsDanificado="@(_alvosComDano.Contains(pc.Nome))" 
+                            <FichaPersonagemCard Pc="pc"
+                                                 IsDanificado="false"
                                                  IsCurado="@(_alvosComCura.Contains(pc.Nome))"
                                                  EfeitosVisuais="@efeitosPc" />
                         }
                     </div>
-                </div>
 
-                <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                    <div class="arena-vs">VS</div>
-                </div>
-
-                <!-- Inimigos -->
-                <div>
-                    <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
-                        INIMIGOS
+                    <div style="margin-top:16px; padding-top:12px; border-top:1px dashed rgba(255,255,255,0.15); display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                        @if (isHostLocal)
+                        {
+                            <button class="neon-button danger" style="padding:10px 22px; font-size:0.65rem;"
+                                    @onclick="() => Estado.AvancarEstagio()">
+                                [ ▶ SEGUIR PARA A ÁREA 4: GRUTA DO MANGUE ⚔️ ]
+                            </button>
+                        }
                     </div>
-                    @foreach (var m in Estado.Inimigos)
-                    {
-                        bool ehAlvoAtual = m.EstaVivo && m == ObterAlvoAtual();
-                        <div style="cursor: pointer; position: relative; margin-bottom: 12px; transition: all 0.2s ease;" 
-                             @onclick="() => { if (m.EstaVivo) SelecionarAlvo(m); else AbrirCorpo(m); }">
-                            @if (ehAlvoAtual)
-                            {
-                                <div style="text-align:center; color:#ffd700; font-size:0.6rem; font-weight:bold; margin-bottom:2px; text-shadow:0 0 6px #ffd700; animation:piscar 1.2s infinite;">
-                                    🎯 ALVO SELECIONADO
-                                </div>
-                            }
-                            <div style="@(ehAlvoAtual ? "border: 2px solid #ffd700; border-radius: 8px; box-shadow: 0 0 14px rgba(255, 215, 0, 0.7); padding: 2px;" : "")">
-                                @{
-                                    var efeitosMonstro = _efeitosAtivos.Where(e => e.AlvoNome == m.Nome).ToList();
-                                }
-                                <FichaMonstroCard Monstro="m" 
-                                                  IsDanificado="@(_alvosComDano.Contains(m.Nome))" 
-                                                  IsCurado="@(_alvosComCura.Contains(m.Nome))"
-                                                  EfeitosVisuais="@efeitosMonstro" />
-                            </div>
-                            @if (!m.EstaVivo && !m.FoiSaqueado && m.LootGerado.Count > 0)
-                            {
-                                <div style="text-align:center; color:#a855f7; font-size:0.6rem; margin-top:-5px; margin-bottom:10px; animation:piscar 1.5s infinite;">
-                                    💎 CLIQUE PARA SAQUEAR
-                                </div>
-                            }
-                        </div>
-                    }
                 </div>
             </div>
-        </div>
 
-        @{
-            bool isHostLocal = !Estado.ModoOnline || (Multiplayer.SalaAtual?.Jogadores.FirstOrDefault(j => j.ConnectionId == Multiplayer.MeuConnectionId)?.IsHost == true);
+            <!-- Mesa Interativa de Dominó Mano a Mano (Líder da Campanha vs Seu Aderbal) -->
+            <MesaDomino ModoEmbutido="true" />
         }
-
-        @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Nome.Contains("Casa do Flyer") == true && Estado.Inimigos.Count == 0)
+        else
         {
-            <div style="background: rgba(0, 50, 0, 0.8); border: 1px solid #0f0; padding: 20px; border-radius: 8px; margin-bottom: 20px; text-align: center;">
-                <h3 style="color: #0f0; margin-bottom: 10px;">🏠 CHECKPOINT: CASA DO FLYER</h3>
-                <p style="color: #fff; font-size: 0.8rem; margin-bottom: 15px;">Todos os heróis recuperam 100% de HP. Aproveite para organizar o inventário!</p>
-                
-                <div style="margin-top: 15px; border: 1px dashed #0f0; padding: 15px; background: rgba(0,0,0,0.5);">
-                    <h4 style="color: #0ff;">🎲 MINIGAME: DOMINÓ COM SEU ADERBAL</h4>
-                    <p style="color: #ccc; font-size: 0.7rem; margin-bottom: 10px;">Ganhe a partida para receber recompensas Nível 4!</p>
-                    @if (isHostLocal)
+            <!-- Cabeçalho -->
+            <h2 style="color:var(--texto-vermelho);font-size:0.75rem;margin:20px 0 4px;">
+                ⚔️ ARENA DO MANGUE - RODADA @Estado.Combate.Rodada
+            </h2>
+            <p style="font-size:0.55rem;color:var(--texto-cinza);margin:0 0 16px;">
+                @(Estado.Combate.CriaturaDaVez != null
+                    ? $"▶ VEZ DE: {Estado.Combate.CriaturaDaVez.Criatura.Nome.ToUpper()}"
+                    : "AGUARDANDO...")
+            </p>
+
+            @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Nome.Contains("Sesi") == true)
+            {
+                <div style="margin-bottom:12px; padding:8px; border: 1px solid red; background:rgba(255,0,0,0.15); border-radius: 6px;">
+                    <p style="color:red; font-size:0.6rem; margin:0; text-align:center;">🌊 MARÉ ALTA / ANOMALIA: Role testes de FUGA e RAC no chat!</p>
+                </div>
+            }
+
+            <!-- NPCs Presentes no Estágio (Diálogo Opção C) -->
+            @if (Estado.CampanhaAtual?.MapaAtual?.EstagioAtual?.Npcs?.Any() == true)
+            {
+                <div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+                    @foreach (var npc in Estado.CampanhaAtual.MapaAtual.EstagioAtual.Npcs)
                     {
-                        <button class="neon-button magic" style="border-color:#0ff; color:#0ff;" @onclick="VencerDomino">
-                            [ HOST: VENCER O DOMINÓ ]
+                        <button class="neon-button secondary" 
+                                style="font-size: 0.62rem; padding: 6px 14px; border-color: #00ffff; color: #00ffff; display: flex; align-items: center; gap: 6px;"
+                                @onclick="() => Estado.IniciarDialogo(npc)">
+                            <span>💬</span>
+                            <span>FALAR COM @npc.Nome.ToUpper()</span>
                         </button>
                     }
-                    else
-                    {
-                        <p style="color: var(--texto-cinza); font-size: 0.6rem;">O Host está gerenciando a partida...</p>
-                    }
+                </div>
+            }
+
+            <!-- Arena: Heróis vs Inimigos -->
+            <div style="@bgStyle border: 2px solid var(--texto-vermelho); padding: 80px 40px; box-shadow: inset 0 0 50px #000; border-radius: 8px; margin-bottom: 20px;">
+                <div class="arena-grid" style="background: rgba(13,13,13,0.85); padding: 25px; border-radius: 8px; border: 1px solid var(--texto-cinza);">
+
+                    <!-- Heróis -->
+                    <div style="overflow:visible;">
+                        <div class="painel-header" style="text-align:center;">HERÓIS</div>
+                        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+                            @foreach (var pc in Estado.Jogadores)
+                            {
+                                var efeitosPc = _efeitosAtivos.Where(e => e.AlvoNome == pc.Nome).ToList();
+                                <FichaPersonagemCard Pc="pc" 
+                                                     IsDanificado="@(_alvosComDano.Contains(pc.Nome))" 
+                                                     IsCurado="@(_alvosComCura.Contains(pc.Nome))"
+                                                     EfeitosVisuais="@efeitosPc" />
+                            }
+                        </div>
+                    </div>
+
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+                        <div class="arena-vs">VS</div>
+                    </div>
+
+                    <!-- Inimigos -->
+                    <div>
+                        <div class="painel-header" style="text-align:center;color:var(--texto-vermelho);">
+                            INIMIGOS
+                        </div>
+                        @foreach (var m in Estado.Inimigos)
+                        {
+                            bool ehAlvoAtual = m.EstaVivo && m == ObterAlvoAtual();
+                            <div style="cursor: pointer; position: relative; margin-bottom: 12px; transition: all 0.2s ease;" 
+                                 @onclick="() => { if (m.EstaVivo) SelecionarAlvo(m); else AbrirCorpo(m); }">
+                                @if (ehAlvoAtual)
+                                {
+                                    <div style="text-align:center; color:#ffd700; font-size:0.6rem; font-weight:bold; margin-bottom:2px; text-shadow:0 0 6px #ffd700; animation:piscar 1.2s infinite;">
+                                        🎯 ALVO SELECIONADO
+                                    </div>
+                                }
+                                <div style="@(ehAlvoAtual ? "border: 2px solid #ffd700; border-radius: 8px; box-shadow: 0 0 14px rgba(255, 215, 0, 0.7); padding: 2px;" : "")">
+                                    @{
+                                        var efeitosMonstro = _efeitosAtivos.Where(e => e.AlvoNome == m.Nome).ToList();
+                                    }
+                                    <FichaMonstroCard Monstro="m" 
+                                                      IsDanificado="@(_alvosComDano.Contains(m.Nome))" 
+                                                      IsCurado="@(_alvosComCura.Contains(m.Nome))"
+                                                      EfeitosVisuais="@efeitosMonstro" />
+                                </div>
+                                @if (!m.EstaVivo && !m.FoiSaqueado && m.LootGerado.Count > 0)
+                                {
+                                    <div style="text-align:center; color:#a855f7; font-size:0.6rem; margin-top:-5px; margin-bottom:10px; animation:piscar 1.5s infinite;">
+                                        💎 CLIQUE PARA SAQUEAR
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
                 </div>
             </div>
         }
@@ -147,6 +198,8 @@
         <PainelLog />
     </div>
 
+    @if (!ehCheckpointCasaDoFlyer)
+    {
     <!-- Barra de Ações de Combate (Lado Esquerdo da Tela - Lado do Jogador) -->
     <div class="barra-acoes-esquerda">
         <div class="barra-acoes-header">
@@ -423,6 +476,7 @@
             </div>
         }
     </div>
+    }
 
     <!-- Pop-up Modal de Rolagem de Dado do Jogador -->
     @if (_aguardandoRolagem)
@@ -548,6 +602,7 @@
 @code {
     @inject HellcifeBit.Blazor.Services.AuthClientService Auth
     private string meuApelido = "";
+    private Personagem? _pcInventarioCheckpoint;
     private readonly List<EfeitoVisualCombate> _efeitosAtivos = new();
     private readonly HashSet<string> _alvosComDano = new();
     private readonly HashSet<string> _alvosComCura = new();
@@ -1312,13 +1367,6 @@
 
     private void VencerDomino()
     {
-        Estado.AdicionarLog("🎲 O grupo venceu Seu Aderbal no Dominó! Recompensas Nível 4 entregues e HP restaurado!");
-        foreach (var pc in Estado.Jogadores)
-        {
-            pc.Curar(pc.VidaMaxima);
-            pc.AdicionarItem(new DungeonVTT.Core.ItemInstancia { Base = DungeonVTT.Core.ItemBase.CriarCaldoCanaMutante() });
-            pc.AdicionarItem(new DungeonVTT.Core.ItemInstancia { Base = DungeonVTT.Core.ItemBase.CriarOculosManguebeat() });
-            pc.AdicionarItem(new DungeonVTT.Core.ItemInstancia { Base = DungeonVTT.Core.ItemBase.CriarArmaNivel4(pc.Classe), Equipado = true });
-        }
+        Estado.EntregarRecompensasDomino();
     }
 }

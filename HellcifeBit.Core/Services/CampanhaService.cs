@@ -159,11 +159,44 @@ public class CampanhaService
         var estagio3 = new Estagio
         {
             Nome = "Área 3: A Casa do Flyer",
-            Descricao = "Um refúgio seguro abençoado com luzes neon e o som do Manguebeat. O grupo pode recuperar as forças aqui.",
+            Descricao = "Um refúgio seguro abençoado com luzes neon e o som do Manguebeat. O grupo pode recuperar as forças aqui e desafiar Seu Aderbal numa partida Mano a Mano de Dominó.",
             ImagemFundo = "/img/mapas/Mapa_CasaFlyer.png",
             Npcs = new List<Npc>
             {
-                new Npc { Nome = "Seu Aderbal", Descricao = "Avô do Flyer, adora um dominó.", Dialogo = "Eita que vocês tão só a carcaça. Sentem aí, vamos bater um dominó enquanto vocês descansam.", ImagemArquivo = "img/sprites/NPC/SeuAderbal.png" }
+                new Npc
+                {
+                    Nome = "Seu Aderbal",
+                    TituloOcupacao = "Mestre do Dominó do Ibura & Avô do Flyer",
+                    Descricao = "Avô do Flyer, lenda invicta do dominó de praça e guardião do arsenal secreto da família.",
+                    Dialogo = "Eita que vocês tão só a carcaça depois de subir essa ladeira! Sentem aí no sofá, aumentem o som do Chico Science e puxem as pedras: se o líder de vocês me ganhar de 6 quedas no dominó Mano a Mano, eu abro meu baú de relíquias!",
+                    ImagemArquivo = "img/sprites/NPC/SeuAderbal.png",
+                    OpcoesDialogo = new List<OpcaoDialogo>
+                    {
+                        new OpcaoDialogo
+                        {
+                            Texto = "🎲 Aceito o desafio! Bora bater um Dominó Mano a Mano (6 Vitórias / Buchuda)!",
+                            RespostaNpc = "Aí eu dei valor! Mano a Mano, 7 pedras pra cada e 14 no dorme. Quem fizer 6 quedas primeiro leva a partida e meu estoque de armas, armaduras de nível alto e garrafadas raras! Mexe as pedras!",
+                            TipoRecompensa = TipoRecompensaDialogo.IniciarDomino,
+                            RecompensaTexto = "Mesa de Dominó aberta! Vença 6 quedas para ganhar equipamentos de Nível Alto e Consumíveis Raros!"
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Como esta casa continua segura no meio do pesadelo do Ibura?",
+                            RespostaNpc = "Meu neto Flyer blindou as paredes com fitas K7 de Nação Zumbi e Mundo Livre S/A! A frequência do Manguebeat repele a sintonia podre do Homem de Preto. Mas lá na frente, na Gruta do Mangue e no Topo do Ibura, o bicho tá pegando!",
+                            TipoRecompensa = TipoRecompensaDialogo.XP,
+                            ValorRecompensa = 50,
+                            RecompensaTexto = "+50 XP obtido pelos segredos de Seu Aderbal!"
+                        },
+                        new OpcaoDialogo
+                        {
+                            Texto = "Podemos descansar um pouco e tomar um café antes de seguir?",
+                            RespostaNpc = "Mas é claro, meus filhos! Tomem esse caldo reforçado e ajeitem as mochilas. Na Casa do Flyer ninguém sai de barriga vazia nem de vida baixa!",
+                            TipoRecompensa = TipoRecompensaDialogo.CuraHP,
+                            ValorRecompensa = 999,
+                            RecompensaTexto = "Descanso na Casa do Flyer: Todos os heróis recuperaram 100% de HP!"
+                        }
+                    }
+                }
             },
             Inimigos = new List<Monstro>() // Checkpoint seguro
         };

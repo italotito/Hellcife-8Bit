@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "wIYgolrvosg=",
+  "dgSpecHash": "IP+hWBe+ceU=",
   "success": true,
-  "projectFilePath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj",
+  "projectFilePath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\Italo Rodrigues\\.nuget\\packages\\microsoft.codecoverage\\17.9.0\\microsoft.codecoverage.17.9.0.nupkg.sha512",
     "C:\\Users\\Italo Rodrigues\\.nuget\\packages\\microsoft.net.test.sdk\\17.9.0\\microsoft.net.test.sdk.17.9.0.nupkg.sha512",
@@ -19,15 +19,5 @@
     "C:\\Users\\Italo Rodrigues\\.nuget\\packages\\xunit.extensibility.execution\\2.7.0\\xunit.extensibility.execution.2.7.0.nupkg.sha512",
     "C:\\Users\\Italo Rodrigues\\.nuget\\packages\\xunit.runner.visualstudio\\2.5.7\\xunit.runner.visualstudio.2.5.7.nupkg.sha512"
   ],
-  "logs": [
-    {
-      "code": "NU1900",
-      "level": "Warning",
-      "message": "Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json.",
-      "projectPath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj",
-      "warningLevel": 1,
-      "filePath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj",
-      "targetGraphs": []
-    }
-  ]
+  "logs": []
 }

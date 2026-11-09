@@ -63,7 +63,8 @@ public enum TipoRecompensaDialogo
     XP,
     Item,
     Ouro,
-    Bencao
+    Bencao,
+    IniciarDomino
 }
 
 public class OpcaoDialogo

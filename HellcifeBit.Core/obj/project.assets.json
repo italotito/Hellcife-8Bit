@@ -880,9 +880,9 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj",
-      "projectName": "HellcifeBit.Core",
-      "projectPath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\HellcifeBit.Core.csproj",
+      "projectUniqueName": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
+      "projectName": "Hellcifebit.Core",
+      "projectPath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\Hellcifebit.Core.csproj",
       "packagesPath": "C:\\Users\\Italo Rodrigues\\.nuget\\packages\\",
       "outputPath": "C:\\Users\\Italo Rodrigues\\Documents\\GitHub\\Hellcife-8Bit\\HellcifeBit.Core\\obj\\",
       "projectStyle": "PackageReference",
@@ -951,13 +951,5 @@
         "runtimeIdentifierGraphPath": "C:\\Users\\Italo Rodrigues\\AppData\\Local\\Microsoft\\dotnet\\sdk\\9.0.318/PortableRuntimeIdentifierGraph.json"
       }
     }
-  },
-  "logs": [
-    {
-      "code": "NU1900",
-      "level": "Warning",
-      "warningLevel": 1,
-      "message": "Ocorreu um erro ao obter os dados de vulnerabilidade do pacote: Não é possível carregar o índice de serviço para a origem https://api.nuget.org/v3/index.json."
-    }
-  ]
+  }
 }

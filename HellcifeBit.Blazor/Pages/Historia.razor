@@ -73,6 +73,13 @@
                                                     @onclick="() => Estado.IniciarDialogo(npc)">
                                                 💬 [ CONVERSAR COM @npc.Nome.ToUpper() ]
                                             </button>
+                                            @if (npc.Nome.Contains("Aderbal", StringComparison.OrdinalIgnoreCase))
+                                            {
+                                                <button class="neon-button" style="padding:4px 10px; font-size:0.58rem; border-color:#ffd700; color:#ffd700;"
+                                                        @onclick="() => Estado.AbrirMesaDomino()">
+                                                    🎲 [ JOGAR DOMINÓ (MANO A MANO) ]
+                                                </button>
+                                            }
                                             @if (!string.IsNullOrEmpty(npc.ImagemCard))
                                             {
                                                 <button class="neon-button secondary" style="padding:4px 8px; font-size:0.55rem;"
@@ -96,10 +103,24 @@
                 @if (souHost)
                 {
                     <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; align-items:center;">
-                        <button class="neon-button danger" style="padding:14px 28px; font-size:0.75rem;"
-                                @onclick="IniciarEncontroLocal">
-                            [ AVANÇAR PARA A CAMPANHA ⚔️ ]
-                        </button>
+                        @if (estagio.Nome.Contains("Casa do Flyer") && estagio.Inimigos.Count == 0)
+                        {
+                            <button class="neon-button magic" style="padding:14px 26px; font-size:0.75rem; border-color:#00ffff; color:#00ffff;"
+                                    @onclick="IniciarEncontroLocal">
+                                🎲 [ ENTRAR NA MESA DE DOMINÓ / CHECKPOINT ]
+                            </button>
+                            <button class="neon-button danger" style="padding:14px 24px; font-size:0.72rem;"
+                                    @onclick="() => Estado.AvancarEstagio()">
+                                [ AVANÇAR PARA A PRÓXIMA ÁREA ⚔️ ]
+                            </button>
+                        }
+                        else
+                        {
+                            <button class="neon-button danger" style="padding:14px 28px; font-size:0.75rem;"
+                                    @onclick="IniciarEncontroLocal">
+                                [ AVANÇAR PARA A CAMPANHA ⚔️ ]
+                            </button>
+                        }
                         <button class="neon-button secondary" style="padding:14px 20px; font-size:0.7rem;"
                                 @onclick="SalvarProgressoManual">
                             💾 [ SALVAR CHECKPOINT ]
@@ -143,6 +164,7 @@
 </div>
 
 <DialogoNPC />
+<MesaDomino />
 
 @code {
     private bool exibindoCutscene = false;
