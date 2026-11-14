@@ -7,7 +7,14 @@
     var _glowClass  = "sprite-flutuante sprite-" + _classeNome;
     var _imgClass   = IsDanificado ? "sprite-hero-img sprite-danificado" : "sprite-hero-img";
     var _animCardClass = IsDanificado ? "card-shake-impact" : IsCurado ? "card-heal-glow" : "";
-    var _spriteSrc = Pc.Nivel >= 4 ? $"img/sprites/{_classeNome}_nivel4.png" : $"img/sprites/{_classeNome}.png";
+    var _levelSuffix = Pc.Nivel switch
+    {
+        >= 4 => "_nivel4",
+        3    => "_nivel3",
+        2    => "_nivel2",
+        _    => ""
+    };
+    var _spriteSrc = $"img/sprites/{_classeNome}{_levelSuffix}.png";
 }
 
 @* Wrapper externo: deixa overflow visível para o sprite "sair" do card *@

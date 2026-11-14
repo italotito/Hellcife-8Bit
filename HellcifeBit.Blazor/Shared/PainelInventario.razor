@@ -20,7 +20,14 @@
                 @foreach (var item in Personagem.Inventario)
                 {
                     <div class="inventario-slot @(item.Equipado ? "equipado" : "")" title="@item.Base.Nome">
-                        <img src="img/Itens/@item.Base.ImagemArquivo" alt="@item.Base.Nome" />
+                        @{
+                            var imgSrc = string.IsNullOrWhiteSpace(item.Base.ImagemArquivo) 
+                                ? "img/Itens/Mochila.png" 
+                                : (item.Base.ImagemArquivo.StartsWith("../") 
+                                    ? $"img/{item.Base.ImagemArquivo.Substring(3)}" 
+                                    : $"img/Itens/{item.Base.ImagemArquivo}");
+                        }
+                        <img src="@imgSrc" alt="@item.Base.Nome" onerror="this.src='img/Itens/Mochila.png';" />
                         @if (item.Quantidade > 1)
                         {
                             <span class="item-qtd">x@(item.Quantidade)</span>

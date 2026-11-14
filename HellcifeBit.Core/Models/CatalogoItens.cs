@@ -625,41 +625,41 @@ public static class CatalogoItens
     {
         1 => new ItemBase
         {
-            Nome = "Cajado de Raiz de Mangue",
-            Descricao = "Bordão feito de rizóforo de mangue-vermelho ainda entrelaçado com lodo fértil.",
+            Nome = "Machadinha Indígena de Raiz",
+            Descricao = "Lâmina afiada de pedra de rio polida e fixada com cipós a um cabo de raiz de manguezal. Tradição guerreira e rústica.",
             Tipo = TipoItem.Arma,
             DadoDano = "1d6",
-            TipoDanoArma = TipoDano.Concussao,
-            Peso = 2.5m,
+            TipoDanoArma = TipoDano.Cortante,
+            Peso = 2.2m,
             Preco = 15,
             ImagemArquivo = "../Armas/Druida-Arma-Nivel-1.png"
         },
         2 => new ItemBase
         {
-            Nome = "Vara do Caranguejo Ancião",
-            Descricao = "Haste com dente de siri gigante na ponta que goteja toxinas naturais paralisantes.",
+            Nome = "Cajado de Raiz de Mangue",
+            Descricao = "Bordão feito de rizóforo de mangue-vermelho ainda entrelaçado com lodo fértil e cristal de quartzo canalizador.",
             Tipo = TipoItem.Arma,
             DadoDano = "1d6",
-            TipoDanoArma = TipoDano.Veneno,
-            Peso = 2.7m,
+            TipoDanoArma = TipoDano.Concussao,
+            Peso = 2.5m,
             Preco = 45,
             ImagemArquivo = "../Armas/Druida-Arma-Nivel-2.png"
         },
         3 => new ItemBase
         {
-            Nome = "Foice de Casca de Siriba",
-            Descricao = "Foice curva entalhada em madeira petrificada de siribeira. Causa queimaduras com ácido vegetal.",
+            Nome = "Cajado de Raiz com Flores de Vitória-Régia",
+            Descricao = "Cajado retorcido de madeira de siribeira adornado com flores vivas de vitória-régia que destilam névoas espirituais e esporos mágicos.",
             Tipo = TipoItem.Arma,
-            DadoDano = "1d6",
+            DadoDano = "1d8",
             TipoDanoArma = TipoDano.Acido,
-            Peso = 2.0m,
+            Peso = 2.8m,
             Preco = 120,
             ImagemArquivo = "../Armas/Druida-Arma-Nivel-3.png"
         },
         4 => new ItemBase
         {
-            Nome = "Bordão da Raiz Parasita",
-            Descricao = "Bordão retorcido do bosque misterioso do Ibura. Suga a vitalidade e vigor dos agressores.",
+            Nome = "Cetro da Raiz Primordial",
+            Descricao = "Cetro sagrado tecido por raízes cósmicas do Mangue Invertido que abraçam um orbe de pura energia elemental e ancestral.",
             Tipo = TipoItem.Arma,
             DadoDano = "1d10",
             TipoDanoArma = TipoDano.Concussao,

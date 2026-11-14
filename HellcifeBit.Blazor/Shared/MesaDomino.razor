@@ -39,7 +39,14 @@
                         @if (Estado.Jogador1 != null)
                         {
                             var classeLider = Estado.Jogador1.Classe.ToString().ToLower();
-                            var spriteLider = Estado.Jogador1.Nivel >= 4 ? $"img/sprites/{classeLider}_nivel4.png" : $"img/sprites/{classeLider}.png";
+                            var levelSuffixLider = Estado.Jogador1.Nivel switch
+                            {
+                                >= 4 => "_nivel4",
+                                3    => "_nivel3",
+                                2    => "_nivel2",
+                                _    => ""
+                            };
+                            var spriteLider = $"img/sprites/{classeLider}{levelSuffixLider}.png";
                             <img src="@spriteLider" alt="@Domino.NomeLider" class="domino-avatar-img" onerror="this.style.display='none';" />
                         }
                     </div>

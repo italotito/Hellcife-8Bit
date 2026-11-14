@@ -19,9 +19,14 @@
                 {
                     var pc = info.Personagem;
                     var classeNome = pc.Classe.ToString().ToLower();
-                    var spriteSrc = pc.Nivel >= 4 
-                        ? $"img/sprites/{classeNome}_nivel4.png" 
-                        : $"img/sprites/{classeNome}.png";
+                    var levelSuffix = pc.Nivel switch
+                    {
+                        >= 4 => "_nivel4",
+                        3    => "_nivel3",
+                        2    => "_nivel2",
+                        _    => ""
+                    };
+                    var spriteSrc = $"img/sprites/{classeNome}{levelSuffix}.png";
 
                     <div class="levelup-hero-card">
                         <img src="@spriteSrc" 
