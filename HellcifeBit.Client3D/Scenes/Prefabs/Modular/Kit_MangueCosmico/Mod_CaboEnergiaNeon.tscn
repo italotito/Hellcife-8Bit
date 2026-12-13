@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="CylinderMesh" id="Cyl_cabo"]
+top_radius = 0.06
+bottom_radius = 0.06
+height = 9.0
+radial_segments = 6
+
+[node name="Mod_CaboEnergiaNeon" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "CaboNeon"
+AccentColor = Color(0.0, 0.9608, 0.8314, 1)
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Cyl_cabo")

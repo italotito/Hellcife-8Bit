@@ -1,0 +1,161 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/SettingsMenuUI.cs" id="1_settings"]
+
+[node name="SettingsMenuUI" type="CanvasLayer"]
+layer = 50
+script = ExtResource("1_settings")
+
+[node name="RootControl" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.01, 0.05, 0.78)
+
+[node name="Panel" type="PanelContainer" parent="RootControl"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 48.0
+offset_right = 500.0
+offset_bottom = 312.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 11
+text = "CONFIGURAÇÕES • HELLCIFE 3D"
+horizontal_alignment = 1
+
+[node name="MasterRow" type="HBoxContainer" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Lbl" type="Label" parent="RootControl/Panel/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "Volume Geral"
+
+[node name="Slider" type="HSlider" parent="RootControl/Panel/Margin/VBox/MasterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 85.0
+
+[node name="Val" type="Label" parent="RootControl/Panel/Margin/VBox/MasterRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "85%"
+horizontal_alignment = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Lbl" type="Label" parent="RootControl/Panel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "Música"
+
+[node name="Slider" type="HSlider" parent="RootControl/Panel/Margin/VBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 72.0
+
+[node name="Val" type="Label" parent="RootControl/Panel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "72%"
+horizontal_alignment = 2
+
+[node name="SfxRow" type="HBoxContainer" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Lbl" type="Label" parent="RootControl/Panel/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "Efeitos (SFX)"
+
+[node name="Slider" type="HSlider" parent="RootControl/Panel/Margin/VBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 85.0
+
+[node name="Val" type="Label" parent="RootControl/Panel/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "85%"
+horizontal_alignment = 2
+
+[node name="TogglesRow1" type="HBoxContainer" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MuteCheck" type="CheckBox" parent="RootControl/Panel/Margin/VBox/TogglesRow1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "Silenciar (Mute)"
+
+[node name="FullscreenCheck" type="CheckBox" parent="RootControl/Panel/Margin/VBox/TogglesRow1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "Tela Cheia"
+
+[node name="TimedHitsCheck" type="CheckBox" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+button_pressed = true
+text = "Ações Cronometradas (Timed Hits — Espaço)"
+
+[node name="Spacer" type="Control" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Footer" type="HBoxContainer" parent="RootControl/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BtnVoltarLobby" type="Button" parent="RootControl/Panel/Margin/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[VOLTAR AO LOBBY]"
+
+[node name="BtnFechar" type="Button" parent="RootControl/Panel/Margin/VBox/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[FECHAR (ESC)]"

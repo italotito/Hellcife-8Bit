@@ -1,0 +1,62 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scripts/VFX/VfxOneShot3D.cs" id="1_vfx"]
+
+[sub_resource type="Gradient" id="Grad_heal"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.7, 1, 0.78, 1, 0.15, 0.95, 0.48, 1, 0.05, 0.55, 0.35, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_heal"]
+gradient = SubResource("Grad_heal")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_heal"]
+emission_shape = 6
+emission_ring_axis = Vector3(0, 1, 0)
+emission_ring_height = 0.25
+emission_ring_radius = 0.55
+emission_ring_inner_radius = 0.32
+direction = Vector3(0, 1, 0)
+spread = 18.0
+initial_velocity_min = 1.4
+initial_velocity_max = 2.5
+gravity = Vector3(0, 0.8, 0)
+tangential_accel_min = 3.5
+tangential_accel_max = 5.5
+scale_min = 0.8
+scale_max = 1.4
+color_ramp = SubResource("GradTex_heal")
+
+[sub_resource type="StandardMaterial3D" id="Mat_heal_quad"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.35, 1, 0.58, 1)
+texture_filter = 0
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Quad_heal"]
+material = SubResource("Mat_heal_quad")
+size = Vector2(0.12, 0.12)
+
+[node name="VFX_HealAura" type="Node3D"]
+script = ExtResource("1_vfx")
+LifetimeSeconds = 1.25
+LightPeakEnergy = 3.0
+LightFadeDuration = 0.75
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 28
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.35
+process_material = SubResource("Proc_heal")
+draw_pass_1 = SubResource("Quad_heal")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+light_color = Color(0.24, 1, 0.52, 1)
+light_energy = 3.0
+omni_range = 5.5

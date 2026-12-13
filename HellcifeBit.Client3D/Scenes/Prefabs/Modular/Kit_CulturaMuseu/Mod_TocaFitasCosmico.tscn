@@ -1,0 +1,66 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="Box_corpo"]
+size = Vector3(5.8, 3.4, 2.1)
+
+[sub_resource type="BoxShape3D" id="Shape_corpo"]
+size = Vector3(5.8, 3.4, 2.1)
+
+[sub_resource type="BoxMesh" id="Box_visor"]
+size = Vector3(3.4, 1.25, 0.16)
+
+[sub_resource type="TorusMesh" id="Torus_carretel"]
+inner_radius = 0.22
+outer_radius = 0.44
+rings = 12
+ring_segments = 6
+
+[node name="Mod_TocaFitasCosmico" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "TocaFitas"
+AnimateEffect = true
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_corpo")
+
+[node name="Corpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+mesh = SubResource("Box_corpo")
+
+[node name="Visor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.95, 1.04)
+mesh = SubResource("Box_visor")
+
+[node name="SpinA" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.85, 1.95, 1.15)
+
+[node name="Carretel" type="MeshInstance3D" parent="SpinA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("Torus_carretel")
+
+[node name="SpinB" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 1.95, 1.15)
+
+[node name="Carretel" type="MeshInstance3D" parent="SpinB"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("Torus_carretel")
+
+[node name="SignLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.72, 0.8)
+modulate = Color(0.0, 0.96, 0.83, 1)
+outline_modulate = Color(0.18, 0.02, 0.28, 1)
+text = "TOCA-FITAS DO JUÍZO • FITA MASTER K7"
+font_size = 38
+outline_size = 10
+pixel_size = 0.009
+
+[node name="AnimatedLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 1.8)
+light_color = Color(0.65, 0.2, 1, 1)
+light_energy = 3.2
+omni_range = 12.0

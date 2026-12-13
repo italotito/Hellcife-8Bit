@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="PlaneMesh" id="Plane_lodo"]
+size = Vector2(14, 10)
+
+[node name="Mod_LodoToxicoNeon" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "LodoNeon"
+AccentColor = Color(0.24, 0.98, 0.42, 1)
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Plane_lodo")

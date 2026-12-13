@@ -1,0 +1,99 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/RecifeWorldMapUI.cs" id="1_wmap"]
+
+[node name="RecifeWorldMapUI" type="CanvasLayer"]
+layer = 25
+script = ExtResource("1_wmap")
+
+[node name="RootControl" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dimmer" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.01, 0.06, 0.78)
+
+[node name="MainPanel" type="PanelContainer" parent="RootControl"]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 18.0
+offset_right = 614.0
+offset_bottom = 342.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/MainPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="RootControl/MainPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="RootControl/MainPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 10
+text = "ROTEIRO DO MANGUE INVERTIDO • 6 BAIRROS DE RECIFE"
+
+[node name="BtnFechar" type="Button" parent="RootControl/MainPanel/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "[FECHAR ESC/M]"
+
+[node name="Body" type="HBoxContainer" parent="RootControl/MainPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="MapsScroll" type="ScrollContainer" parent="RootControl/MainPanel/Margin/VBox/Body"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+
+[node name="MapsList" type="VBoxContainer" parent="RootControl/MainPanel/Margin/VBox/Body/MapsScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="RightCol" type="VBoxContainer" parent="RootControl/MainPanel/Margin/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="MapHeaderLabel" type="Label" parent="RootControl/MainPanel/Margin/VBox/Body/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 1)
+theme_override_font_sizes/font_size = 9
+text = "MAPA 1: CAOS DO IPSEP"
+
+[node name="MapDescLabel" type="Label" parent="RootControl/MainPanel/Margin/VBox/Body/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 8
+text = "..."
+autowrap_mode = 3
+
+[node name="StagesScroll" type="ScrollContainer" parent="RootControl/MainPanel/Margin/VBox/Body/RightCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StagesList" type="VBoxContainer" parent="RootControl/MainPanel/Margin/VBox/Body/RightCol/StagesScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3

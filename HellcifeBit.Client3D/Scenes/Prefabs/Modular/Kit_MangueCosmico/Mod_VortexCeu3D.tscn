@@ -1,0 +1,30 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="PlaneMesh" id="Plane_vortex"]
+size = Vector2(14, 14)
+
+[sub_resource type="TorusMesh" id="Torus_ring"]
+inner_radius = 2.6
+outer_radius = 3.2
+rings = 16
+ring_segments = 8
+
+[node name="Mod_VortexCeu3D" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "Vortex"
+AccentColor = Color(0.58, 0.2, 0.96, 1)
+AnimateEffect = true
+
+[node name="SpinA" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="SpinA"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Plane_vortex")
+
+[node name="CoreRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.15)
+cast_shadow = 0
+mesh = SubResource("Torus_ring")

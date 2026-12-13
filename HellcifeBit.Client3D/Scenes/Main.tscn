@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dk6e8hvlyfwp"]
+
+[ext_resource type="Script" uid="uid://tqclqymx4h6r" path="res://Scripts/Core/GameBootstrap.cs" id="1_bootstrap"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Mapa01_Ipsep.tscn" id="3_ipsep"]
+
+[node name="Main" type="Node3D" unique_id=1329877187]
+script = ExtResource("1_bootstrap")
+
+[node name="Mapa01_Ipsep" parent="." instance=ExtResource("3_ipsep")]

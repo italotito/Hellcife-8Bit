@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="Box_pedestal"]
+size = Vector3(1.1, 0.95, 1.1)
+
+[sub_resource type="CylinderMesh" id="Cyl_estatua"]
+top_radius = 0.28
+bottom_radius = 0.36
+height = 1.25
+radial_segments = 10
+
+[sub_resource type="BoxShape3D" id="Shape_pedestal"]
+size = Vector3(1.1, 2.2, 1.1)
+
+[node name="Mod_EsculturaBarro" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "Escultura"
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_pedestal")
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0)
+mesh = SubResource("Box_pedestal")
+
+[node name="Estatua" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
+mesh = SubResource("Cyl_estatua")

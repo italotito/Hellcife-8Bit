@@ -1,0 +1,348 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/MainMenuLobby.cs" id="1_lobby"]
+
+[node name="MainMenuLobby" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lobby")
+
+[node name="BgColor" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.035, 0.022, 0.085, 1)
+
+[node name="RootVBox" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = -10.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="PanelContainer" parent="RootVBox"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Header"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="HBox" type="HBoxContainer" parent="RootVBox/Header/Margin"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="RootVBox/Header/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.96, 0.88, 1)
+theme_override_font_sizes/font_size = 11
+text = "HELLCIFE 3D: MANGUE INVERTIDO • HD-2D"
+
+[node name="StatusLabel" type="Label" parent="RootVBox/Header/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.96, 1)
+theme_override_font_sizes/font_size = 8
+text = "Pronto • Online (JWT/SignalR) ou Modo Solo"
+horizontal_alignment = 2
+
+[node name="BtnOpcoes" type="Button" parent="RootVBox/Header/Margin/HBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "[OPÇÕES]"
+
+[node name="Content" type="Control" parent="RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="AuthView" type="HBoxContainer" parent="RootVBox/Content"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="LeftPanel" type="PanelContainer" parent="RootVBox/Content/AuthView"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Content/AuthView/LeftPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="RootVBox/Content/AuthView/LeftPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="SectionTitle" type="Label" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "MULTIPLAYER ONLINE (JWT + SIGNALR)"
+
+[node name="TabRow" type="HBoxContainer" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnTabLogin" type="Button" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[LOGIN]"
+
+[node name="BtnTabRegister" type="Button" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox/TabRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[REGISTRAR]"
+
+[node name="InputServerUrl" type="LineEdit" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "http://localhost:5236"
+placeholder_text = "URL do HellcifeBit.Server"
+
+[node name="InputNomeReal" type="LineEdit" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+placeholder_text = "Nome real"
+
+[node name="InputApelidoOuEmail" type="LineEdit" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+placeholder_text = "Email ou Apelido"
+
+[node name="InputEmailReg" type="LineEdit" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+placeholder_text = "Email (ex: jogador@recife.pe)"
+
+[node name="InputSenha" type="LineEdit" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+placeholder_text = "Senha"
+secret = true
+
+[node name="BtnAuthSubmit" type="Button" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "[LOGIN + CONECTAR]"
+
+[node name="HintLabel" type="Label" parent="RootVBox/Content/AuthView/LeftPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.78, 0.88, 1)
+theme_override_font_sizes/font_size = 8
+text = "Até 4 jogadores no GameHub. Host controla ritmo, cutscenes e avanço."
+autowrap_mode = 3
+
+[node name="RightPanel" type="PanelContainer" parent="RootVBox/Content/AuthView"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Content/AuthView/RightPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="RootVBox/Content/AuthView/RightPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="SectionTitle" type="Label" parent="RootVBox/Content/AuthView/RightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.32, 1)
+theme_override_font_sizes/font_size = 10
+text = "MODO SOLO / OFFLINE (TESTE RÁPIDO)"
+
+[node name="InputSoloNome" type="LineEdit" parent="RootVBox/Content/AuthView/RightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "Sobrevivente do Ipsep"
+placeholder_text = "Nome do Herói"
+
+[node name="SoloClassOption" type="OptionButton" parent="RootVBox/Content/AuthView/RightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+
+[node name="PreviewRow" type="HBoxContainer" parent="RootVBox/Content/AuthView/RightPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="SoloPortrait" type="TextureRect" parent="RootVBox/Content/AuthView/RightPanel/Margin/VBox/PreviewRow"]
+custom_minimum_size = Vector2(78, 78)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SoloStatsLabel" type="Label" parent="RootVBox/Content/AuthView/RightPanel/Margin/VBox/PreviewRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "Carregando ficha D&D 5e..."
+autowrap_mode = 3
+
+[node name="BtnJogarSolo" type="Button" parent="RootVBox/Content/AuthView/RightPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "[JOGAR SOLO / OFFLINE ★]"
+
+[node name="LobbyView" type="HBoxContainer" parent="RootVBox/Content"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+
+[node name="RoomPanel" type="PanelContainer" parent="RootVBox/Content/LobbyView"]
+custom_minimum_size = Vector2(265, 0)
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Content/LobbyView/RoomPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="RootVBox/Content/LobbyView/RoomPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="RoomCodeLabel" type="Label" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+theme_override_font_sizes/font_size = 9
+text = "SALA: NENHUMA"
+
+[node name="CreateRow" type="HBoxContainer" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="BtnCriarSala" type="Button" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox/CreateRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[CRIAR SALA]"
+
+[node name="JoinRow" type="HBoxContainer" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="InputRoomCode" type="LineEdit" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox/JoinRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+placeholder_text = "CÓDIGO (6)"
+max_length = 6
+
+[node name="BtnEntrarSala" type="Button" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox/JoinRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "[ENTRAR]"
+
+[node name="PlayersTitle" type="Label" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "PARTY CONECTADA (ATÉ 4 JOGADORES):"
+
+[node name="PlayersList" type="VBoxContainer" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 3
+
+[node name="BtnIniciarAventura" type="Button" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox"]
+layout_mode = 2
+disabled = true
+theme_override_font_sizes/font_size = 9
+text = "[INICIAR AVENTURA (HOST)]"
+
+[node name="FooterRow" type="HBoxContainer" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnPronto" type="Button" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 8
+text = "[ALTERNAR PRONTO]"
+
+[node name="BtnVoltar" type="Button" parent="RootVBox/Content/LobbyView/RoomPanel/Margin/VBox/FooterRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "[SAIR]"
+
+[node name="ClassPanel" type="PanelContainer" parent="RootVBox/Content/LobbyView"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="RootVBox/Content/LobbyView/ClassPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="RootVBox/Content/LobbyView/ClassPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Title" type="Label" parent="RootVBox/Content/LobbyView/ClassPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "ESCOLHA SUA CLASSE D&D 5e (10 CLASSES)"
+
+[node name="ClassGrid" type="GridContainer" parent="RootVBox/Content/LobbyView/ClassPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="PreviewBox" type="HBoxContainer" parent="RootVBox/Content/LobbyView/ClassPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="LobbyPortrait" type="TextureRect" parent="RootVBox/Content/LobbyView/ClassPanel/Margin/VBox/PreviewBox"]
+custom_minimum_size = Vector2(74, 74)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="LobbyClassInfoLabel" type="Label" parent="RootVBox/Content/LobbyView/ClassPanel/Margin/VBox/PreviewBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.94, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "Selecione uma classe para ver atributos, arma Nv.1 e poções."
+autowrap_mode = 3

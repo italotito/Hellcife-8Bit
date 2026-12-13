@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="Box_chassi"]
+size = Vector3(3.8, 1.55, 1.75)
+
+[sub_resource type="BoxShape3D" id="Shape_chassi"]
+size = Vector3(3.8, 1.55, 1.75)
+
+[sub_resource type="BoxMesh" id="Box_vidro"]
+size = Vector3(3.2, 0.55, 1.8)
+
+[sub_resource type="BoxMesh" id="Box_farol"]
+size = Vector3(0.14, 0.22, 0.3)
+
+[node name="Mod_VeiculoIlhado" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "Veiculo"
+AccentColor = Color(0.82, 0.62, 0.16, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(0.996195, -0.087156, 0, 0.087156, 0.996195, 0, 0, 0, 1, 0, 0.58, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_chassi")
+
+[node name="Chassi" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.996195, -0.087156, 0, 0.087156, 0.996195, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("Box_chassi")
+
+[node name="Vidro" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.996195, -0.087156, 0, 0.087156, 0.996195, 0, 0, 0, 1, 0, 0.92, 0)
+mesh = SubResource("Box_vidro")
+
+[node name="Farol1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.92, 0.52, 0.52)
+mesh = SubResource("Box_farol")
+
+[node name="Farol2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.92, 0.52, -0.52)
+mesh = SubResource("Box_farol")

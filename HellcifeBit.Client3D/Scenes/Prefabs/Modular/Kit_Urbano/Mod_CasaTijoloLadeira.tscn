@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_parede"]
+size = Vector3(5.2, 3.6, 2.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape_parede"]
+size = Vector3(5.2, 3.6, 2.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_telhado"]
+size = Vector3(5.8, 0.22, 3.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_janela"]
+size = Vector3(0.9, 0.95, 0.12)
+
+[node name="Mod_CasaTijoloLadeira" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "CasaLadeira"
+AccentColor = Color(0.56, 0.28, 0.20, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("BoxShape_parede")
+
+[node name="Parede" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+mesh = SubResource("BoxMesh_parede")
+
+[node name="Telhado" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 3.72, 0.12)
+mesh = SubResource("BoxMesh_telhado")
+
+[node name="Janela1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 2.1, 1.42)
+mesh = SubResource("BoxMesh_janela")
+
+[node name="Janela2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.1, 1.42)
+mesh = SubResource("BoxMesh_janela")

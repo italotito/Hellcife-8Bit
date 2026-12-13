@@ -1,0 +1,262 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/CampaignMapBaseController.cs" id="1_ctrl"]
+[ext_resource type="Script" path="res://Scripts/Player/HeroController25D.cs" id="2_hero"]
+[ext_resource type="Script" path="res://Scripts/Combat/EnemyEntity3D.cs" id="3_enemy"]
+[ext_resource type="Script" path="res://Scripts/Combat/SeamlessCombatManager.cs" id="4_combat"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CombatHUD.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://Scripts/Core/CameraRig25D.cs" id="6_camrig"]
+[ext_resource type="Script" path="res://Scripts/Combat/TimedHitSystem.cs" id="7_timedhit"]
+[ext_resource type="Script" path="res://Scripts/Network/MultiplayerSyncManager.cs" id="8_mpsync"]
+[ext_resource type="Script" path="res://Scripts/Core/CampaignStageDirector.cs" id="9_director"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/NpcDialogAndShopUI.tscn" id="10_npcui"]
+[ext_resource type="Script" path="res://Scripts/Core/BiomeAtmosphereController.cs" id="11_atmo"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/RecifeWorldMapUI.tscn" id="12_wmap"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_AsfaltoRachado.tscn" id="13_asfalto"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_PortuarioMercado/Mod_ContainerMaritimo.tscn" id="14_container"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_PortuarioMercado/Mod_TrilhoTrem.tscn" id="15_trilho"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_PortuarioMercado/Mod_GuindastePortuario.tscn" id="16_guindaste"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_CaboEnergiaNeon.tscn" id="17_cabo"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_VortexCeu3D.tscn" id="18_vortex"]
+
+[sub_resource type="Environment" id="Env_cais"]
+background_mode = 1
+background_color = Color(0.05, 0.02, 0.11, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.36, 0.12, 0.44, 1)
+ambient_light_energy = 0.66
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.34
+fog_enabled = true
+fog_light_color = Color(0.42, 0.10, 0.46, 1)
+fog_density = 0.015
+
+[sub_resource type="BoxShape3D" id="Wall_NS"]
+size = Vector3(24.4, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="Wall_EO"]
+size = Vector3(0.5, 4, 16.4)
+
+[sub_resource type="CapsuleShape3D" id="Capsule_hero"]
+radius = 0.3
+height = 1.05
+
+[sub_resource type="BoxShape3D" id="Trigger_box"]
+size = Vector3(5.6, 3.0, 9.5)
+
+[sub_resource type="PlaneMesh" id="Plane_poca"]
+size = Vector2(4.2, 2.5)
+
+[node name="Mapa05_CaisEstelita" type="Node3D"]
+script = ExtResource("1_ctrl")
+MapaIndexPadrao = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_cais")
+
+[node name="Iluminacao" type="Node3D" parent="."]
+
+[node name="LuaVorticeLight" type="DirectionalLight3D" parent="Iluminacao"]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 3, 10, 4)
+light_color = Color(0.95, 0.42, 0.82, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="NeonCiano" type="OmniLight3D" parent="Iluminacao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.2, -2.5)
+light_color = Color(0.0, 0.96, 0.83, 1)
+light_energy = 2.6
+omni_range = 11.0
+
+[node name="NeonMagenta" type="OmniLight3D" parent="Iluminacao"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 3.2, -2.5)
+light_color = Color(1, 0.0, 0.5, 1)
+light_energy = 2.6
+omni_range = 11.0
+
+[node name="Geometria" type="Node3D" parent="."]
+
+[node name="Asfalto_1" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -4)
+
+[node name="Asfalto_2" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+
+[node name="Asfalto_3" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
+
+[node name="Asfalto_4" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 4)
+
+[node name="Asfalto_5" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+
+[node name="Asfalto_6" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+
+[node name="Trilho_1" parent="Geometria" instance=ExtResource("15_trilho")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, -2.4)
+
+[node name="Trilho_2" parent="Geometria" instance=ExtResource("15_trilho")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -2.4)
+
+[node name="Trilho_3" parent="Geometria" instance=ExtResource("15_trilho")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -2.4)
+
+[node name="Container_Cais" parent="Geometria" instance=ExtResource("14_container")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -6.8)
+AccentColor = Color(0.14, 0.42, 0.72, 1)
+CustomSignText = "CAIS ESTELITA • RFFSA"
+
+[node name="Container_Mangue" parent="Geometria" instance=ExtResource("14_container")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -6.8)
+AccentColor = Color(0.46, 0.16, 0.62, 1)
+CustomSignText = "MANGUE INVERTIDO"
+
+[node name="Container_Caixa" parent="Geometria" instance=ExtResource("14_container")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 0, -6.8)
+AccentColor = Color(0.76, 0.34, 0.12, 1)
+CustomSignText = "CAIXA • MSK 413"
+
+[node name="Container_Topo" parent="Geometria" instance=ExtResource("14_container")]
+transform = Transform3D(0.98, 0, 0.18, 0, 1, 0, -0.18, 0, 0.98, -3.2, 2.5, -6.9)
+AccentColor = Color(0.78, 0.64, 0.14, 1)
+CustomSignText = "MSK 413"
+
+[node name="Guindaste_Dir" parent="Geometria" instance=ExtResource("16_guindaste")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0, -5.8)
+
+[node name="CaboNeonCiano" parent="Geometria" instance=ExtResource("17_cabo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 3.6, -4.6)
+AccentColor = Color(0.0, 0.9608, 0.8314, 1)
+
+[node name="CaboNeonMagenta" parent="Geometria" instance=ExtResource("17_cabo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3.9, -4.6)
+AccentColor = Color(1, 0.0, 0.498, 1)
+
+[node name="LetreiroEstelita" type="Label3D" parent="Geometria"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 5.5, -5.8)
+modulate = Color(0.0, 0.96, 0.83, 1)
+outline_modulate = Color(0.28, 0.0, 0.22, 1)
+text = "RFFSA • CAIS JOSÉ ESTELITA"
+font_size = 42
+outline_size = 10
+pixel_size = 0.009
+
+[node name="StageLandmarks" type="Node3D" parent="."]
+
+[node name="Stage_4" type="Node3D" parent="StageLandmarks"]
+visible = false
+
+[node name="VortexValanca" parent="StageLandmarks/Stage_4" instance=ExtResource("18_vortex")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0.5, 6.2, -9.8)
+AccentColor = Color(1, 0.0, 0.5, 1)
+
+[node name="Atmosfera" type="Node3D" parent="."]
+
+[node name="Poca_1" type="MeshInstance3D" parent="Atmosfera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.012, 2.4)
+cast_shadow = 0
+mesh = SubResource("Plane_poca")
+
+[node name="LimitesInvisiveis" type="StaticBody3D" parent="."]
+
+[node name="N" type="CollisionShape3D" parent="LimitesInvisiveis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -6)
+shape = SubResource("Wall_NS")
+
+[node name="S" type="CollisionShape3D" parent="LimitesInvisiveis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 7.9)
+shape = SubResource("Wall_NS")
+
+[node name="O" type="CollisionShape3D" parent="LimitesInvisiveis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 2, 0)
+shape = SubResource("Wall_EO")
+
+[node name="L" type="CollisionShape3D" parent="LimitesInvisiveis"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 2, 0)
+shape = SubResource("Wall_EO")
+
+[node name="NPCs" type="Node3D" parent="."]
+
+[node name="Heroi" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.05, 1.4)
+script = ExtResource("2_hero")
+CameraFollowPath = NodePath("../Camera3D")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heroi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+shape = SubResource("Capsule_hero")
+
+[node name="Sprite3D" type="Sprite3D" parent="Heroi"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+cast_shadow = 1
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+
+[node name="Inimigos" type="Node3D" parent="."]
+
+[node name="PneuAmaldicoado" type="Node3D" parent="Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -0.3)
+script = ExtResource("3_enemy")
+
+[node name="MotorAssombrado" type="Node3D" parent="Inimigos"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, 1.9)
+script = ExtResource("3_enemy")
+
+[node name="TriggerCombate" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.2, 0.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TriggerCombate"]
+shape = SubResource("Trigger_box")
+
+[node name="TacticalSlots" type="Node3D" parent="."]
+
+[node name="PartySlot_1" type="Marker3D" parent="TacticalSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0, 0.05, 0.5)
+
+[node name="PartySlot_2" type="Marker3D" parent="TacticalSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.05, 1.8)
+
+[node name="PartySlot_3" type="Marker3D" parent="TacticalSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.05, 3.0)
+
+[node name="PartySlot_4" type="Marker3D" parent="TacticalSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.05, -0.7)
+
+[node name="EnemySlot_1" type="Marker3D" parent="TacticalSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 0.1)
+
+[node name="EnemySlot_2" type="Marker3D" parent="TacticalSlots"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 2.1)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, -7.2, 5.25, 8.8)
+current = true
+fov = 38.0
+script = ExtResource("6_camrig")
+
+[node name="CombatHUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="NpcDialogAndShopUI" parent="." instance=ExtResource("10_npcui")]
+
+[node name="RecifeWorldMapUI" parent="." instance=ExtResource("12_wmap")]
+
+[node name="TimedHitSystem" type="Node" parent="."]
+script = ExtResource("7_timedhit")
+
+[node name="MultiplayerSyncManager" type="Node" parent="."]
+script = ExtResource("8_mpsync")
+
+[node name="BiomeAtmosphereController" type="Node" parent="."]
+script = ExtResource("11_atmo")
+
+[node name="SeamlessCombatManager" type="Node" parent="."]
+script = ExtResource("4_combat")
+
+[node name="CampaignStageDirector" type="Node" parent="."]
+script = ExtResource("9_director")

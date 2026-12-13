@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="Box_torre"]
+size = Vector3(1.1, 7.2, 1.1)
+
+[sub_resource type="BoxShape3D" id="Shape_torre"]
+size = Vector3(1.1, 7.2, 1.1)
+
+[sub_resource type="BoxMesh" id="Box_braco"]
+size = Vector3(7.4, 0.65, 0.75)
+
+[sub_resource type="SphereMesh" id="Sphere_luz"]
+radius = 0.22
+height = 0.44
+
+[node name="Mod_GuindastePortuario" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "Guindaste"
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_torre")
+
+[node name="Torre" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.6, 0)
+mesh = SubResource("Box_torre")
+
+[node name="Braco" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0, 0, 1, 2.2, 6.8, 0)
+mesh = SubResource("Box_braco")
+
+[node name="LuzTopo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 7.8, 0)
+mesh = SubResource("Sphere_luz")
+
+[node name="CraneLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 7.4, 0.5)
+light_color = Color(1, 0.28, 0.2, 1)
+light_energy = 2.6
+omni_range = 10.0

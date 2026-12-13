@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Entities/NpcInteractable3D.cs" id="1_npc"]
+
+[sub_resource type="SphereShape3D" id="Sphere_interact"]
+radius = 2.35
+
+[node name="NpcInteractable3D" type="Area3D"]
+script = ExtResource("1_npc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("Sphere_interact")
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
+cast_shadow = 1
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+
+[node name="NomeLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.92, 0.55, 1)
+outline_modulate = Color(0.06, 0.02, 0.1, 1)
+text = "NPC"
+font_size = 24
+outline_size = 6
+pixel_size = 0.007
+
+[node name="PromptLabel" type="Label3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.94, 0)
+billboard = 1
+no_depth_test = true
+modulate = Color(0.22, 1, 0.88, 1)
+outline_modulate = Color(0.04, 0.02, 0.1, 1)
+text = "[E] Falar"
+font_size = 24
+outline_size = 7
+pixel_size = 0.0074

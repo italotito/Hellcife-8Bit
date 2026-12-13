@@ -1,0 +1,84 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://Scripts/VFX/VfxFireProjectile3D.cs" id="1_fire"]
+
+[sub_resource type="Gradient" id="Grad_fire"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 0.96, 0.55, 1, 1, 0.36, 0.06, 1, 0.35, 0.04, 0.14, 0)
+
+[sub_resource type="GradientTexture1D" id="GradTex_fire"]
+gradient = SubResource("Grad_fire")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_fire_trail"]
+emission_shape = 1
+emission_sphere_radius = 0.12
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+gravity = Vector3(0, 2.2, 0)
+scale_min = 0.7
+scale_max = 1.4
+color_ramp = SubResource("GradTex_fire")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_fire_burst"]
+direction = Vector3(0, 1, 0)
+spread = 180.0
+initial_velocity_min = 2.2
+initial_velocity_max = 5.4
+gravity = Vector3(0, -3.5, 0)
+scale_min = 0.9
+scale_max = 1.8
+color_ramp = SubResource("GradTex_fire")
+
+[sub_resource type="StandardMaterial3D" id="Mat_fire_quad"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.72, 0.24, 1)
+texture_filter = 0
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="Quad_fire"]
+material = SubResource("Mat_fire_quad")
+size = Vector2(0.14, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="Mat_core_fire"]
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.45, 1)
+texture_filter = 0
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="Quad_core"]
+material = SubResource("Mat_core_fire")
+size = Vector2(0.26, 0.26)
+
+[node name="VFX_FireSpell" type="Node3D"]
+script = ExtResource("1_fire")
+
+[node name="CoreSpark" type="MeshInstance3D" parent="."]
+mesh = SubResource("Quad_core")
+
+[node name="TrailParticles" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 28
+lifetime = 0.32
+process_material = SubResource("Proc_fire_trail")
+draw_pass_1 = SubResource("Quad_fire")
+
+[node name="BurstParticles" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 32
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.95
+process_material = SubResource("Proc_fire_burst")
+draw_pass_1 = SubResource("Quad_fire")
+
+[node name="FireLight" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.48, 0.12, 1)
+light_energy = 3.2
+omni_range = 6.5

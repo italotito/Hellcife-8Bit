@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="Box_piso"]
+size = Vector3(24, 0.4, 16)
+
+[sub_resource type="BoxShape3D" id="Shape_piso"]
+size = Vector3(24, 0.4, 16)
+
+[node name="Mod_PisoEspelhadoFrevo" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "PisoFrevo"
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_piso")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+mesh = SubResource("Box_piso")

@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_rampa"]
+size = Vector3(4.6, 0.25, 3.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape_rampa"]
+size = Vector3(4.6, 0.25, 3.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stripe"]
+size = Vector3(4.62, 0.08, 0.16)
+
+[node name="Mod_RampaLadeira3D" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "Rampa"
+AccentColor = Color(0.98, 0.35, 0.65, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(0.951057, -0.309017, 0, 0.309017, 0.951057, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("BoxShape_rampa")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.951057, -0.309017, 0, 0.309017, 0.951057, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("BoxMesh_rampa")
+
+[node name="Stripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.951057, -0.309017, 0, 0.309017, 0.951057, 0, 0, 0, 1, 0, 0.69, 1.52)
+mesh = SubResource("BoxMesh_stripe")

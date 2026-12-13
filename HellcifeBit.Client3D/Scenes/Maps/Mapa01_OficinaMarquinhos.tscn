@@ -1,0 +1,520 @@
+[gd_scene format=3 uid="uid://bmtqji7d2vkur"]
+
+[ext_resource type="Script" uid="uid://keenr44i124s" path="res://Scripts/Maps/OficinaMarquinhosController.cs" id="1_map_ctrl"]
+[ext_resource type="Script" uid="uid://uutq0n1s0brq" path="res://Scripts/Player/HeroController25D.cs" id="2_hero"]
+[ext_resource type="Script" uid="uid://uxaxgbxv4yoa" path="res://Scripts/Combat/EnemyEntity3D.cs" id="3_enemy"]
+[ext_resource type="Script" uid="uid://iobxk5jwg80r" path="res://Scripts/Combat/SeamlessCombatManager.cs" id="4_combat"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/CombatHUD.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://Scripts/Core/CameraRig25D.cs" id="6_camrig"]
+[ext_resource type="Script" path="res://Scripts/Combat/TimedHitSystem.cs" id="7_timedhit"]
+[ext_resource type="Script" path="res://Scripts/Network/MultiplayerSyncManager.cs" id="8_mpsync"]
+[ext_resource type="Script" path="res://Scripts/Core/CampaignStageDirector.cs" id="9_director"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/NpcDialogAndShopUI.tscn" id="10_npcui"]
+
+[sub_resource type="Environment" id="Env_oficina_ipsep"]
+background_mode = 1
+background_color = Color(0.045, 0.028, 0.105, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.24, 0.14, 0.42, 1)
+ambient_light_energy = 0.62
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.55
+glow_bloom = 0.22
+fog_enabled = true
+fog_light_color = Color(0.11, 0.24, 0.38, 1)
+fog_light_energy = 0.65
+fog_density = 0.014
+
+[sub_resource type="BoxMesh" id="BoxMesh_asfalto"]
+size = Vector3(24, 0.4, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape_asfalto"]
+size = Vector3(24, 0.4, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_calcada"]
+size = Vector3(24, 0.16, 3.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape_calcada"]
+size = Vector3(24, 0.16, 3.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_parede_borr"]
+size = Vector3(10.2, 4.2, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_telhado_borr"]
+size = Vector3(10.8, 0.3, 3.2)
+
+[sub_resource type="StandardMaterial3D" id="Mat_porta_escura"]
+albedo_color = Color(0.03, 0.025, 0.06, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_garagem"]
+material = SubResource("Mat_porta_escura")
+size = Vector3(4.4, 2.5, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_neon_bar"]
+size = Vector3(5.6, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_parede_agua"]
+size = Vector3(9.4, 3.8, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_telhado_agua"]
+size = Vector3(10, 0.3, 3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_porta_agua"]
+material = SubResource("Mat_porta_escura")
+size = Vector3(2.2, 2.2, 0.18)
+
+[sub_resource type="CylinderMesh" id="CylMesh_pneu"]
+top_radius = 0.48
+bottom_radius = 0.48
+height = 0.34
+radial_segments = 14
+
+[sub_resource type="CylinderShape3D" id="CylShape_pneu_3"]
+height = 1.05
+radius = 0.52
+
+[sub_resource type="CylinderShape3D" id="CylShape_pneu_2"]
+height = 0.72
+radius = 0.52
+
+[sub_resource type="CylinderMesh" id="CylMesh_cone"]
+top_radius = 0.06
+bottom_radius = 0.24
+height = 0.65
+radial_segments = 10
+
+[sub_resource type="CylinderShape3D" id="CylShape_cone"]
+height = 0.65
+radius = 0.24
+
+[sub_resource type="CylinderMesh" id="CylMesh_latao"]
+top_radius = 0.38
+bottom_radius = 0.38
+height = 1.04
+radial_segments = 12
+
+[sub_resource type="CylinderShape3D" id="CylShape_latao"]
+height = 1.04
+radius = 0.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_caixa"]
+size = Vector3(0.9, 0.84, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape_caixa"]
+size = Vector3(0.9, 0.84, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape_muro_ns"]
+size = Vector3(24.4, 4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape_muro_lo"]
+size = Vector3(0.5, 4, 16.4)
+
+[sub_resource type="CapsuleShape3D" id="Capsule_heroi"]
+radius = 0.3
+height = 1.05
+
+[sub_resource type="BoxShape3D" id="BoxShape_trigger_combate"]
+size = Vector3(5.6, 3, 9.5)
+
+[sub_resource type="PlaneMesh" id="Plane_poca_grande"]
+size = Vector2(3.6, 2.3)
+
+[sub_resource type="PlaneMesh" id="Plane_poca_media"]
+size = Vector2(2.8, 1.9)
+
+[sub_resource type="PlaneMesh" id="Plane_nevoa_fundo"]
+size = Vector2(25, 6.5)
+
+[sub_resource type="PlaneMesh" id="Plane_nevoa_borda"]
+size = Vector2(14, 5.5)
+
+[node name="Mapa01_OficinaMarquinhos" type="Node3D" unique_id=144475570]
+script = ExtResource("1_map_ctrl")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=10133976]
+environment = SubResource("Env_oficina_ipsep")
+
+[node name="Iluminacao" type="Node3D" parent="." unique_id=684285886]
+
+[node name="LuaVorticeLight" type="DirectionalLight3D" parent="Iluminacao" unique_id=2017234271]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 3, 10, 4)
+light_color = Color(0.46, 0.74, 1, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="LuzBorracharia" type="OmniLight3D" parent="Iluminacao" unique_id=377103250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 3.2, -4.6)
+light_color = Color(0.75, 0.92, 1, 1)
+light_energy = 2.35
+shadow_enabled = true
+omni_range = 10.5
+
+[node name="LuzDisqueAguas" type="OmniLight3D" parent="Iluminacao" unique_id=975569334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 3, -4.6)
+light_color = Color(0.24, 0.92, 1, 1)
+light_energy = 1.85
+omni_range = 9.5
+
+[node name="LuzAcidaMonstros" type="OmniLight3D" parent="Iluminacao" unique_id=316078111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 1.35, 0.7)
+light_color = Color(0.28, 0.96, 0.38, 1)
+light_energy = 1.9
+omni_range = 7.5
+
+[node name="Geometria" type="Node3D" parent="." unique_id=364058085]
+
+[node name="Asfalto" type="StaticBody3D" parent="Geometria" unique_id=264537195]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometria/Asfalto" unique_id=116365054]
+mesh = SubResource("BoxMesh_asfalto")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometria/Asfalto" unique_id=2011181404]
+shape = SubResource("BoxShape_asfalto")
+
+[node name="Calcada" type="StaticBody3D" parent="Geometria" unique_id=1679912933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -5.2)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Geometria/Calcada" unique_id=721182355]
+mesh = SubResource("BoxMesh_calcada")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Geometria/Calcada" unique_id=704247719]
+shape = SubResource("BoxShape_calcada")
+
+[node name="FachadaBorracharia" type="Node3D" parent="Geometria" unique_id=1409640691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0, -7.2)
+
+[node name="Parede" type="MeshInstance3D" parent="Geometria/FachadaBorracharia" unique_id=2020591642]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("BoxMesh_parede_borr")
+
+[node name="Telhado" type="MeshInstance3D" parent="Geometria/FachadaBorracharia" unique_id=1294629026]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 4.3, 0.3)
+mesh = SubResource("BoxMesh_telhado_borr")
+
+[node name="GaragemRecuo" type="MeshInstance3D" parent="Geometria/FachadaBorracharia" unique_id=1007129067]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 1.22)
+mesh = SubResource("BoxMesh_garagem")
+
+[node name="NeonBar" type="MeshInstance3D" parent="Geometria/FachadaBorracharia" unique_id=684519828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.05, 1.26)
+mesh = SubResource("BoxMesh_neon_bar")
+
+[node name="LetreiroBorracharia" type="Label3D" parent="Geometria/FachadaBorracharia" unique_id=1625931069]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 1.28)
+pixel_size = 0.009
+modulate = Color(1, 0.92, 0.38, 1)
+outline_modulate = Color(0.08, 0.02, 0.12, 1)
+text = "BORRACHARIA PÉ DE BOMBO • Nº 125"
+font_size = 38
+outline_size = 10
+
+[node name="FachadaDisqueAguas" type="Node3D" parent="Geometria" unique_id=319807173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0, -7.2)
+
+[node name="Parede" type="MeshInstance3D" parent="Geometria/FachadaDisqueAguas" unique_id=1217422737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0)
+mesh = SubResource("BoxMesh_parede_agua")
+
+[node name="Telhado" type="MeshInstance3D" parent="Geometria/FachadaDisqueAguas" unique_id=1648933075]
+transform = Transform3D(1, 0, 0, 0, 0.984808, -0.173648, 0, 0.173648, 0.984808, 0, 3.9, 0.25)
+mesh = SubResource("BoxMesh_telhado_agua")
+
+[node name="PortaRecuo" type="MeshInstance3D" parent="Geometria/FachadaDisqueAguas" unique_id=641248117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.2, 1.22)
+mesh = SubResource("BoxMesh_porta_agua")
+
+[node name="NeonBar" type="MeshInstance3D" parent="Geometria/FachadaDisqueAguas" unique_id=712066383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.78, 1.26)
+mesh = SubResource("BoxMesh_neon_bar")
+
+[node name="LetreiroDisqueAguas" type="Label3D" parent="Geometria/FachadaDisqueAguas" unique_id=421207076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 1.28)
+pixel_size = 0.009
+modulate = Color(0.28, 0.98, 1, 1)
+outline_modulate = Color(0.03, 0.08, 0.18, 1)
+text = "DISQUE ÁGUAS IPSEP • 24H"
+font_size = 38
+outline_size = 10
+
+[node name="Props" type="Node3D" parent="." unique_id=785352961]
+
+[node name="PilhaPneus_Esq" type="StaticBody3D" parent="Props" unique_id=825071658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, -2.6)
+
+[node name="Pneu1" type="MeshInstance3D" parent="Props/PilhaPneus_Esq" unique_id=1927881173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+mesh = SubResource("CylMesh_pneu")
+
+[node name="Pneu2" type="MeshInstance3D" parent="Props/PilhaPneus_Esq" unique_id=1171968609]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.51, -0.04)
+mesh = SubResource("CylMesh_pneu")
+
+[node name="Pneu3" type="MeshInstance3D" parent="Props/PilhaPneus_Esq" unique_id=933247307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.85, 0.03)
+mesh = SubResource("CylMesh_pneu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/PilhaPneus_Esq" unique_id=1944414980]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+shape = SubResource("CylShape_pneu_3")
+
+[node name="PilhaPneus_Dir" type="StaticBody3D" parent="Props" unique_id=28442833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.16, -3.9)
+
+[node name="Pneu1" type="MeshInstance3D" parent="Props/PilhaPneus_Dir" unique_id=670937964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+mesh = SubResource("CylMesh_pneu")
+
+[node name="Pneu2" type="MeshInstance3D" parent="Props/PilhaPneus_Dir" unique_id=1371614220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.51, 0.04)
+mesh = SubResource("CylMesh_pneu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/PilhaPneus_Dir" unique_id=1638603608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+shape = SubResource("CylShape_pneu_2")
+
+[node name="PilhaPneus_Sul" type="StaticBody3D" parent="Props" unique_id=102319634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0, 5.2)
+
+[node name="Pneu1" type="MeshInstance3D" parent="Props/PilhaPneus_Sul" unique_id=52141006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17, 0)
+mesh = SubResource("CylMesh_pneu")
+
+[node name="Pneu2" type="MeshInstance3D" parent="Props/PilhaPneus_Sul" unique_id=2134446467]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 0.51, 0.02)
+mesh = SubResource("CylMesh_pneu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/PilhaPneus_Sul" unique_id=370285910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+shape = SubResource("CylShape_pneu_2")
+
+[node name="Cone_1" type="StaticBody3D" parent="Props" unique_id=1764238899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.325, 3.6)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Cone_1" unique_id=46276115]
+mesh = SubResource("CylMesh_cone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Cone_1" unique_id=1026960779]
+shape = SubResource("CylShape_cone")
+
+[node name="Cone_2" type="StaticBody3D" parent="Props" unique_id=422221839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.6, 0.325, 3.3)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Cone_2" unique_id=974282346]
+mesh = SubResource("CylMesh_cone")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Cone_2" unique_id=595221478]
+shape = SubResource("CylShape_cone")
+
+[node name="Latao_1" type="StaticBody3D" parent="Props" unique_id=1987786438]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.52, 2.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Latao_1" unique_id=431603696]
+mesh = SubResource("CylMesh_latao")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Latao_1" unique_id=900318382]
+shape = SubResource("CylShape_latao")
+
+[node name="Latao_2" type="StaticBody3D" parent="Props" unique_id=872714833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 0.52, -2.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Latao_2" unique_id=1533275352]
+mesh = SubResource("CylMesh_latao")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Latao_2" unique_id=985589771]
+shape = SubResource("CylShape_latao")
+
+[node name="Caixa_1" type="StaticBody3D" parent="Props" unique_id=211903998]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 0.58, -4.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Caixa_1" unique_id=1184293570]
+mesh = SubResource("BoxMesh_caixa")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Caixa_1" unique_id=1908677878]
+shape = SubResource("BoxShape_caixa")
+
+[node name="Caixa_2" type="StaticBody3D" parent="Props" unique_id=249185848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0.42, -1.1)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Props/Caixa_2" unique_id=1351728374]
+mesh = SubResource("BoxMesh_caixa")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Props/Caixa_2" unique_id=1815746102]
+shape = SubResource("BoxShape_caixa")
+
+[node name="LimitesInvisiveis" type="StaticBody3D" parent="." unique_id=2142704715]
+
+[node name="MuroNorte" type="CollisionShape3D" parent="LimitesInvisiveis" unique_id=1282495433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -6)
+shape = SubResource("BoxShape_muro_ns")
+
+[node name="MuroSul" type="CollisionShape3D" parent="LimitesInvisiveis" unique_id=657166362]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 7.9)
+shape = SubResource("BoxShape_muro_ns")
+
+[node name="MuroOeste" type="CollisionShape3D" parent="LimitesInvisiveis" unique_id=1141852225]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.9, 2, 0)
+shape = SubResource("BoxShape_muro_lo")
+
+[node name="MuroLeste" type="CollisionShape3D" parent="LimitesInvisiveis" unique_id=78148966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.9, 2, 0)
+shape = SubResource("BoxShape_muro_lo")
+
+[node name="NPCs" type="Node3D" parent="." unique_id=242619437]
+
+[node name="Marquinhos" type="Node3D" parent="NPCs" unique_id=315296575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 0.16, -4.4)
+
+[node name="Sprite3D" type="Sprite3D" parent="NPCs/Marquinhos" unique_id=545595945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+
+[node name="NomeLabel" type="Label3D" parent="NPCs/Marquinhos" unique_id=723549454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
+pixel_size = 0.007
+billboard = 1
+no_depth_test = true
+modulate = Color(1, 0.92, 0.55, 1)
+outline_modulate = Color(0.06, 0.02, 0.1, 1)
+text = "Marquinhos Mecânico"
+font_size = 24
+outline_size = 6
+
+[node name="Magao" type="Node3D" parent="NPCs" unique_id=798344618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.16, -4.5)
+
+[node name="Sprite3D" type="Sprite3D" parent="NPCs/Magao" unique_id=417284741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0)
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+
+[node name="NomeLabel" type="Label3D" parent="NPCs/Magao" unique_id=1203040652]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+pixel_size = 0.007
+billboard = 1
+no_depth_test = true
+modulate = Color(0.75, 0.9, 1, 1)
+outline_modulate = Color(0.06, 0.02, 0.1, 1)
+text = "Magão"
+font_size = 24
+outline_size = 6
+
+[node name="Heroi" type="CharacterBody3D" parent="." unique_id=1761641778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.2, 0.05, 1.4)
+script = ExtResource("2_hero")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Heroi" unique_id=397273782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+shape = SubResource("Capsule_heroi")
+
+[node name="Sprite3D" type="Sprite3D" parent="Heroi" unique_id=878410592]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+billboard = 2
+shaded = true
+alpha_cut = 2
+texture_filter = 0
+
+[node name="Inimigos" type="Node3D" parent="." unique_id=124554601]
+
+[node name="PneuAmaldicoado" type="Node3D" parent="Inimigos" unique_id=1483421761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0, -0.3)
+script = ExtResource("3_enemy")
+TargetWorldHeight = 1.28
+
+[node name="MotorAssombrado" type="Node3D" parent="Inimigos" unique_id=1029685004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, 1.9)
+script = ExtResource("3_enemy")
+SpriteAssetPath = "res://Assets/Sprites/Monstros/MotorAmaldicoado.png"
+TargetWorldHeight = 1.44
+
+[node name="TriggerCombate" type="Area3D" parent="." unique_id=2135242837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.2, 0.8)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TriggerCombate" unique_id=716322847]
+shape = SubResource("BoxShape_trigger_combate")
+
+[node name="TacticalSlots" type="Node3D" parent="." unique_id=831225578]
+
+[node name="PartySlot_1" type="Marker3D" parent="TacticalSlots" unique_id=1002177173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.05, 0.5)
+
+[node name="PartySlot_2" type="Marker3D" parent="TacticalSlots" unique_id=1300336590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 0.05, 1.8)
+
+[node name="PartySlot_3" type="Marker3D" parent="TacticalSlots" unique_id=74700347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.05, 3)
+
+[node name="PartySlot_4" type="Marker3D" parent="TacticalSlots" unique_id=941296303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.05, -0.7)
+
+[node name="EnemySlot_1" type="Marker3D" parent="TacticalSlots" unique_id=849788803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0, 0.1)
+
+[node name="EnemySlot_2" type="Marker3D" parent="TacticalSlots" unique_id=897453936]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 0, 2.1)
+
+[node name="Atmosfera" type="Node3D" parent="."]
+
+[node name="Poca_Borracharia" type="MeshInstance3D" parent="Atmosfera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0.012, -1.6)
+cast_shadow = 0
+mesh = SubResource("Plane_poca_grande")
+
+[node name="Poca_Central" type="MeshInstance3D" parent="Atmosfera"]
+transform = Transform3D(0.95, 0, 0.31225, 0, 1, 0, -0.31225, 0, 0.95, 1.1, 0.012, 2.3)
+cast_shadow = 0
+mesh = SubResource("Plane_poca_media")
+
+[node name="Poca_DisqueAguas" type="MeshInstance3D" parent="Atmosfera"]
+transform = Transform3D(0.96, 0, -0.28, 0, 1, 0, 0.28, 0, 0.96, 5.2, 0.012, -1.5)
+cast_shadow = 0
+mesh = SubResource("Plane_poca_grande")
+
+[node name="NevoaMangue_Fundo" type="MeshInstance3D" parent="Atmosfera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, -5.0)
+cast_shadow = 0
+mesh = SubResource("Plane_nevoa_fundo")
+
+[node name="NevoaMangue_BordaLeste" type="MeshInstance3D" parent="Atmosfera"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 9.2, 0.28, 1.2)
+cast_shadow = 0
+mesh = SubResource("Plane_nevoa_borda")
+
+[node name="NevoaMangue_BordaSul" type="MeshInstance3D" parent="Atmosfera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.26, 6.2)
+cast_shadow = 0
+mesh = SubResource("Plane_nevoa_borda")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=262887369]
+transform = Transform3D(1, 0, 0, 0, 0.819152, 0.573576, 0, -0.573576, 0.819152, -7.2, 5.25, 8.8)
+current = true
+fov = 38.0
+script = ExtResource("6_camrig")
+FollowTargetPath = NodePath("../Heroi")
+ExplorationOffset = Vector3(0, 5.2, 7.4)
+
+[node name="CombatHUD" parent="." unique_id=2127024456 instance=ExtResource("5_hud")]
+
+[node name="NpcDialogAndShopUI" parent="." instance=ExtResource("10_npcui")]
+
+[node name="TimedHitSystem" type="Node" parent="."]
+script = ExtResource("7_timedhit")
+TimedHitsEnabled = true
+LeadInSeconds = 0.28
+HitWindowSeconds = 0.22
+
+[node name="MultiplayerSyncManager" type="Node" parent="."]
+script = ExtResource("8_mpsync")
+
+[node name="SeamlessCombatManager" type="Node" parent="." unique_id=463094310]
+script = ExtResource("4_combat")
+
+[node name="CampaignStageDirector" type="Node" parent="."]
+script = ExtResource("9_director")

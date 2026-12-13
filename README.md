@@ -105,5 +105,28 @@ Bem-vindo ao **Hellcife 8-Bit**, um RPG de sobrevivência cheio de mistérios, l
   - *Sombrinha de Aço do Passista* (Arma ágil e escudo simultâneo, +1 CA e acertos críticos com sangramento).
   - *Fita K7 do Cais (Lado B Proibido)* e *Fita Master de Cromo Cósmico* (Itens de missão essenciais que desbloqueiam frequências sonoras que anulam estática de portais dimensionais).
 
+### 🎮 Major Update 5: Hellcife 3D — Cliente HD-2D / 2.5D em Godot 4 (.NET)
+
+Novo cliente gráfico 3D/2.5D (`HellcifeBit.Client3D`) inspirado em *Sea of Stars*, consumindo diretamente as regras D&D 5e do `HellcifeBit.Core` e conectado em tempo real ao `HellcifeBit.Server` via SignalR + JWT:
+
+- **Estética HD-2D / Pixel-Perfect 32-Bit (`Forward+`):**
+  - Viewport `640x360` com escala inteira (`1280x720`), filtro `Nearest` sem blur, câmera 3D inclinada com seguimento suave (`CameraRig25D`), iluminação dinâmica noturna, sombras reais, *Normal Maps* procedurais e sprites `Y-Billboard`.
+  - Shaders customizados 32-bit em `Assets/Shaders/`: névoa cósmica do Mangue Invertido (`mangue_fog.gdshader`), poças/lodo reflexivo (`puddle_water.gdshader`) e feedback de impacto/contorno em sprites (`sprite_fx.gdshader`).
+  - Partículas 3D pixeladas (`GPUParticles3D`) e luzes reativas: faíscas (`VFX_HitSparks`), magias de fogo (`VFX_FireSpell`), aura de cura (`VFX_HealAura`), explosão cósmica (`VFX_CosmicBurst`) e ondas sônicas de Boss (`VFX_SonicWave`).
+- **Combate Seamless & Timed Hits:**
+  - Transição de combate sem troca de tela (zoom cinematográfico e posicionamento tático em `PartySlot_1..4` e `EnemySlot_1..2`), integrado ao `MotorRpg` (incluindo sinergia do Feiticeiro com `TomoArcano-nivel-1.png`, críticos `★ NATURAL 20 ★`, `☠ FUMBLE ☠`, status negativos e itens lendários/Fitas K7).
+  - **Ações Cronometradas (`TimedHitSystem`):** janela ativa durante ataques (+2 de dano bônus, dobrado no Natural 20) e defesas (-2 de dano recebido), com *hitstop*, *camera shake* e números flutuantes 3D.
+- **Lobby 32-Bit, Multiplayer SignalR & Diretor de Campanha:**
+  - `MainMenuLobby.tscn` com Login/Registro JWT, sala por código de 6 dígitos (até 4 heróis sincronizados em 3D via `MultiplayerSyncManager`), controle exclusivo do Host, **Modo Solo (Offline)** e seleção de classes (incluindo o **Necromante** habilitado para testes).
+  - `CampaignStageDirector` orientado a dados lendo todos os **6 Mapas (30 estágios)** do `HellcifeBit.Core`, com suporte a cutscenes em vídeo (`VideoCutscene`), testes ambientais de `RAC` na névoa, bifurcações de rota, **Safe Hubs** com Descanso Longo/Mercador (`NpcDialogAndShopUI`) e **Mapa Mundi de Recife** (`M`).
+  - Biblioteca com 22 prefabs modulares 2.5D (`Kit_Urbano`, `Kit_MangueCosmico`, `Kit_PortuarioMercado`, `Kit_CulturaMuseu`) e cenas dedicadas para `Mapa01_Ipsep` até `Mapa06_MuseuNordeste` com `BiomeAtmosphereController`.
+- **Áudio Dinâmico 32-Bit & Build Standalone (`.exe`):**
+  - Buses separados (`Master`, `Music`, `Ambience`, `SFX`, `UI`) com `LowPassFilter` dinâmico (Alucinação/Submerso) e `Reverb` (Terreiro/Museu).
+  - `AudioDirector3D` (Autoload) com trilha adaptativa por bioma e estado (Chiptune urbano, Ambient cósmico, Maracatu, Manguebeat, Frevo Invertido e Safe Hub) via sintetizador procedural (`RetroAudioSynthesizer`) + suporte automático a arquivos `.ogg`/`.wav` em `Assets/Audio/`.
+  - Menu de Configurações global (`ESC` / `[OPÇÕES]`) salvo em `user://hellcife_settings.cfg`.
+  - Pipeline de exportação Windows `x86_64` (`export_presets.cfg` + `build_release.ps1`) gerando `Release/Client/Hellcife8Bit_3D.exe`, `Release/Server/` e atalhos `.bat`.
+
+📘 **Guia completo de instalação, execução e build 3D:** consulte [INSTALACAO_3D.md](INSTALACAO_3D.md).
+
 ---
 *Desenvolvido no IPSEP, 2026.*

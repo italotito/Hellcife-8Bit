@@ -1,0 +1,37 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="CylinderMesh" id="Cyl_corpo"]
+top_radius = 0.34
+bottom_radius = 0.22
+height = 1.05
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="Cyl_couro"]
+top_radius = 0.35
+bottom_radius = 0.35
+height = 0.08
+radial_segments = 10
+
+[sub_resource type="CylinderShape3D" id="Shape_atabaque"]
+height = 1.05
+radius = 0.35
+
+[node name="Mod_AtabaqueTerreiro" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "Atabaque"
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_atabaque")
+
+[node name="Corpo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.525, 0)
+mesh = SubResource("Cyl_corpo")
+
+[node name="Couro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, 0)
+mesh = SubResource("Cyl_couro")
