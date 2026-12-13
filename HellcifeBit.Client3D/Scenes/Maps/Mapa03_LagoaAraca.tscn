@@ -13,9 +13,9 @@
 [ext_resource type="Script" path="res://Scripts/Core/BiomeAtmosphereController.cs" id="11_atmo"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/RecifeWorldMapUI.tscn" id="12_wmap"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_DeckMadeiraLagoa.tscn" id="13_deck"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_RaizMangueColossal.tscn" id="14_raiz"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_ClusterMangue.tscn" id="14_raiz"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_LodoToxicoNeon.tscn" id="15_lodo"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_VortexCeu3D.tscn" id="16_vortex"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_HorizonteRecife.tscn" id="16_vortex"]
 
 [sub_resource type="Environment" id="Env_lagoa"]
 background_mode = 1
@@ -67,6 +67,11 @@ light_energy = 1.0
 shadow_enabled = true
 
 [node name="Geometria" type="Node3D" parent="."]
+
+[node name="HorizonteLagoa" parent="Geometria" instance=ExtResource("16_vortex")]
+HorizonPreset = "Floresta"
+AccentColor = Color(0.42, 0.20, 0.82, 1)
+SecondaryColor = Color(0.0, 0.9608, 0.8314, 1)
 
 [node name="FloorBaseCol" type="StaticBody3D" parent="Geometria"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
@@ -122,9 +127,8 @@ omni_range = 14.0
 [node name="Stage_4" type="Node3D" parent="StageLandmarks"]
 visible = false
 
-[node name="VortexCoracaoLodo" parent="StageLandmarks/Stage_4" instance=ExtResource("16_vortex")]
-transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 1.5, 4.8, -8.5)
-AccentColor = Color(0.0, 0.96, 0.83, 1)
+[node name="ClusterBoss_1" parent="StageLandmarks/Stage_4" instance=ExtResource("14_raiz")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 6.2, 0, -5.2)
 
 [node name="Atmosfera" type="Node3D" parent="."]
 

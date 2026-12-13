@@ -6,6 +6,7 @@ using Godot;
 using HellcifeBit.Client3D.Audio;
 using HellcifeBit.Client3D.Core;
 using HellcifeBit.Client3D.Network;
+using HellcifeBit.Client3D.Rendering;
 
 namespace HellcifeBit.Client3D.UI;
 
@@ -292,7 +293,7 @@ public partial class CombatHUD : CanvasLayer
 
     // ── Cutscene / Intro Overlay (Vídeo .ogv ou Overlay Narrativo HD-2D) ──────
 
-    public async Task MostrarCutsceneIntroAsync(string titulo, string dialogo, string? ogvPath, bool podePular)
+    public async Task MostrarCutsceneIntroAsync(string titulo, string dialogo, string? ogvPath, bool podePular, string? backdropImagePath = null)
     {
         _cutsceneTcs = new TaskCompletionSource<bool>();
         _cutscenePodePular = podePular;
@@ -319,11 +320,15 @@ public partial class CombatHUD : CanvasLayer
         if (!videoTocando)
         {
             _cutsceneVideo.Visible = false;
-            var bgTex = PixelArtTextureFactory.LoadTexture("res://Assets/UI/Mapa_Oficina_Invertido.png");
-            if (bgTex != null)
-            {
-                _cutsceneBackdrop.Texture = bgTex;
-            }
+            Texture2D? bgTex = !string.IsNullOrWhiteSpace(backdropImagePath)
+                ? AssetResolver3D.ResolveByPathOrName(backdropImagePath, "mapas")
+                : null;
+            bgTex ??= AssetResolver3D.ResolveMapTexture(
+                NetworkSessionState.Instance?.CampanhaAtual.MapaAtual?.EstagioAtual,
+                NetworkSessionState.Instance?.CampanhaAtual.MapaAtual);
+
+            _cutsceneBackdrop.TextureFilter = CanvasItem.TextureFilterEnum.Nearest;
+            _cutsceneBackdrop.Texture = bgTex;
 
             // Zoom cinematográfico leve no backdrop HD-2D
             _cutsceneBackdrop.Scale = Vector2.One;

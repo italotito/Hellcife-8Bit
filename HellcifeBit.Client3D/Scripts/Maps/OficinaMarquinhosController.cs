@@ -35,6 +35,18 @@ public partial class OficinaMarquinhosController : Node3D
 
         AplicarMateriaisPixelArtNoDiorama();
         AplicarSpritesHeroiENpcs();
+
+        // Adiciona horizonte panorâmico e micro-props HD-2D também na cena standalone da Oficina
+        if (GetNodeOrNull<Node3D>("HorizonteRecife") == null)
+        {
+            var horScene = ResourceLoader.Load<PackedScene>("res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_HorizonteRecife.tscn");
+            if (horScene != null)
+            {
+                var hor = horScene.Instantiate<Node3D>();
+                hor.Name = "HorizonteRecife";
+                AddChild(hor);
+            }
+        }
     }
 
     public override void _Process(double delta)

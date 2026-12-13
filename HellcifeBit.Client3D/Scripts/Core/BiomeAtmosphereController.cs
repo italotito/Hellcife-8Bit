@@ -46,7 +46,7 @@ public partial class BiomeAtmosphereController : Node
         }
     }
 
-    public void AplicarAtmosferaBioma(int mapaIndex, bool ehSafeHub)
+    public void AplicarAtmosferaBioma(int mapaIndex, bool ehSafeHub, int estagioIndex = 0)
     {
         _worldEnv ??= GetNodeOrNull<WorldEnvironment>(WorldEnvironmentPath);
         _dirLight ??= GetNodeOrNull<DirectionalLight3D>(DirectionalLightPath);
@@ -80,15 +80,40 @@ public partial class BiomeAtmosphereController : Node
 
         switch (mapaIndex)
         {
-            case 0: // Mapa 1: Ipsep (Noturno roxo/ciano urbano)
-                _relampagosAtivos = false;
-                env.BackgroundColor = new Color(0.045f, 0.028f, 0.105f);
-                env.AmbientLightColor = new Color(0.24f, 0.14f, 0.42f);
-                env.AmbientLightEnergy = 0.62f;
-                env.FogLightColor = new Color(0.11f, 0.24f, 0.38f);
-                env.FogDensity = 0.014f;
-                env.GlowBloom = 0.22f;
-                ConfigurarLuzDirecional(new Color(0.46f, 0.74f, 1.0f), 1.15f);
+            case 0: // Mapa 1: Ipsep — atmosfera fiel por sub-área (Oficina, Boqueirão, Sudene, Av. Recife)
+                if (estagioIndex == 2) // Praça da Sudene (ciano abissal + nuvens verde-tóxico/roxo)
+                {
+                    _relampagosAtivos = false;
+                    env.BackgroundColor = new Color(0.035f, 0.06f, 0.11f);
+                    env.AmbientLightColor = new Color(0.14f, 0.36f, 0.42f);
+                    env.AmbientLightEnergy = 0.72f;
+                    env.FogLightColor = new Color(0.08f, 0.36f, 0.38f);
+                    env.FogDensity = 0.012f;
+                    env.GlowBloom = 0.32f;
+                    ConfigurarLuzDirecional(new Color(0.36f, 0.90f, 0.84f), 1.15f);
+                }
+                else if (estagioIndex == 3) // Avenida Recife (lodo verde-ácido + tempestade cósmica)
+                {
+                    _relampagosAtivos = true;
+                    env.BackgroundColor = new Color(0.04f, 0.03f, 0.11f);
+                    env.AmbientLightColor = new Color(0.22f, 0.34f, 0.28f);
+                    env.AmbientLightEnergy = 0.72f;
+                    env.FogLightColor = new Color(0.14f, 0.34f, 0.22f);
+                    env.FogDensity = 0.012f;
+                    env.GlowBloom = 0.34f;
+                    ConfigurarLuzDirecional(new Color(0.55f, 0.96f, 0.52f), 1.15f);
+                }
+                else // Área 1 Oficina & Área 2 Praça do Boqueirão
+                {
+                    _relampagosAtivos = false;
+                    env.BackgroundColor = new Color(0.05f, 0.028f, 0.12f);
+                    env.AmbientLightColor = new Color(0.28f, 0.18f, 0.46f);
+                    env.AmbientLightEnergy = 0.72f;
+                    env.FogLightColor = new Color(0.14f, 0.20f, 0.36f);
+                    env.FogDensity = 0.011f;
+                    env.GlowBloom = 0.25f;
+                    ConfigurarLuzDirecional(new Color(0.56f, 0.76f, 1.0f), 1.18f);
+                }
                 break;
 
             case 1: // Mapa 2: Ibura (Ladeiras chuvosas com relâmpagos periódicos)

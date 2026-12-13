@@ -12,15 +12,15 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/NpcDialogAndShopUI.tscn" id="10_npcui"]
 [ext_resource type="Script" path="res://Scripts/Core/BiomeAtmosphereController.cs" id="11_atmo"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/RecifeWorldMapUI.tscn" id="12_wmap"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_AsfaltoRachado.tscn" id="13_asfalto"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_Calcada.tscn" id="14_calcada"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_CasaTijoloLadeira.tscn" id="15_casa"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_PosteFiacao.tscn" id="16_poste"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_RuaComCalcada.tscn" id="13_asfalto"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_AsfaltoRachado.tscn" id="14_calcada"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_FachadaRecife.tscn" id="15_casa"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_PosteComFios.tscn" id="16_poste"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_RampaLadeira3D.tscn" id="17_rampa"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_VeiculoIlhado.tscn" id="18_veiculo"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_RaizMangueColossal.tscn" id="19_raiz"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_ClusterMangue.tscn" id="19_raiz"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_LodoToxicoNeon.tscn" id="20_lodo"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_VortexCeu3D.tscn" id="21_vortex"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_HorizonteRecife.tscn" id="21_vortex"]
 
 [sub_resource type="Environment" id="Env_ipsep"]
 background_mode = 1
@@ -87,66 +87,56 @@ omni_range = 8.0
 
 [node name="Geometria" type="Node3D" parent="."]
 
-[node name="Asfalto_NW" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -4)
+[node name="HorizonteIpsep" parent="Geometria" instance=ExtResource("21_vortex")]
+HorizonPreset = "Urbano"
+AccentColor = Color(0.6157, 0.3059, 0.8667, 1)
+SecondaryColor = Color(0.0, 0.9608, 0.8314, 1)
 
-[node name="Asfalto_NC" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+[node name="RuaNorte_W" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -0.8)
 
-[node name="Asfalto_NE" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
+[node name="RuaNorte_C" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.8)
 
-[node name="Asfalto_SW" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 4)
+[node name="RuaNorte_E" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -0.8)
 
-[node name="Asfalto_SC" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+[node name="Asfalto_SW" parent="Geometria" instance=ExtResource("14_calcada")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 5.2)
 
-[node name="Asfalto_SE" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+[node name="Asfalto_SC" parent="Geometria" instance=ExtResource("14_calcada")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
 
-[node name="Calcada_1" parent="Geometria" instance=ExtResource("14_calcada")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -5.2)
-
-[node name="Calcada_2" parent="Geometria" instance=ExtResource("14_calcada")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.2)
-
-[node name="Calcada_3" parent="Geometria" instance=ExtResource("14_calcada")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -5.2)
+[node name="Asfalto_SE" parent="Geometria" instance=ExtResource("14_calcada")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 5.2)
 
 [node name="Borracharia" parent="Geometria" instance=ExtResource("15_casa")]
-transform = Transform3D(1.5, 0, 0, 0, 1.15, 0, 0, 0, 1, -5.4, 0, -7.2)
+transform = Transform3D(1.18, 0, 0, 0, 1.05, 0, 0, 0, 1, -5.4, 0.16, -7.2)
 AccentColor = Color(0.58, 0.24, 0.20, 1)
-
-[node name="LetreiroBorracharia" type="Label3D" parent="Geometria"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.4, 3.6, -5.7)
-modulate = Color(1, 0.92, 0.38, 1)
-outline_modulate = Color(0.08, 0.02, 0.12, 1)
-text = "BORRACHARIA PÉ DE BOMBO • IPSEP 125"
-font_size = 36
-outline_size = 9
-pixel_size = 0.0085
+SecondaryColor = Color(0.45, 0.92, 1.0, 1)
+CustomSignText = "BORRACHARIA PÉ DE BOMBO • IPSEP 125"
 
 [node name="DisqueAguas" parent="Geometria" instance=ExtResource("15_casa")]
-transform = Transform3D(1.5, 0, 0, 0, 1.05, 0, 0, 0, 1, 5.2, 0, -7.2)
-AccentColor = Color(0.18, 0.38, 0.58, 1)
+transform = Transform3D(1.18, 0, 0, 0, 1.0, 0, 0, 0, 1, 5.2, 0.16, -7.2)
+AccentColor = Color(0.22, 0.42, 0.62, 1)
+SecondaryColor = Color(0.0, 0.96, 0.88, 1)
+UseRebocoWall = true
+CustomSignText = "DISQUE ÁGUAS IPSEP • 24H"
 
-[node name="LetreiroDisqueAguas" type="Label3D" parent="Geometria"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 3.3, -5.7)
-modulate = Color(0.28, 0.98, 1, 1)
-outline_modulate = Color(0.03, 0.08, 0.18, 1)
-text = "DISQUE ÁGUAS IPSEP • 24H"
-font_size = 36
-outline_size = 9
-pixel_size = 0.0085
+[node name="ClusterRaiz_Canto" parent="Geometria" instance=ExtResource("19_raiz")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -0.3, 0.16, -6.2)
 
 [node name="Poste_Esq" parent="Geometria" instance=ExtResource("16_poste")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0, -3.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.5, 0.16, -3.9)
 AccentColor = Color(0.75, 0.92, 1, 1)
+WireSpanX = 16.5
+WireSag = 0.85
 
 [node name="Poste_Dir" parent="Geometria" instance=ExtResource("16_poste")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0, -3.4)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 0.16, -3.9)
 AccentColor = Color(0.25, 0.96, 0.95, 1)
+WireSpanX = 5.5
+WireSag = 0.55
 
 [node name="StageLandmarks" type="Node3D" parent="."]
 
@@ -178,9 +168,6 @@ AccentColor = Color(0.24, 0.98, 0.36, 1)
 [node name="OnibusIlhado" parent="StageLandmarks/Stage_3" instance=ExtResource("18_veiculo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 0, -2.8)
 AccentColor = Color(0.92, 0.72, 0.14, 1)
-
-[node name="VortexAvRecife" parent="StageLandmarks/Stage_3" instance=ExtResource("21_vortex")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5.2, -9.2)
 
 [node name="Atmosfera" type="Node3D" parent="."]
 

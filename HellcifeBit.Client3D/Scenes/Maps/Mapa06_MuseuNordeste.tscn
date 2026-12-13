@@ -16,7 +16,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_CulturaMuseu/Mod_EsculturaBarro.tscn" id="14_escultura"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_CulturaMuseu/Mod_TocaFitasCosmico.tscn" id="15_tocafitas"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_CulturaMuseu/Mod_VelaTremeluzente.tscn" id="16_vela"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_VortexCeu3D.tscn" id="17_vortex"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_HorizonteRecife.tscn" id="17_vortex"]
 
 [sub_resource type="Environment" id="Env_museu"]
 background_mode = 1
@@ -114,8 +114,9 @@ surface_material_override/0 = SubResource("Mat_sombrinha_frevo")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -6.6)
 
 [node name="VortexMuseu" parent="Geometria" instance=ExtResource("17_vortex")]
-transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0.2, 6.2, -10.2)
+HorizonPreset = "Museu"
 AccentColor = Color(0.68, 0.22, 1, 1)
+SecondaryColor = Color(0.0, 0.9608, 0.8314, 1)
 
 [node name="StageLandmarks" type="Node3D" parent="."]
 

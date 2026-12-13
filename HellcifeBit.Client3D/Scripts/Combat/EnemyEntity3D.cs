@@ -1,6 +1,8 @@
+using DungeonVTT.Core.Enums;
 using DungeonVTT.Core.Models;
 using Godot;
 using HellcifeBit.Client3D.Core;
+using HellcifeBit.Client3D.Rendering;
 
 namespace HellcifeBit.Client3D.Combat;
 
@@ -12,13 +14,13 @@ namespace HellcifeBit.Client3D.Combat;
 public partial class EnemyEntity3D : Node3D
 {
     [Export]
-    public string SpriteAssetPath { get; set; } = "res://Assets/Sprites/Monstros/PneuAmaldicoado.png";
+    public string SpriteAssetPath { get; set; } = "res://Assets/img/sprites/Monstros/PneuAmaldicoado.png";
 
     [Export]
-    public float TargetWorldHeight { get; set; } = 1.32f;
+    public float TargetWorldHeight { get; set; } = 1.55f;
 
     [Export]
-    public Color FallbackTint { get; set; } = new(0.85f, 0.25f, 0.45f);
+    public Color FallbackTint { get; set; } = new(0.16f, 0.72f, 0.78f);
 
     public Monstro? Dados { get; private set; }
     public Sprite3D? Sprite { get; private set; }
@@ -36,19 +38,23 @@ public partial class EnemyEntity3D : Node3D
         Sprite = GetNodeOrNull<Sprite3D>("Sprite3D");
         if (Sprite == null)
         {
-            Sprite = new Sprite3D { Name = "Sprite3D", Position = new Vector3(0, TargetWorldHeight * 0.5f, 0) };
+            Sprite = new Sprite3D { Name = "Sprite3D", Position = Vector3.Zero };
             AddChild(Sprite);
         }
 
-        _spriteFxMaterial = PixelArtTextureFactory.ApplySpriteTexture(
-            Sprite,
-            SpriteAssetPath,
-            TargetWorldHeight,
-            FallbackTint,
-            attachSpriteFxShader: true);
+        var initialTex = Dados != null
+            ? AssetResolver3D.ResolveMonsterTexture(Dados)
+            : AssetResolver3D.ResolveByPathOrName(SpriteAssetPath, "monstros")
+              ?? AssetResolver3D.ResolveMonsterTexture(null);
 
-        Sprite.Position = new Vector3(0, TargetWorldHeight * 0.5f, 0);
-        _baseSpriteY = Sprite.Position.Y;
+        _spriteFxMaterial = PixelArtTextureFactory.ApplyTextureDirect(
+            Sprite,
+            initialTex,
+            TargetWorldHeight,
+            attachSpriteFxShader: true,
+            anchorFeet: true);
+
+        _baseSpriteY = 0.0f;
 
         _hpLabel = GetNodeOrNull<Label3D>("HpLabel");
         if (_hpLabel == null)
@@ -56,10 +62,10 @@ public partial class EnemyEntity3D : Node3D
             _hpLabel = new Label3D
             {
                 Name = "HpLabel",
-                Position = new Vector3(0, TargetWorldHeight + 0.22f, 0),
+                Position = new Vector3(0, TargetWorldHeight + 0.35f, 0),
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                FontSize = 24,
-                PixelSize = 0.007f,
+                FontSize = 22,
+                PixelSize = 0.0068f,
                 OutlineSize = 6,
                 Modulate = new Color(1.0f, 0.88f, 0.45f),
                 OutlineModulate = new Color(0.05f, 0.02f, 0.1f),
@@ -76,10 +82,10 @@ public partial class EnemyEntity3D : Node3D
             {
                 Name = "TargetArrow",
                 Text = "▼ ALVO ▼",
-                Position = new Vector3(0, TargetWorldHeight + 0.50f, 0),
+                Position = new Vector3(0, TargetWorldHeight + 0.74f, 0),
                 Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
-                FontSize = 26,
-                PixelSize = 0.0075f,
+                FontSize = 24,
+                PixelSize = 0.0072f,
                 OutlineSize = 6,
                 Modulate = new Color(0.2f, 1.0f, 0.9f),
                 OutlineModulate = new Color(0.04f, 0.02f, 0.08f),
@@ -90,7 +96,29 @@ public partial class EnemyEntity3D : Node3D
             AddChild(_targetArrow);
         }
 
+        AtualizarPosicaoRotulos();
         AtualizarVisualHp();
+    }
+
+    public static float CalcularAlturaAlvo(Monstro monstro)
+    {
+        string n = monstro.Nome.ToLowerInvariant();
+        if (monstro.CR >= 6 || monstro.VidaMaxima >= 130
+            || n.Contains("primordial") || n.Contains("hidro-colosso") || n.Contains("colosso") || n.Contains("vampiro valança"))
+            return 3.05f;
+
+        if (monstro.CR >= 4 || monstro.VidaMaxima >= 75
+            || n.Contains("tentaculoso") || n.Contains("leviatã") || n.Contains("quimera"))
+            return 2.65f;
+
+        if (monstro.CR >= 3 || monstro.VidaMaxima >= 48
+            || n.Contains("pirinho") || n.Contains("supervisor") || n.Contains("sapo-boi") || n.Contains("golem"))
+            return 2.35f;
+
+        if (n.Contains("muriçoca") || n.Contains("voador") || n.Contains("alado") || n.Contains("espectr"))
+            return 1.62f;
+
+        return 1.52f;
     }
 
     public void VincularMonstro(Monstro monstro)
@@ -98,26 +126,18 @@ public partial class EnemyEntity3D : Node3D
         Dados = monstro;
         _derrotadoAnimado = false;
         Visible = true;
+        TargetWorldHeight = CalcularAlturaAlvo(monstro);
 
         if (Sprite != null)
         {
-            string file = System.IO.Path.GetFileName(monstro.ImagemArquivo ?? string.Empty);
-            if (!string.IsNullOrWhiteSpace(file))
-            {
-                string dynamicPath = $"res://Assets/Sprites/Monstros/{file}";
-                if (ResourceLoader.Exists(dynamicPath) || System.IO.File.Exists(ProjectSettings.GlobalizePath(dynamicPath)))
-                {
-                    SpriteAssetPath = dynamicPath;
-                    _spriteFxMaterial = PixelArtTextureFactory.ApplySpriteTexture(
-                        Sprite,
-                        SpriteAssetPath,
-                        TargetWorldHeight,
-                        FallbackTint,
-                        attachSpriteFxShader: true);
-                    Sprite.Position = new Vector3(0, TargetWorldHeight * 0.5f, 0);
-                    _baseSpriteY = Sprite.Position.Y;
-                }
-            }
+            var resolvedTex = AssetResolver3D.ResolveMonsterTexture(monstro);
+            _spriteFxMaterial = PixelArtTextureFactory.ApplyTextureDirect(
+                Sprite,
+                resolvedTex,
+                TargetWorldHeight,
+                attachSpriteFxShader: true,
+                anchorFeet: true);
+            _baseSpriteY = 0.0f;
 
             Sprite.Modulate = Colors.White;
             Sprite.Scale = Vector3.One;
@@ -128,7 +148,16 @@ public partial class EnemyEntity3D : Node3D
             _spriteFxMaterial.SetShaderParameter("flash_amount", 0.0f);
             _spriteFxMaterial.SetShaderParameter("outline_enabled", false);
         }
+        AtualizarPosicaoRotulos();
         AtualizarVisualHp();
+    }
+
+    private void AtualizarPosicaoRotulos()
+    {
+        if (_hpLabel != null)
+            _hpLabel.Position = new Vector3(0, TargetWorldHeight + 0.35f, 0);
+        if (_targetArrow != null)
+            _targetArrow.Position = new Vector3(0, TargetWorldHeight + 0.74f, 0);
     }
 
     public void DefinirAlvoSelecionado(bool selecionado)
@@ -169,7 +198,12 @@ public partial class EnemyEntity3D : Node3D
             return;
         }
 
-        _hpLabel.Text = $"{Dados.Nome}\nHP {Dados.VidaAtual}/{Dados.VidaMaxima}  CA {Dados.ClasseArmadura}";
+        string condTexto = string.Join(" ", Dados.Condicoes
+            .Where(c => c != CondicaoStatus.Normal)
+            .Select(c => $"[{c.ToString().ToUpperInvariant()}]"));
+        string linhaCond = string.IsNullOrEmpty(condTexto) ? string.Empty : $"\n{condTexto}";
+
+        _hpLabel.Text = $"{Dados.Nome}\nHP {Dados.VidaAtual}/{Dados.VidaMaxima}  CA {Dados.ClasseArmadura}{linhaCond}";
         float ratio = Dados.VidaMaxima > 0 ? (float)Dados.VidaAtual / Dados.VidaMaxima : 0f;
         _hpLabel.Modulate = ratio > 0.5f
             ? new Color(0.55f, 1.0f, 0.65f)
@@ -189,7 +223,7 @@ public partial class EnemyEntity3D : Node3D
         if (_targetArrow != null && _selecionado)
         {
             float arrowBob = Mathf.Sin(_idleTime * 7.0f) * 0.07f;
-            _targetArrow.Position = new Vector3(0, TargetWorldHeight + 0.52f + arrowBob, 0);
+            _targetArrow.Position = new Vector3(0, TargetWorldHeight + 0.74f + arrowBob, 0);
         }
     }
 

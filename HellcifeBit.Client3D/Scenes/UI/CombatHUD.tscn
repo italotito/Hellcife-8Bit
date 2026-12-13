@@ -250,7 +250,7 @@ theme_override_constants/margin_bottom = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.94, 0.98, 1)
 theme_override_font_sizes/font_size = 8
-text = "Oficina do Marquinhos (Ipsep)..."
+text = "Carregando área..."
 autowrap_mode = 3
 
 [node name="InventoryDrawer" type="PanelContainer" parent="RootControl" unique_id=1601874694]
@@ -365,7 +365,7 @@ theme_override_constants/separation = 5
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 11
-text = "ÁREA 1 — OFICINA DO MARQUINHOS (IPSEP)"
+text = ""
 
 [node name="BodyLabel" type="Label" parent="RootControl/CutsceneOverlay/DialogueBox/Margin/VBox" unique_id=1852543924]
 layout_mode = 2

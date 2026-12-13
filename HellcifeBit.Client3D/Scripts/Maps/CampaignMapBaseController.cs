@@ -21,10 +21,17 @@ public partial class CampaignMapBaseController : Node3D
     public int MapaIndexPadrao { get; set; } = 0;
 
     [Export]
+    public int EstagioFixoIndex { get; set; } = -1;
+
+    [Export]
+    public bool UsarDresserGenerico { get; set; } = true;
+
+    [Export]
     public float FogPlaneOpacity { get; set; } = 0.42f;
 
     private HeroController25D? _hero;
     private SeamlessCombatManager? _combatManager;
+    private MapEnvironmentDresser? _dresser;
     private int _classeDebugIndex;
 
     public override void _Ready()
@@ -34,6 +41,21 @@ public partial class CampaignMapBaseController : Node3D
 
         AplicarSpriteHeroiAtual();
         AplicarShadersAtmosfera();
+        InicializarLevelDressing();
+    }
+
+    private void InicializarLevelDressing()
+    {
+        if (!UsarDresserGenerico || GetNodeOrNull<IpsepAreaBuilder>("IpsepArena") != null)
+            return;
+
+        _dresser = GetNodeOrNull<MapEnvironmentDresser>("EnvironmentDresser");
+        if (_dresser == null)
+        {
+            _dresser = new MapEnvironmentDresser { Name = "EnvironmentDresser" };
+            AddChild(_dresser);
+        }
+        _dresser.BuildForMap(MapaIndexPadrao);
     }
 
     public override void _UnhandledInput(InputEvent @event)
@@ -60,6 +82,8 @@ public partial class CampaignMapBaseController : Node3D
     /// <summary>Ativa/destaca landmarks temáticos específicos do estágio atual dentro do mapa.</summary>
     public void AtualizarLandmarksEstagio(int estagioIndex, bool ehSafeHub)
     {
+        _dresser?.OnStageChanged(MapaIndexPadrao, estagioIndex, ehSafeHub);
+
         var landmarksRoot = GetNodeOrNull<Node3D>("StageLandmarks");
         if (landmarksRoot == null) return;
 

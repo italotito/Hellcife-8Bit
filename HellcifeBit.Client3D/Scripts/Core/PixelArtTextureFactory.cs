@@ -1,6 +1,7 @@
 using DungeonVTT.Core;
 using DungeonVTT.Core.Enums;
 using Godot;
+using HellcifeBit.Client3D.Rendering;
 
 namespace HellcifeBit.Client3D.Core;
 
@@ -50,7 +51,21 @@ public static class PixelArtTextureFactory
         Color? fallbackColor = null,
         bool attachSpriteFxShader = false)
     {
-        var tex = LoadTexture(resPath) ?? CreateSolidPixelFallback(fallbackColor ?? new Color(0.2f, 0.85f, 0.9f));
+        var tex = LoadTexture(resPath) ?? AssetResolver3D.ResolveByPathOrName(resPath) ?? CreateSolidPixelFallback(fallbackColor ?? new Color(0.2f, 0.85f, 0.9f));
+        return ApplyTextureDirect(sprite, tex, targetWorldHeight, attachSpriteFxShader, anchorFeet: false);
+    }
+
+    /// <summary>
+    /// Aplica diretamente uma Texture2D já resolvida (via AssetResolver3D) a um Sprite3D,
+    /// com suporte opcional a ancoragem na base dos pés (Centered = false, Offset = (-w/2, 0)).
+    /// </summary>
+    public static ShaderMaterial? ApplyTextureDirect(
+        Sprite3D sprite,
+        Texture2D tex,
+        float targetWorldHeight = 1.50f,
+        bool attachSpriteFxShader = true,
+        bool anchorFeet = false)
+    {
         sprite.Texture = tex;
         sprite.TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest;
         sprite.Billboard = BaseMaterial3D.BillboardModeEnum.FixedY;
@@ -58,11 +73,27 @@ public static class PixelArtTextureFactory
         sprite.AlphaCut = SpriteBase3D.AlphaCutMode.OpaquePrepass;
         sprite.CastShadow = GeometryInstance3D.ShadowCastingSetting.On;
 
+        int w = Math.Max(1, tex.GetWidth());
         int h = Math.Max(1, tex.GetHeight());
         sprite.PixelSize = targetWorldHeight / h;
 
+        if (anchorFeet)
+        {
+            sprite.Centered = false;
+            sprite.Offset = new Vector2(-w / 2.0f, 0.0f);
+            sprite.Position = Vector3.Zero;
+        }
+        else
+        {
+            sprite.Centered = true;
+            sprite.Offset = Vector2.Zero;
+        }
+
         if (!attachSpriteFxShader)
+        {
+            sprite.MaterialOverride = null;
             return null;
+        }
 
         var mat = CreateSpriteFxMaterial(tex);
         if (mat != null)
@@ -109,6 +140,63 @@ public static class PixelArtTextureFactory
         return new ShaderMaterial { Shader = shader };
     }
 
+    public static ShaderMaterial? CreateCosmicVortexSkyMaterial(
+        Color? abyssColor = null,
+        Color? magentaColor = null,
+        Color? cyanColor = null,
+        bool enableLightning = false)
+    {
+        var shader = ResourceLoader.Load<Shader>("res://Assets/Shaders/cosmic_vortex_sky.gdshader");
+        if (shader == null) return null;
+
+        var mat = new ShaderMaterial { Shader = shader };
+        if (abyssColor.HasValue) mat.SetShaderParameter("color_abyss", abyssColor.Value);
+        if (magentaColor.HasValue) mat.SetShaderParameter("color_magenta", magentaColor.Value);
+        if (cyanColor.HasValue) mat.SetShaderParameter("color_cyan", cyanColor.Value);
+        mat.SetShaderParameter("lightning_enabled", enableLightning ? 1.0f : 0.0f);
+        return mat;
+    }
+
+    public static ShaderMaterial? CreateWindSwayFoliageMaterial(
+        Texture2D texture,
+        float swayStrength = 0.14f,
+        bool invertAnchor = false,
+        Color? emissionColor = null,
+        float emissionStrength = 0.0f)
+    {
+        var shader = ResourceLoader.Load<Shader>("res://Assets/Shaders/wind_sway_foliage.gdshader");
+        if (shader == null) return null;
+
+        var mat = new ShaderMaterial { Shader = shader };
+        mat.SetShaderParameter("albedo_tex", texture);
+        mat.SetShaderParameter("sway_strength", swayStrength);
+        mat.SetShaderParameter("invert_anchor", invertAnchor);
+        if (emissionColor.HasValue) mat.SetShaderParameter("emission_color", emissionColor.Value);
+        mat.SetShaderParameter("emission_strength", emissionStrength);
+        return mat;
+    }
+
+    public static ShaderMaterial? CreateWaterReflectionMaterial(
+        Color? deepColor = null,
+        Color? shallowColor = null,
+        Color? sheenColor = null,
+        float emissionIntensity = 0.24f,
+        float whirlpoolStrength = 0.0f,
+        float pixelGrid = 112.0f)
+    {
+        var shader = ResourceLoader.Load<Shader>("res://Assets/Shaders/water_reflection_pixel.gdshader");
+        if (shader == null) return null;
+
+        var mat = new ShaderMaterial { Shader = shader };
+        if (deepColor.HasValue) mat.SetShaderParameter("deep_color", deepColor.Value);
+        if (shallowColor.HasValue) mat.SetShaderParameter("shallow_color", shallowColor.Value);
+        if (sheenColor.HasValue) mat.SetShaderParameter("sheen_color", sheenColor.Value);
+        mat.SetShaderParameter("emission_intensity", emissionIntensity);
+        mat.SetShaderParameter("whirlpool_strength", whirlpoolStrength);
+        mat.SetShaderParameter("pixel_grid", pixelGrid);
+        return mat;
+    }
+
     public static string GetHeroSpritePath(ClassePersonagem classe) => classe switch
     {
         ClassePersonagem.Guerreiro  => "res://Assets/Sprites/Herois/guerreiro.png",
@@ -126,139 +214,21 @@ public static class PixelArtTextureFactory
     };
 
     public static Texture2D? LoadItemIcon(ItemBase item)
-    {
-        string fileName = System.IO.Path.GetFileName(item.ImagemArquivo ?? string.Empty);
-        if (!string.IsNullOrWhiteSpace(fileName))
-        {
-            string[] candidates =
-            {
-                $"res://Assets/Armas/{fileName}",
-                $"res://Assets/Itens/{fileName}",
-                $"res://Assets/UI/{fileName}"
-            };
+        => AssetResolver3D.ResolveItemTexture(item);
 
-            foreach (var path in candidates)
-            {
-                var tex = LoadTexture(path);
-                if (tex != null) return tex;
-            }
-        }
-
-        // Fallbacks temáticos conhecidos
-        if (item.Tipo == TipoItem.Pocao)
-            return LoadTexture("res://Assets/Itens/Pocao-Vida.png");
-        if (item.Nome.Contains("Tomo", StringComparison.OrdinalIgnoreCase))
-            return LoadTexture("res://Assets/Armas/TomoArcano-nivel-1.png");
-
-        return null;
-    }
-
-    // ── Materiais Procedurais Pixel-Art 32-bit (Nearest, prontos para troca por PNG) ──
+    // ── Materiais Procedurais Pixel-Art 32-bit PBR (delegados ao ProceduralPixelTextureFactory com cache) ──
 
     public static StandardMaterial3D CreateAsphaltMaterial(Vector3? uvScale = null)
-    {
-        var img = Image.CreateEmpty(32, 32, false, Image.Format.Rgba8);
-        var rng = new Random(1994);
-
-        for (int y = 0; y < 32; y++)
-        {
-            for (int x = 0; x < 32; x++)
-            {
-                float n = (float)rng.NextDouble();
-                Color c = new(0.11f + n * 0.04f, 0.115f + n * 0.04f, 0.16f + n * 0.05f);
-
-                // Rachaduras escuras no asfalto do Ipsep
-                bool crack = (x == y / 2 + 6 && y > 4 && y < 26)
-                          || (y == 19 && x > 14 && x < 28)
-                          || (x == 22 && y > 18 && y < 29);
-                if (crack)
-                    c = new Color(0.04f, 0.045f, 0.07f);
-
-                // Poça úmida sutil (reflexo ciano noturno)
-                if ((x - 8) * (x - 8) + (y - 24) * (y - 24) < 12)
-                    c = c.Lerp(new Color(0.08f, 0.22f, 0.28f), 0.35f);
-
-                img.SetPixel(x, y, c);
-            }
-        }
-
-        return BuildPixelMaterial(img, roughness: 0.78f, uvScale: uvScale ?? new Vector3(10, 7, 1), normalSeed: 1994, normalFreq: 0.16f, normalBumpStrength: 6.5f, normalScale: 0.85f);
-    }
+        => ProceduralPixelTextureFactory.AsfaltoRachado(uvScale ?? new Vector3(10, 7, 1));
 
     public static StandardMaterial3D CreateSidewalkMaterial(Vector3? uvScale = null)
-    {
-        var img = Image.CreateEmpty(32, 32, false, Image.Format.Rgba8);
-        var rng = new Random(2026);
-
-        for (int y = 0; y < 32; y++)
-        {
-            for (int x = 0; x < 32; x++)
-            {
-                float n = (float)rng.NextDouble() * 0.05f;
-                Color c = new(0.28f + n, 0.27f + n, 0.33f + n);
-
-                // Rejunte de placas de calçada 16x16
-                if (x % 16 == 0 || y % 16 == 0)
-                    c = new Color(0.13f, 0.12f, 0.18f);
-                else if (x % 16 == 1 || y % 16 == 1)
-                    c = new Color(0.36f, 0.35f, 0.42f);
-
-                img.SetPixel(x, y, c);
-            }
-        }
-
-        return BuildPixelMaterial(img, roughness: 0.9f, uvScale: uvScale ?? new Vector3(12, 2, 1), normalSeed: 2026, normalFreq: 0.12f, normalBumpStrength: 5.0f, normalScale: 0.7f);
-    }
+        => ProceduralPixelTextureFactory.CalcadaPedraPortuguesa(uvScale ?? new Vector3(12, 2, 1));
 
     public static StandardMaterial3D CreateBrickWallMaterial(Color baseTint, Vector3? uvScale = null)
-    {
-        var img = Image.CreateEmpty(32, 32, false, Image.Format.Rgba8);
-        var rng = new Random(125);
-
-        for (int y = 0; y < 32; y++)
-        {
-            int row = y / 8;
-            int offset = (row % 2) * 8;
-            for (int x = 0; x < 32; x++)
-            {
-                bool mortar = (y % 8 == 0) || ((x + offset) % 16 == 0);
-                if (mortar)
-                {
-                    img.SetPixel(x, y, baseTint.Darkened(0.55f));
-                }
-                else
-                {
-                    float jitter = ((float)rng.NextDouble() - 0.5f) * 0.12f;
-                    var brick = new Color(
-                        Mathf.Clamp(baseTint.R + jitter, 0f, 1f),
-                        Mathf.Clamp(baseTint.G + jitter, 0f, 1f),
-                        Mathf.Clamp(baseTint.B + jitter, 0f, 1f));
-                    img.SetPixel(x, y, brick);
-                }
-            }
-        }
-
-        return BuildPixelMaterial(img, roughness: 0.92f, uvScale: uvScale ?? new Vector3(4, 2, 1), normalSeed: 125, normalFreq: 0.22f, normalBumpStrength: 9.0f, normalScale: 1.15f);
-    }
+        => ProceduralPixelTextureFactory.TijoloAparenteDesgastado(baseTint, uvScale ?? new Vector3(4, 2, 1));
 
     public static StandardMaterial3D CreateTileRoofMaterial(Vector3? uvScale = null)
-    {
-        var img = Image.CreateEmpty(16, 16, false, Image.Format.Rgba8);
-        for (int y = 0; y < 16; y++)
-        {
-            for (int x = 0; x < 16; x++)
-            {
-                bool ridge = x % 4 == 0;
-                bool lap = y % 8 == 0;
-                Color c = new(0.42f, 0.19f, 0.14f);
-                if (ridge) c = c.Lightened(0.14f);
-                if (lap) c = c.Darkened(0.35f);
-                img.SetPixel(x, y, c);
-            }
-        }
-
-        return BuildPixelMaterial(img, roughness: 0.85f, uvScale: uvScale ?? new Vector3(6, 2, 1), normalSeed: 303, normalFreq: 0.25f, normalBumpStrength: 7.5f, normalScale: 0.95f);
-    }
+        => ProceduralPixelTextureFactory.TelhaBarro(uvScale ?? new Vector3(6, 2, 1));
 
     public static StandardMaterial3D CreateTireRubberMaterial()
     {
@@ -357,75 +327,19 @@ public static class PixelArtTextureFactory
     }
 
     public static StandardMaterial3D CreateZincRoofMaterial()
-    {
-        var img = Image.CreateEmpty(16, 16, false, Image.Format.Rgba8);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-            {
-                bool rib = x % 4 == 0;
-                bool rust = (x * 7 + y * 13) % 19 == 0;
-                Color c = rust ? new Color(0.42f, 0.22f, 0.14f) : (rib ? new Color(0.55f, 0.58f, 0.64f) : new Color(0.36f, 0.39f, 0.45f));
-                img.SetPixel(x, y, c);
-            }
-        return BuildPixelMaterial(img, roughness: 0.58f, uvScale: new Vector3(4, 2, 1), metallic: 0.45f, normalSeed: 505, normalFreq: 0.3f, normalBumpStrength: 7.5f, normalScale: 0.9f);
-    }
+        => ProceduralPixelTextureFactory.ZincoEnferrujado(new Vector3(4, 2, 1));
 
     public static StandardMaterial3D CreateCorrugatedContainerMaterial(Color baseTint)
-    {
-        var img = Image.CreateEmpty(16, 16, false, Image.Format.Rgba8);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-            {
-                bool groove = x % 4 == 0;
-                bool edge = y is 0 or 15;
-                Color c = groove ? baseTint.Darkened(0.28f) : baseTint;
-                if (edge) c = baseTint.Darkened(0.42f);
-                img.SetPixel(x, y, c);
-            }
-        return BuildPixelMaterial(img, roughness: 0.62f, uvScale: new Vector3(3, 1, 1), metallic: 0.38f, normalSeed: 606, normalFreq: 0.26f, normalBumpStrength: 8.0f, normalScale: 1.0f);
-    }
+        => ProceduralPixelTextureFactory.ChapaContainerMaritimo(baseTint, new Vector3(3, 1, 1));
 
     public static StandardMaterial3D CreateMangroveBarkMaterial()
-    {
-        var img = Image.CreateEmpty(16, 16, false, Image.Format.Rgba8);
-        var rng = new Random(707);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-            {
-                bool ridge = (x + (y / 3)) % 4 == 0;
-                bool moss = rng.Next(100) < 16;
-                Color c = moss ? new Color(0.14f, 0.36f, 0.26f) : (ridge ? new Color(0.26f, 0.19f, 0.15f) : new Color(0.16f, 0.12f, 0.11f));
-                img.SetPixel(x, y, c);
-            }
-        return BuildPixelMaterial(img, roughness: 0.94f, uvScale: new Vector3(2, 3, 1), normalSeed: 707, normalFreq: 0.28f, normalBumpStrength: 9.5f, normalScale: 1.2f);
-    }
+        => ProceduralPixelTextureFactory.CascaMangueComVeias();
 
     public static StandardMaterial3D CreateLagoonDeckWoodMaterial(Vector3? uvScale = null)
-    {
-        var img = Image.CreateEmpty(16, 16, false, Image.Format.Rgba8);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-            {
-                bool gap = y % 4 == 0;
-                bool grain = (x + y * 3) % 7 == 0;
-                Color c = gap ? new Color(0.11f, 0.08f, 0.07f) : (grain ? new Color(0.32f, 0.22f, 0.15f) : new Color(0.40f, 0.28f, 0.18f));
-                img.SetPixel(x, y, c);
-            }
-        return BuildPixelMaterial(img, roughness: 0.86f, uvScale: uvScale ?? new Vector3(4, 3, 1), normalSeed: 808, normalFreq: 0.22f, normalBumpStrength: 6.5f, normalScale: 0.9f);
-    }
+        => ProceduralPixelTextureFactory.TabuasDeckMadeira(uvScale ?? new Vector3(4, 3, 1));
 
     public static StandardMaterial3D CreateWaxedFrevoFloorMaterial(Vector3? uvScale = null)
-    {
-        var img = Image.CreateEmpty(16, 16, false, Image.Format.Rgba8);
-        for (int y = 0; y < 16; y++)
-            for (int x = 0; x < 16; x++)
-            {
-                bool seam = y % 8 == 0 || (x % 8 == 0 && (y / 8) % 2 == 0);
-                Color c = seam ? new Color(0.24f, 0.13f, 0.08f) : new Color(0.46f, 0.26f, 0.14f);
-                img.SetPixel(x, y, c);
-            }
-        return BuildPixelMaterial(img, roughness: 0.14f, uvScale: uvScale ?? new Vector3(10, 7, 1), metallic: 0.15f, normalSeed: 909, normalFreq: 0.10f, normalBumpStrength: 2.5f, normalScale: 0.35f);
-    }
+        => ProceduralPixelTextureFactory.ParquetEspinhadePeixe(uvScale ?? new Vector3(10, 7, 1));
 
     public static StandardMaterial3D CreateClayTerracottaMaterial()
     {

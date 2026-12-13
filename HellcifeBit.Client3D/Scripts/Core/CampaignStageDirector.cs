@@ -7,6 +7,7 @@ using HellcifeBit.Client3D.Entities;
 using HellcifeBit.Client3D.Maps;
 using HellcifeBit.Client3D.Network;
 using HellcifeBit.Client3D.Player;
+using HellcifeBit.Client3D.Rendering;
 using HellcifeBit.Client3D.UI;
 
 namespace HellcifeBit.Client3D.Core;
@@ -28,13 +29,63 @@ public partial class CampaignStageDirector : Node
 {
     public static readonly string[] MapScenePaths =
     {
-        "res://Scenes/Maps/Mapa01_Ipsep.tscn",
+        "res://Scenes/Maps/Ipsep/Ipsep_Area01_OficinaMarquinhos.tscn",
         "res://Scenes/Maps/Mapa02_Ibura.tscn",
         "res://Scenes/Maps/Mapa03_LagoaAraca.tscn",
         "res://Scenes/Maps/Mapa04_Afogados.tscn",
         "res://Scenes/Maps/Mapa05_CaisEstelita.tscn",
         "res://Scenes/Maps/Mapa06_MuseuNordeste.tscn"
     };
+
+    public static readonly string[] IpsepAreaScenePaths =
+    {
+        "res://Scenes/Maps/Ipsep/Ipsep_Area01_OficinaMarquinhos.tscn",
+        "res://Scenes/Maps/Ipsep/Ipsep_Area02_PracaBoqueirao.tscn",
+        "res://Scenes/Maps/Ipsep/Ipsep_Area03_PracaSudene.tscn",
+        "res://Scenes/Maps/Ipsep/Ipsep_Area04_AvRecife.tscn"
+    };
+
+    private static bool _exibirCutsceneAoCarregarProximaCena;
+
+    public static string ResolveScenePath(int mapaIndex, int estagioIndex)
+    {
+        if (mapaIndex == 0)
+        {
+            return IpsepAreaScenePaths[Math.Clamp(estagioIndex, 0, IpsepAreaScenePaths.Length - 1)];
+        }
+        return MapScenePaths[Math.Clamp(mapaIndex, 0, MapScenePaths.Length - 1)];
+    }
+
+    public static string ResolverImagemMapaFundo(string? imagemFundoCore, int mapaIdx, int estagioIdx)
+    {
+        if (!string.IsNullOrWhiteSpace(imagemFundoCore))
+        {
+            string fileName = System.IO.Path.GetFileName(imagemFundoCore);
+            string[] candidates =
+            {
+                $"res://Assets/img/mapas/{fileName}",
+                $"res://Assets/Mapas/{fileName}"
+            };
+            foreach (var candidate in candidates)
+            {
+                if (ResourceLoader.Exists(candidate) || System.IO.File.Exists(ProjectSettings.GlobalizePath(candidate)))
+                    return candidate;
+            }
+        }
+
+        if (mapaIdx == 0)
+        {
+            return estagioIdx switch
+            {
+                1 => "res://Assets/img/mapas/Mapa_Boqueirao_Invertido.png",
+                2 => "res://Assets/img/mapas/Mapa_Sudene_Invertido.png",
+                3 => "res://Assets/img/mapas/Mapa_AvenidaRecife_Invertido.png",
+                _ => "res://Assets/img/mapas/Mapa_Oficina_Invertido.png"
+            };
+        }
+
+        return string.Empty;
+    }
 
     [Export]
     public NodePath HeroPath { get; set; } = new("../Heroi");
@@ -94,13 +145,24 @@ public partial class CampaignStageDirector : Node
 
         _cenaMapaIndexAtual = _mapController?.MapaIndexPadrao ?? 0;
 
-        // Se o usuário rodou uma cena de mapa específica diretamente com F6, sincroniza o MapaAtualIndex!
-        if (_session != null && _mapController != null && _session.CampanhaAtual.MapaAtualIndex != _cenaMapaIndexAtual)
+        // Se o usuário rodou uma cena de mapa ou sub-área do Ipsep diretamente com F6, sincroniza Mapa e Estágio!
+        if (_session != null && _mapController != null)
         {
             var sceneFile = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
             if (!sceneFile.EndsWith("Main.tscn", StringComparison.OrdinalIgnoreCase))
             {
-                _session.CampanhaAtual.MapaAtualIndex = Math.Clamp(_cenaMapaIndexAtual, 0, _session.CampanhaAtual.Mapas.Count - 1);
+                if (_session.CampanhaAtual.MapaAtualIndex != _cenaMapaIndexAtual)
+                {
+                    _session.CampanhaAtual.MapaAtualIndex = Math.Clamp(_cenaMapaIndexAtual, 0, _session.CampanhaAtual.Mapas.Count - 1);
+                }
+
+                if (_mapController.EstagioFixoIndex >= 0 && _session.CampanhaAtual.MapaAtual != null)
+                {
+                    _session.CampanhaAtual.MapaAtual.EstagioAtualIndex = Math.Clamp(
+                        _mapController.EstagioFixoIndex,
+                        0,
+                        Math.Max(0, _session.CampanhaAtual.MapaAtual.Estagios.Count - 1));
+                }
             }
         }
 
@@ -131,6 +193,11 @@ public partial class CampaignStageDirector : Node
             _hud.OnAvancarEstagioSolicitado -= OnAvancarEstagioSolicitado;
             _hud.OnEscolhaRotaSolicitada -= OnEscolhaRotaSolicitada;
             _hud.OnVoltarLobbySolicitado -= OnVoltarLobbySolicitado;
+        }
+
+        if (StageTransitionUI.Instance != null)
+        {
+            StageTransitionUI.Instance.CutscenePuladaLocal -= OnCutscenePuladaLocal;
         }
 
         if (_signalR != null)
@@ -193,6 +260,11 @@ public partial class CampaignStageDirector : Node
             _hud.OnVoltarLobbySolicitado += OnVoltarLobbySolicitado;
         }
 
+        if (StageTransitionUI.Instance != null)
+        {
+            StageTransitionUI.Instance.CutscenePuladaLocal += OnCutscenePuladaLocal;
+        }
+
         if (_signalR != null)
         {
             _signalR.CutscenePuladaPeloHost += OnCutscenePuladaRemotamente;
@@ -203,7 +275,9 @@ public partial class CampaignStageDirector : Node
 
     private void InicializarEstagioAtual()
     {
-        _ = CarregarEstagioAtualAsync(exibirCutsceneDeEntrada: false);
+        bool mostrarCutscene = _exibirCutsceneAoCarregarProximaCena;
+        _exibirCutsceneAoCarregarProximaCena = false;
+        _ = CarregarEstagioAtualAsync(exibirCutsceneDeEntrada: mostrarCutscene);
     }
 
     public async Task CarregarEstagioAtualAsync(bool exibirCutsceneDeEntrada)
@@ -211,11 +285,19 @@ public partial class CampaignStageDirector : Node
         if (_session == null) return;
 
         int mapaIdx = Math.Clamp(_session.CampanhaAtual.MapaAtualIndex, 0, MapScenePaths.Length - 1);
+        int estagioIdx = _session.CampanhaAtual.MapaAtual?.EstagioAtualIndex ?? 0;
 
-        // Se o estágio pertence a outro bairro de Recife, troca para a cena 3D correspondente!
-        if (_mapController != null && mapaIdx != _cenaMapaIndexAtual)
+        // Se o estágio pertence a outro bairro ou sub-área dedicada do Ipsep, troca para a cena 3D exata!
+        string targetScene = ResolveScenePath(mapaIdx, estagioIdx);
+        string currentScene = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
+        bool precisaTrocarCena = (_mapController != null && mapaIdx != _cenaMapaIndexAtual)
+            || (_mapController != null && _mapController.EstagioFixoIndex >= 0 && _mapController.EstagioFixoIndex != estagioIdx)
+            || (mapaIdx == 0 && !currentScene.Equals(targetScene, StringComparison.OrdinalIgnoreCase) && !currentScene.EndsWith("Main.tscn", StringComparison.OrdinalIgnoreCase));
+
+        if (precisaTrocarCena)
         {
-            GetTree().ChangeSceneToFile(MapScenePaths[mapaIdx]);
+            _exibirCutsceneAoCarregarProximaCena = exibirCutsceneDeEntrada;
+            GetTree().ChangeSceneToFile(targetScene);
             return;
         }
 
@@ -228,7 +310,7 @@ public partial class CampaignStageDirector : Node
         bool ehSafeHub = _tipoAtual == TipoEstagioCampanha.SafeHub;
 
         _hud?.OcultarPainelAvanco();
-        _atmosphere?.AplicarAtmosferaBioma(mapaIdx, ehSafeHub);
+        _atmosphere?.AplicarAtmosferaBioma(mapaIdx, ehSafeHub, mapa.EstagioAtualIndex);
         _mapController?.AtualizarLandmarksEstagio(mapa.EstagioAtualIndex, ehSafeHub);
 
         if (_hero != null)
@@ -249,17 +331,33 @@ public partial class CampaignStageDirector : Node
         _hud?.AtualizarParty(_session.Party, _session.HeroiLocal);
         _hud?.AdicionarLog($"🗺 {mapa.Nome} — {estagio.Nome}");
 
-        if (exibirCutsceneDeEntrada && !string.IsNullOrWhiteSpace(estagio.VideoCutscene) && _hud != null)
+        if (exibirCutsceneDeEntrada)
         {
             if (_hero != null) _hero.MovimentoBloqueado = true;
 
             bool podePular = _session.EhHostLocal();
-            string ogvPath = ResolverCaminhoCutsceneOgv(estagio.VideoCutscene);
-            await _hud.MostrarCutsceneIntroAsync(
-                $"{mapa.Nome} — {estagio.Nome}",
-                $"{estagio.Descricao}\n[Cena: {System.IO.Path.GetFileName(estagio.VideoCutscene)}]",
-                ogvPath,
-                podePular);
+            if (StageTransitionUI.Instance != null)
+            {
+                await StageTransitionUI.Instance.ShowStageTransitionAsync(
+                    mapa,
+                    mapaIdx + 1,
+                    estagio,
+                    mapa.EstagioAtualIndex + 1,
+                    podePular);
+                _combatManager?.MarcarCutsceneJaExibida();
+            }
+            else if (_hud != null)
+            {
+                string ogvPath = ResolverCaminhoCutsceneOgv(estagio.VideoCutscene);
+                string backdropPath = ResolverImagemMapaFundo(estagio.ImagemFundo, mapaIdx, mapa.EstagioAtualIndex);
+                await _hud.MostrarCutsceneIntroAsync(
+                    $"{mapa.Nome} — {estagio.Nome}",
+                    estagio.Descricao,
+                    ogvPath,
+                    podePular,
+                    backdropPath);
+                _combatManager?.MarcarCutsceneJaExibida();
+            }
 
             if (_hero != null) _hero.MovimentoBloqueado = false;
         }
@@ -511,9 +609,12 @@ public partial class CampaignStageDirector : Node
             _ = _signalR.EnviarAvancarEstagioAsync(novoMapaIdx, novoEstagioIdx);
         }
 
-        if (novoMapaIdx != mapaAntes && novoMapaIdx >= 0 && novoMapaIdx < MapScenePaths.Length)
+        string targetScene = ResolveScenePath(novoMapaIdx, novoEstagioIdx);
+        string currentScene = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
+        if (novoMapaIdx != mapaAntes || !currentScene.Equals(targetScene, StringComparison.OrdinalIgnoreCase))
         {
-            GetTree().ChangeSceneToFile(MapScenePaths[novoMapaIdx]);
+            _exibirCutsceneAoCarregarProximaCena = true;
+            GetTree().ChangeSceneToFile(targetScene);
         }
         else
         {
@@ -540,13 +641,16 @@ public partial class CampaignStageDirector : Node
             _ = _signalR.EnviarAvancarEstagioAsync(clampedMapa, mapaAlvo?.EstagioAtualIndex ?? 0);
         }
 
-        if (clampedMapa != _cenaMapaIndexAtual || _mapController == null)
+        string targetScene = ResolveScenePath(clampedMapa, mapaAlvo?.EstagioAtualIndex ?? 0);
+        string currentScene = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
+        if (clampedMapa != _cenaMapaIndexAtual || _mapController == null || !currentScene.Equals(targetScene, StringComparison.OrdinalIgnoreCase))
         {
-            GetTree().ChangeSceneToFile(MapScenePaths[clampedMapa]);
+            _exibirCutsceneAoCarregarProximaCena = true;
+            GetTree().ChangeSceneToFile(targetScene);
         }
         else
         {
-            _ = CarregarEstagioAtualAsync(exibirCutsceneDeEntrada: false);
+            _ = CarregarEstagioAtualAsync(exibirCutsceneDeEntrada: true);
         }
     }
 
@@ -578,6 +682,7 @@ public partial class CampaignStageDirector : Node
 
     private void OnCutscenePuladaRemotamente()
     {
+        StageTransitionUI.Instance?.ForceCloseRemote();
         _hud?.ForcarFecharCutsceneRemota();
     }
 
@@ -593,9 +698,12 @@ public partial class CampaignStageDirector : Node
             campanha.MapaAtual.EstagioAtualIndex = Math.Clamp(estagioIdx, 0, Math.Max(0, campanha.MapaAtual.Estagios.Count - 1));
         }
 
-        if (clampedMapa != _cenaMapaIndexAtual || _mapController == null)
+        string targetScene = ResolveScenePath(clampedMapa, campanha.MapaAtual?.EstagioAtualIndex ?? 0);
+        string currentScene = GetTree().CurrentScene?.SceneFilePath ?? string.Empty;
+        if (clampedMapa != _cenaMapaIndexAtual || _mapController == null || !currentScene.Equals(targetScene, StringComparison.OrdinalIgnoreCase))
         {
-            GetTree().ChangeSceneToFile(MapScenePaths[clampedMapa]);
+            _exibirCutsceneAoCarregarProximaCena = true;
+            GetTree().ChangeSceneToFile(targetScene);
         }
         else
         {
@@ -616,9 +724,5 @@ public partial class CampaignStageDirector : Node
     }
 
     public static string ResolverCaminhoCutsceneOgv(string? videoPath)
-    {
-        if (string.IsNullOrWhiteSpace(videoPath)) return string.Empty;
-        string stem = System.IO.Path.GetFileNameWithoutExtension(videoPath);
-        return $"res://Assets/Videos/{stem}.ogv";
-    }
+        => AssetResolver3D.ResolveCutsceneVideoPath(videoPath);
 }

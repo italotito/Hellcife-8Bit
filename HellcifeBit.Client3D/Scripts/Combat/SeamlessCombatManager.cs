@@ -63,6 +63,12 @@ public partial class SeamlessCombatManager : Node
     [Export]
     public NodePath EnemySlot2Path { get; set; } = new("../TacticalSlots/EnemySlot_2");
 
+    [Export]
+    public NodePath EnemySlot3Path { get; set; } = new("../TacticalSlots/EnemySlot_3");
+
+    [Export]
+    public NodePath EnemySlot4Path { get; set; } = new("../TacticalSlots/EnemySlot_4");
+
     [ExportGroup("Câmera Cinematográfica de Combate")]
     [Export]
     public Vector3 CombatCameraOffsetFromArena { get; set; } = new(0.0f, 4.95f, 9.2f);
@@ -94,6 +100,8 @@ public partial class SeamlessCombatManager : Node
     private Marker3D? _partySlot1;
     private Marker3D? _enemySlot1;
     private Marker3D? _enemySlot2;
+    private Marker3D? _enemySlot3;
+    private Marker3D? _enemySlot4;
 
     private MotorRpg _motor = null!;
     private CombateService _combate = null!;
@@ -114,6 +122,8 @@ public partial class SeamlessCombatManager : Node
 
     public bool EmCombate => _encontroAtivo;
     public bool EncontroConcluido => _encontroConcluido;
+
+    public void MarcarCutsceneJaExibida() => _cutsceneExibida = true;
     public event Action<bool>? EncontroFinalizado;
 
     public override void _Ready()
@@ -190,10 +200,10 @@ public partial class SeamlessCombatManager : Node
 
         Vector3[] posPadraoLocais =
         {
-            new(3.6f, 0.0f, -0.3f),
-            new(5.4f, 0.0f, 1.9f),
-            new(4.8f, 0.0f, -1.8f),
-            new(6.2f, 0.0f, 0.6f)
+            new(3.2f, 0.0f, -0.9f),
+            new(5.0f, 0.0f, 2.2f),
+            new(6.2f, 0.0f, -1.6f),
+            new(7.4f, 0.0f, 1.4f)
         };
 
         for (int i = 0; i < _inimigos3D.Count; i++)
@@ -278,12 +288,26 @@ public partial class SeamlessCombatManager : Node
         }
         _enemySlot1 = GetNodeOrNull<Marker3D>(EnemySlot1Path);
         _enemySlot2 = GetNodeOrNull<Marker3D>(EnemySlot2Path);
+        _enemySlot3 = GetNodeOrNull<Marker3D>(EnemySlot3Path);
+        _enemySlot4 = GetNodeOrNull<Marker3D>(EnemySlot4Path);
 
-        var e1 = GetNodeOrNull<EnemyEntity3D>(Enemy1Path);
-        var e2 = GetNodeOrNull<EnemyEntity3D>(Enemy2Path);
         _inimigos3D.Clear();
-        if (e1 != null) _inimigos3D.Add(e1);
-        if (e2 != null) _inimigos3D.Add(e2);
+        var inimigosContainer = GetNodeOrNull<Node3D>("../Inimigos");
+        if (inimigosContainer != null)
+        {
+            foreach (Node child in inimigosContainer.GetChildren())
+            {
+                if (child is EnemyEntity3D enemyNode)
+                    _inimigos3D.Add(enemyNode);
+            }
+        }
+        if (_inimigos3D.Count == 0)
+        {
+            var e1 = GetNodeOrNull<EnemyEntity3D>(Enemy1Path);
+            var e2 = GetNodeOrNull<EnemyEntity3D>(Enemy2Path);
+            if (e1 != null) _inimigos3D.Add(e1);
+            if (e2 != null) _inimigos3D.Add(e2);
+        }
 
         if (_camera != null)
         {
@@ -354,23 +378,42 @@ public partial class SeamlessCombatManager : Node
             _cameraRig.FollowEnabled = false;
         }
 
-        if (!_cutsceneExibida && _hud != null)
+        if (!_cutsceneExibida)
         {
             _cutsceneExibida = true;
             bool podePular = NetworkSessionState.Instance?.EhHostLocal() ?? (_rede == null || !_rede.Conectado || _rede.IsHost());
-            string tituloCena = _estagioAtual != null
-                ? $"{_nomeMapaAtual.ToUpperInvariant()} — {_estagioAtual.Nome.ToUpperInvariant()}"
-                : "ÁREA 1 — OFICINA DO MARQUINHOS (IPSEP)";
-            string dialogoIntro = _estagioAtual != null && !string.IsNullOrWhiteSpace(_estagioAtual.Descricao)
-                ? $"{_estagioAtual.Descricao}\n[Dica HD-2D: Pressione ESPAÇO no brilho do anel durante ataques (+2 dano) ou golpes inimigos (Bloqueio -2)!]"
-                : "Marquinhos Mecânico: \"Socorro, Magão me ajuda aqui!!\"\n[Dica HD-2D: Pressione ESPAÇO no brilho do anel!]";
-            string ogvPath = CampaignStageDirector.ResolverCaminhoCutsceneOgv(_estagioAtual?.VideoCutscene ?? "Borracharia-Monstros.mp4");
+            var campanha = NetworkSessionState.Instance?.CampanhaAtual;
+            var mapaAtual = campanha?.MapaAtual;
+            int mapaIdxCut = campanha?.MapaAtualIndex ?? 0;
+            int estagioIdxCut = mapaAtual?.EstagioAtualIndex ?? 0;
 
-            await _hud.MostrarCutsceneIntroAsync(
-                tituloCena,
-                dialogoIntro,
-                ogvPath,
-                podePular);
+            if (StageTransitionUI.Instance != null && mapaAtual != null && _estagioAtual != null)
+            {
+                await StageTransitionUI.Instance.ShowStageTransitionAsync(
+                    mapaAtual,
+                    mapaIdxCut + 1,
+                    _estagioAtual,
+                    estagioIdxCut + 1,
+                    podePular);
+            }
+            else if (_hud != null)
+            {
+                string tituloCena = _estagioAtual != null
+                    ? $"{_nomeMapaAtual.ToUpperInvariant()} — {_estagioAtual.Nome.ToUpperInvariant()}"
+                    : "ÁREA ATUAL";
+                string dialogoIntro = _estagioAtual != null && !string.IsNullOrWhiteSpace(_estagioAtual.Descricao)
+                    ? $"{_estagioAtual.Descricao}\n[Dica HD-2D: Pressione ESPAÇO no brilho do anel durante ataques (+2 dano) ou golpes inimigos (Bloqueio -2)!]"
+                    : "[Dica HD-2D: Pressione ESPAÇO no brilho do anel durante ataques ou defesas!]";
+                string ogvPath = CampaignStageDirector.ResolverCaminhoCutsceneOgv(_estagioAtual?.VideoCutscene);
+                string backdropPath = CampaignStageDirector.ResolverImagemMapaFundo(_estagioAtual?.ImagemFundo, mapaIdxCut, estagioIdxCut);
+
+                await _hud.MostrarCutsceneIntroAsync(
+                    tituloCena,
+                    dialogoIntro,
+                    ogvPath,
+                    podePular,
+                    backdropPath);
+            }
         }
 
         await TransicionarParaArenaCombateAsync();
@@ -429,13 +472,19 @@ public partial class SeamlessCombatManager : Node
             }
         }
 
-        Vector3[] enemySlotGlobals =
+        Vector3 slot1 = _enemySlot1?.GlobalPosition ?? new Vector3(2.8f, 0.0f, -0.7f);
+        Vector3 slot2 = _enemySlot2?.GlobalPosition ?? new Vector3(4.5f, 0.0f, 2.2f);
+        // Garante espaçamento mínimo de 2.4u entre inimigos para evitar sobreposição de Label3D
+        if (slot1.DistanceTo(slot2) < 2.4f)
         {
-            _enemySlot1?.GlobalPosition ?? new Vector3(2.7f, 0.0f, 0.1f),
-            _enemySlot2?.GlobalPosition ?? new Vector3(3.5f, 0.0f, 2.1f),
-            (_enemySlot1?.GlobalPosition ?? new Vector3(2.7f, 0.0f, 0.1f)) + new Vector3(1.5f, 0.0f, -1.0f),
-            (_enemySlot2?.GlobalPosition ?? new Vector3(3.5f, 0.0f, 2.1f)) + new Vector3(1.4f, 0.0f, 1.0f)
-        };
+            slot2 = slot1 + new Vector3(1.6f, 0.0f, 2.4f);
+        }
+        Vector3 slot3 = _enemySlot3?.GlobalPosition ?? (slot1 + new Vector3(2.4f, 0.0f, -1.1f));
+        if (slot3.DistanceTo(slot1) < 2.2f) slot3 = slot1 + new Vector3(2.4f, 0.0f, -1.1f);
+        Vector3 slot4 = _enemySlot4?.GlobalPosition ?? (slot2 + new Vector3(2.2f, 0.0f, 0.8f));
+        if (slot4.DistanceTo(slot2) < 2.2f) slot4 = slot2 + new Vector3(2.2f, 0.0f, 0.8f);
+
+        Vector3[] enemySlotGlobals = { slot1, slot2, slot3, slot4 };
 
         for (int i = 0; i < _inimigos3D.Count; i++)
         {
@@ -1299,10 +1348,13 @@ public partial class SeamlessCombatManager : Node
 
         var alvo = vivos[_indiceAlvoSelecionado];
         string rotuloMagia = _heroiDados.FeiticosConhecidos.Count > 0 ? "MAGIA" : "GOLPE ESP.";
+        string resumoAlvo = alvo.Dados != null
+            ? $"{alvo.Dados.Nome} ({alvo.Dados.VidaAtual}/{alvo.Dados.VidaMaxima} HP | CA {alvo.Dados.ClasseArmadura})"
+            : "-";
         _hud?.DefinirTurnoCombate(
             $"RODADA {_combate.Rodada} • SEU TURNO ({_heroiDados.Nome})",
             turnoDoJogador: true,
-            nomeAlvoAtual: alvo.Dados?.Nome ?? "-",
+            nomeAlvoAtual: resumoAlvo,
             rotuloMagia: rotuloMagia);
     }
 

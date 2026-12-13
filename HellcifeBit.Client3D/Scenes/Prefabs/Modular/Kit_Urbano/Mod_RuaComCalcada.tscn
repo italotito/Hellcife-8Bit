@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxMesh" id="Box_asfalto"]
+size = Vector3(8.0, 0.4, 7.2)
+
+[sub_resource type="BoxShape3D" id="Shape_piso"]
+size = Vector3(8.0, 0.4, 10.2)
+
+[sub_resource type="BoxMesh" id="Box_meiofio"]
+size = Vector3(8.0, 0.16, 0.28)
+
+[sub_resource type="BoxMesh" id="Box_calcada"]
+size = Vector3(8.0, 0.18, 2.75)
+
+[sub_resource type="BoxMesh" id="Box_bueiro"]
+size = Vector3(0.95, 0.03, 0.52)
+
+[sub_resource type="PlaneMesh" id="Plane_poca"]
+size = Vector2(2.8, 1.7)
+
+[node name="Mod_RuaComCalcada" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "RuaComCalcada"
+
+[node name="StaticBody3D" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -1.2)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D"]
+shape = SubResource("Shape_piso")
+
+[node name="Asfalto" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0.3)
+mesh = SubResource("Box_asfalto")
+
+[node name="MeioFio" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0.08, -3.35)
+mesh = SubResource("Box_meiofio")
+
+[node name="Calcada" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, -4.82)
+mesh = SubResource("Box_calcada")
+
+[node name="Bueiro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 0.015, -2.92)
+mesh = SubResource("Box_bueiro")
+
+[node name="PocaSarjeta" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.014, -2.05)
+cast_shadow = 0
+mesh = SubResource("Plane_poca")

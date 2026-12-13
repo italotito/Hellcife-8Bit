@@ -16,15 +16,12 @@ run/main_scene="res://Scenes/UI/MainMenuLobby.tscn"
 config/features=PackedStringArray("4.8", "C#", "Forward Plus")
 config/icon="res://Assets/icon.svg"
 
-[audio]
-
-buses/default_bus_layout="res://default_bus_layout.tres"
-
 [autoload]
 
 NetworkSessionState="*res://Scripts/Network/NetworkSessionState.cs"
 SignalRClientService="*res://Scripts/Network/SignalRClientService.cs"
 AudioDirector3D="*res://Scripts/Audio/AudioDirector3D.cs"
+StageTransitionUI="*res://Scenes/UI/StageTransitionUI.tscn"
 SettingsMenuUI="*res://Scenes/UI/SettingsMenuUI.tscn"
 
 [display]

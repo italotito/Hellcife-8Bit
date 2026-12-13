@@ -17,7 +17,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_PortuarioMercado/Mod_TrilhoTrem.tscn" id="15_trilho"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_PortuarioMercado/Mod_GuindastePortuario.tscn" id="16_guindaste"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_CaboEnergiaNeon.tscn" id="17_cabo"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_VortexCeu3D.tscn" id="18_vortex"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_HorizonteRecife.tscn" id="18_vortex"]
 
 [sub_resource type="Environment" id="Env_cais"]
 background_mode = 1
@@ -78,6 +78,12 @@ omni_range = 11.0
 
 [node name="Geometria" type="Node3D" parent="."]
 
+[node name="HorizonteCais" parent="Geometria" instance=ExtResource("18_vortex")]
+HorizonPreset = "Porto"
+AccentColor = Color(0.96, 0.14, 0.56, 1)
+SecondaryColor = Color(0.0, 0.9608, 0.8314, 1)
+EnableLightning = true
+
 [node name="Asfalto_1" parent="Geometria" instance=ExtResource("13_asfalto")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -4)
 
@@ -125,6 +131,9 @@ transform = Transform3D(0.98, 0, 0.18, 0, 1, 0, -0.18, 0, 0.98, -3.2, 2.5, -6.9)
 AccentColor = Color(0.78, 0.64, 0.14, 1)
 CustomSignText = "MSK 413"
 
+[node name="Guindaste_Esq" parent="Geometria" instance=ExtResource("16_guindaste")]
+transform = Transform3D(-0.95, 0, 0, 0, 0.95, 0, 0, 0, 0.95, -10.2, 0, -6.8)
+
 [node name="Guindaste_Dir" parent="Geometria" instance=ExtResource("16_guindaste")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.6, 0, -5.8)
 
@@ -150,9 +159,11 @@ pixel_size = 0.009
 [node name="Stage_4" type="Node3D" parent="StageLandmarks"]
 visible = false
 
-[node name="VortexValanca" parent="StageLandmarks/Stage_4" instance=ExtResource("18_vortex")]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0.5, 6.2, -9.8)
-AccentColor = Color(1, 0.0, 0.5, 1)
+[node name="LuzValanca" type="OmniLight3D" parent="StageLandmarks/Stage_4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5.2, -5.2)
+light_color = Color(1, 0.08, 0.52, 1)
+light_energy = 3.2
+omni_range = 14.0
 
 [node name="Atmosfera" type="Node3D" parent="."]
 

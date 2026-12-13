@@ -1,12 +1,13 @@
 using Godot;
 using HellcifeBit.Client3D.Core;
+using HellcifeBit.Client3D.Rendering;
 
 namespace HellcifeBit.Client3D.Maps;
 
 /// <summary>
-/// Aplica materiais procedurais pixel-art (com Normal Maps) e animações leves
-/// (velas tremeluzentes, sirenes piscando, vórtice rotativo, cabos neon e Toca-Fitas Cósmico)
-/// nos 4 kits de prefabs modulares 2.5D de Hellcife 3D.
+/// Aplica materiais PBR pixel-art (Albedo + Sobel NormalMap + RoughnessMap em cache),
+/// shaders atmosféricos (cosmic_vortex_sky, wind_sway_foliage, water_reflection_pixel),
+/// cabos catenários em curva 3D real e animações leves nos prefabs modulares 2.5D.
 /// </summary>
 public partial class ModularPropStylizer : Node3D
 {
@@ -17,7 +18,25 @@ public partial class ModularPropStylizer : Node3D
     public Color AccentColor { get; set; } = new(0.0f, 0.96f, 0.83f, 1.0f);
 
     [Export]
+    public Color SecondaryColor { get; set; } = new(0.62f, 0.24f, 0.94f, 1.0f);
+
+    [Export]
     public string CustomSignText { get; set; } = string.Empty;
+
+    [Export]
+    public string HorizonPreset { get; set; } = "Urbano";
+
+    [Export]
+    public bool UseRebocoWall { get; set; }
+
+    [Export]
+    public bool EnableLightning { get; set; }
+
+    [Export]
+    public float WireSpanX { get; set; } = 7.6f;
+
+    [Export]
+    public float WireSag { get; set; } = 0.72f;
 
     [Export]
     public bool AnimateEffect { get; set; }
@@ -89,6 +108,7 @@ public partial class ModularPropStylizer : Node3D
                 break;
 
             case "Poste":
+            case "PosteComFios":
                 if (_animatedLight != null)
                 {
                     float w = Mathf.Sin(_animTime * 19.0f) * Mathf.Sin(_animTime * 5.7f);
@@ -102,19 +122,148 @@ public partial class ModularPropStylizer : Node3D
     {
         switch (StylePreset)
         {
+            // ── Novos Prefabs Compostos HD-2D ─────────────────────────────────
+
+            case "RuaComCalcada":
+                SetMat("Asfalto", ProceduralPixelTextureFactory.AsfaltoRachado(new Vector3(3.5f, 3.0f, 1), faixaAmarela: true));
+                SetMat("MeioFio", PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.42f, 0.42f, 0.48f), new Vector3(4, 1, 1)));
+                SetMat("Calcada", ProceduralPixelTextureFactory.CalcadaPedraPortuguesa(new Vector3(4, 1.5f, 1)));
+                SetMat("Bueiro", ProceduralPixelTextureFactory.BueiroMetalico());
+                var pocaRua = PixelArtTextureFactory.CreatePuddleWaterMaterial();
+                if (pocaRua != null) SetMat("PocaSarjeta", pocaRua);
+                break;
+
+            case "FachadaRecife":
+                var paredeFachada = UseRebocoWall
+                    ? ProceduralPixelTextureFactory.RebocoDescascado(AccentColor, new Vector3(3, 2, 1))
+                    : ProceduralPixelTextureFactory.TijoloAparenteDesgastado(AccentColor, new Vector3(3.2f, 2, 1));
+                var pedraRodape = PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.28f, 0.27f, 0.34f), new Vector3(4, 1, 1));
+                var madeiraBatente = ProceduralPixelTextureFactory.TabuasDeckMadeira(new Vector3(1, 2, 1));
+                var interiorEscuro = new StandardMaterial3D { AlbedoColor = new Color(0.03f, 0.03f, 0.06f), Roughness = 0.95f };
+
+                SetMat("Parede", paredeFachada);
+                SetMat("Rodape", pedraRodape);
+                SetMat("PilastraEsq", pedraRodape);
+                SetMat("PilastraDir", pedraRodape);
+                SetMat("BatentePorta", madeiraBatente);
+                SetMat("InteriorPorta", interiorEscuro);
+                SetMat("PortaEnrolar", ProceduralPixelTextureFactory.PortaEnrolarMetalica(new Color(0.26f, 0.31f, 0.38f)));
+                SetMat("BatenteJanela", madeiraBatente);
+                SetMat("VidroJanela", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.80f, 0.36f), 1.8f));
+                SetMat("Telhado", ProceduralPixelTextureFactory.ZincoEnferrujado(new Vector3(4, 2, 1)));
+                SetMat("Caibro_1", madeiraBatente);
+                SetMat("Caibro_2", madeiraBatente);
+                SetMat("Caibro_3", madeiraBatente);
+                SetMat("PlacaBase", new StandardMaterial3D { AlbedoColor = new Color(0.08f, 0.06f, 0.14f), Roughness = 0.65f });
+                SetMat("NeonBar", PixelArtTextureFactory.CreateEmissiveNeonMaterial(SecondaryColor, 3.0f));
+                break;
+
+            case "CasaLadeiraComposta":
+                var paredeCasa = UseRebocoWall
+                    ? ProceduralPixelTextureFactory.RebocoDescascado(AccentColor, new Vector3(2.8f, 2, 1))
+                    : ProceduralPixelTextureFactory.TijoloAparenteDesgastado(AccentColor, new Vector3(3, 2, 1));
+                var baseConcreto = PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.30f, 0.30f, 0.36f), new Vector3(3, 1, 1));
+                var madeira = ProceduralPixelTextureFactory.TabuasDeckMadeira(new Vector3(1, 2, 1));
+
+                SetMat("Embasamento", baseConcreto);
+                SetMat("Parede", paredeCasa);
+                SetMat("PilastraEsq", baseConcreto);
+                SetMat("PilastraDir", baseConcreto);
+                SetMat("BatentePorta", madeira);
+                SetMat("PortaMadeira", ProceduralPixelTextureFactory.PortaEnrolarMetalica(new Color(0.26f, 0.18f, 0.14f)));
+                SetMat("BatenteJanela1", madeira);
+                SetMat("Janela1", PixelArtTextureFactory.CreateEmissiveNeonMaterial(SecondaryColor, 2.0f));
+                SetMat("Telhado", UseRebocoWall
+                    ? ProceduralPixelTextureFactory.TelhaBarro(new Vector3(4, 2, 1))
+                    : ProceduralPixelTextureFactory.ZincoEnferrujado(new Vector3(4, 2, 1)));
+                SetMat("Caibro1", madeira);
+                SetMat("Caibro2", madeira);
+                SetMat("CaixaDAgua", PixelArtTextureFactory.CreateMetalBarrelMaterial(new Color(0.16f, 0.44f, 0.72f)));
+                break;
+
+            case "PosteComFios":
+                var matConcreto = PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.44f, 0.45f, 0.50f));
+                var matFerro = PixelArtTextureFactory.CreateRustedMetalMaterial(new Color(0.26f, 0.28f, 0.33f));
+                var matIsolador = PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(0.68f, 0.88f, 0.96f), 0.35f);
+
+                SetMat("PosteMesh", matConcreto);
+                SetMat("Cruzeta", ProceduralPixelTextureFactory.TabuasDeckMadeira(new Vector3(1, 1, 1)));
+                SetMat("Isolador1", matIsolador);
+                SetMat("Isolador2", matIsolador);
+                SetMat("Isolador3", matIsolador);
+                SetMat("Transformador", matFerro);
+                SetMat("BracoLamp", matFerro);
+                SetMat("LampMesh", PixelArtTextureFactory.CreateEmissiveNeonMaterial(AccentColor, 3.2f));
+                var light = GetNodeOrNull<OmniLight3D>("AnimatedLight");
+                if (light != null) light.LightColor = AccentColor;
+
+                ConstruirCabosCatenarios();
+                break;
+
+            case "ClusterMangue":
+                var barkVeins = ProceduralPixelTextureFactory.CascaMangueComVeias(new Color(0.84f, 0.14f, 0.26f));
+                SetMat("Tronco1", barkVeins);
+                SetMat("Tronco2", barkVeins);
+                SetMat("Tronco3", barkVeins);
+                var stemMat = PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.62f, 0.58f, 0.68f));
+                SetMat("Stem1", stemMat);
+                SetMat("Stem2", stemMat);
+                SetMat("Cogumelo1", PixelArtTextureFactory.CreateEmissiveNeonMaterial(AccentColor, 2.8f));
+                SetMat("Cogumelo2", PixelArtTextureFactory.CreateEmissiveNeonMaterial(SecondaryColor, 2.6f));
+
+                var foliageTex = ProceduralPixelTextureFactory.GetMangueFoliageTexture(
+                    new Color(0.08f, 0.24f, 0.20f),
+                    new Color(0.14f, 0.52f, 0.42f));
+                var swayMat = PixelArtTextureFactory.CreateWindSwayFoliageMaterial(foliageTex, swayStrength: 0.16f);
+                if (swayMat != null)
+                {
+                    SetMat("Folhagem_A", swayMat);
+                    SetMat("Folhagem_B", swayMat);
+                }
+
+                var bioLight = GetNodeOrNull<OmniLight3D>("BioLight");
+                if (bioLight != null) bioLight.LightColor = AccentColor;
+                break;
+
+            case "HorizonteRecife":
+                var skyMat = PixelArtTextureFactory.CreateCosmicVortexSkyMaterial(
+                    abyssColor: new Color(0.1412f, 0.0f, 0.2745f),
+                    magentaColor: AccentColor,
+                    cyanColor: SecondaryColor,
+                    enableLightning: EnableLightning);
+                if (skyMat != null) SetMat("SkyVortexPlane", skyMat);
+
+                var mistMat = PixelArtTextureFactory.CreateMangueFogMaterial(0.46f);
+                if (mistMat != null) SetMat("MistSeparatorPlane", mistMat);
+
+                var skylineTex = ProceduralPixelTextureFactory.GetRecifeSkylineTexture(HorizonPreset);
+                var skylineMat = new StandardMaterial3D
+                {
+                    AlbedoTexture = skylineTex,
+                    TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+                    ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+                    Transparency = BaseMaterial3D.TransparencyEnum.AlphaScissor,
+                    AlphaScissorThreshold = 0.45f,
+                    CullMode = BaseMaterial3D.CullModeEnum.Disabled
+                };
+                SetMat("SkylineSilhouettePlane", skylineMat);
+                break;
+
+            // ── Presets Originais (Aprimorados com PBR Cacheado) ──────────────
+
             case "Asfalto":
-                SetMat("Mesh", PixelArtTextureFactory.CreateAsphaltMaterial(new Vector3(4, 4, 1)));
+                SetMat("Mesh", ProceduralPixelTextureFactory.AsfaltoRachado(new Vector3(4, 4, 1)));
                 break;
             case "Calcada":
-                SetMat("Mesh", PixelArtTextureFactory.CreateSidewalkMaterial(new Vector3(4, 1.5f, 1)));
+                SetMat("Mesh", ProceduralPixelTextureFactory.CalcadaPedraPortuguesa(new Vector3(4, 1.5f, 1)));
                 break;
             case "Rampa":
-                SetMat("Mesh", PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.24f, 0.25f, 0.32f), new Vector3(3, 2, 1)));
-                SetMat("Stripe", PixelArtTextureFactory.CreateEmissiveNeonMaterial(AccentColor, 1.8f));
+                SetMat("Mesh", ProceduralPixelTextureFactory.ConcretoGrafitado(new Vector3(2.5f, 2, 1)));
+                SetMat("Stripe", PixelArtTextureFactory.CreateEmissiveNeonMaterial(AccentColor, 2.0f));
                 break;
             case "CasaLadeira":
-                SetMat("Parede", PixelArtTextureFactory.CreateBrickWallMaterial(AccentColor, new Vector3(3, 2, 1)));
-                SetMat("Telhado", PixelArtTextureFactory.CreateZincRoofMaterial());
+                SetMat("Parede", ProceduralPixelTextureFactory.TijoloAparenteDesgastado(AccentColor, new Vector3(3, 2, 1)));
+                SetMat("Telhado", ProceduralPixelTextureFactory.ZincoEnferrujado(new Vector3(4, 2, 1)));
                 SetMat("Janela1", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.78f, 0.32f), 2.2f));
                 SetMat("Janela2", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.78f, 0.32f), 2.2f));
                 break;
@@ -124,30 +273,32 @@ public partial class ModularPropStylizer : Node3D
                 SetMat("CaboMesh", PixelArtTextureFactory.CreateTireRubberMaterial());
                 break;
             case "Veiculo":
-                SetMat("Chassi", PixelArtTextureFactory.CreateCorrugatedContainerMaterial(AccentColor));
+                SetMat("Chassi", ProceduralPixelTextureFactory.ChapaContainerMaritimo(AccentColor));
                 SetMat("Vidro", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(0.12f, 0.35f, 0.45f), 0.7f));
                 SetMat("Farol1", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.88f, 0.45f), 2.4f));
                 SetMat("Farol2", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.88f, 0.45f), 2.4f));
                 break;
             case "RaizMangue":
-                SetMat("Tronco1", PixelArtTextureFactory.CreateMangroveBarkMaterial());
-                SetMat("Tronco2", PixelArtTextureFactory.CreateMangroveBarkMaterial());
+                SetMat("Tronco1", ProceduralPixelTextureFactory.CascaMangueComVeias());
+                SetMat("Tronco2", ProceduralPixelTextureFactory.CascaMangueComVeias());
                 SetMat("Cogumelo1", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(0.0f, 0.96f, 0.83f), 2.6f));
                 SetMat("Cogumelo2", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(0.65f, 0.22f, 0.98f), 2.6f));
                 break;
             case "DeckLagoa":
-                SetMat("Tablado", PixelArtTextureFactory.CreateLagoonDeckWoodMaterial(new Vector3(4, 3, 1)));
+                SetMat("Tablado", ProceduralPixelTextureFactory.TabuasDeckMadeira(new Vector3(4, 3, 1)));
                 SetMat("Corrimao1", PixelArtTextureFactory.CreateWoodCrateMaterial());
                 SetMat("Corrimao2", PixelArtTextureFactory.CreateWoodCrateMaterial());
                 SetMat("Lanterna", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.72f, 0.24f), 2.8f));
                 break;
             case "LodoNeon":
-                var puddleMat = PixelArtTextureFactory.CreatePuddleWaterMaterial();
-                if (puddleMat != null)
+                var waterMat = PixelArtTextureFactory.CreateWaterReflectionMaterial(
+                    deepColor: new Color(0.025f, 0.045f, 0.10f),
+                    shallowColor: AccentColor.Darkened(0.45f),
+                    sheenColor: AccentColor,
+                    emissionIntensity: 0.26f);
+                if (waterMat != null)
                 {
-                    puddleMat.SetShaderParameter("sheen_cyan", AccentColor);
-                    puddleMat.SetShaderParameter("puddle_opacity", 0.92f);
-                    SetMat("Mesh", puddleMat);
+                    SetMat("Mesh", waterMat);
                 }
                 else
                 {
@@ -158,23 +309,26 @@ public partial class ModularPropStylizer : Node3D
                 SetMat("Mesh", PixelArtTextureFactory.CreateEmissiveNeonMaterial(AccentColor, 3.2f));
                 break;
             case "Vortex":
-                var fogMat = PixelArtTextureFactory.CreateMangueFogMaterial(0.75f);
-                if (fogMat != null) SetMat("SpinA/Mesh", fogMat);
+                var vortexSky = PixelArtTextureFactory.CreateCosmicVortexSkyMaterial(
+                    magentaColor: AccentColor,
+                    cyanColor: SecondaryColor,
+                    enableLightning: EnableLightning);
+                if (vortexSky != null) SetMat("SpinA/Mesh", vortexSky);
                 SetMat("CoreRing", PixelArtTextureFactory.CreateEmissiveNeonMaterial(AccentColor, 2.8f));
                 break;
             case "ArcoMercado":
-                SetMat("PilarEsq", PixelArtTextureFactory.CreateBrickWallMaterial(new Color(0.55f, 0.25f, 0.19f), new Vector3(2, 2, 1)));
-                SetMat("PilarDir", PixelArtTextureFactory.CreateBrickWallMaterial(new Color(0.55f, 0.25f, 0.19f), new Vector3(2, 2, 1)));
-                SetMat("Topo", PixelArtTextureFactory.CreateBrickWallMaterial(new Color(0.58f, 0.27f, 0.20f), new Vector3(4, 1, 1)));
+                SetMat("PilarEsq", ProceduralPixelTextureFactory.TijoloAparenteDesgastado(new Color(0.55f, 0.25f, 0.19f), new Vector3(2, 2, 1)));
+                SetMat("PilarDir", ProceduralPixelTextureFactory.TijoloAparenteDesgastado(new Color(0.55f, 0.25f, 0.19f), new Vector3(2, 2, 1)));
+                SetMat("Topo", ProceduralPixelTextureFactory.TijoloAparenteDesgastado(new Color(0.58f, 0.27f, 0.20f), new Vector3(4, 1, 1)));
                 SetMat("NeonBar", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.15f, 0.55f), 3.0f));
                 break;
             case "BancaFlutuante":
-                SetMat("Mesa", PixelArtTextureFactory.CreateWoodCrateMaterial());
+                SetMat("Mesa", ProceduralPixelTextureFactory.TabuasDeckMadeira(new Vector3(2, 1, 1)));
                 SetMat("Caixote", PixelArtTextureFactory.CreateWoodCrateMaterial());
-                SetMat("Toldo", PixelArtTextureFactory.CreateCorrugatedContainerMaterial(AccentColor));
+                SetMat("Toldo", ProceduralPixelTextureFactory.ChapaContainerMaritimo(AccentColor));
                 break;
             case "Container":
-                SetMat("Mesh", PixelArtTextureFactory.CreateCorrugatedContainerMaterial(AccentColor));
+                SetMat("Mesh", ProceduralPixelTextureFactory.ChapaContainerMaritimo(AccentColor));
                 break;
             case "TrilhoTrem":
                 SetMat("Trilho1", PixelArtTextureFactory.CreateRustedMetalMaterial(new Color(0.45f, 0.46f, 0.5f)));
@@ -193,7 +347,7 @@ public partial class ModularPropStylizer : Node3D
                 SetMat("Sirene", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.18f, 0.12f), 3.4f));
                 break;
             case "Atabaque":
-                SetMat("Corpo", PixelArtTextureFactory.CreateWoodCrateMaterial());
+                SetMat("Corpo", ProceduralPixelTextureFactory.TabuasDeckMadeira(new Vector3(1, 1, 1)));
                 SetMat("Couro", PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.85f, 0.78f, 0.65f)));
                 break;
             case "Vela":
@@ -201,10 +355,10 @@ public partial class ModularPropStylizer : Node3D
                 SetMat("Chama", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.72f, 0.18f), 3.5f));
                 break;
             case "PisoFrevo":
-                SetMat("Mesh", PixelArtTextureFactory.CreateWaxedFrevoFloorMaterial(new Vector3(10, 7, 1)));
+                SetMat("Mesh", ProceduralPixelTextureFactory.ParquetEspinhadePeixe(new Vector3(10, 7, 1)));
                 break;
             case "Escultura":
-                SetMat("Pedestal", PixelArtTextureFactory.CreateConcreteMaterial(new Color(0.55f, 0.54f, 0.58f)));
+                SetMat("Pedestal", ProceduralPixelTextureFactory.PedraMuseuColuna(new Color(0.62f, 0.60f, 0.68f)));
                 SetMat("Estatua", PixelArtTextureFactory.CreateClayTerracottaMaterial());
                 break;
             case "TocaFitas":
@@ -213,6 +367,74 @@ public partial class ModularPropStylizer : Node3D
                 SetMat("SpinA/Carretel", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.18f, 0.65f), 2.6f));
                 SetMat("SpinB/Carretel", PixelArtTextureFactory.CreateEmissiveNeonMaterial(new Color(1.0f, 0.18f, 0.65f), 2.6f));
                 break;
+        }
+    }
+
+    /// <summary>
+    /// Gera 3 cabos catenários em curva parabólica 3D (mais 1 fio solto pendurado) saindo da cruzeta do poste.
+    /// </summary>
+    private void ConstruirCabosCatenarios()
+    {
+        var container = GetNodeOrNull<Node3D>("CatenaryWires");
+        if (container == null || container.GetChildCount() > 0) return;
+
+        var wireMat = new StandardMaterial3D
+        {
+            AlbedoColor = new Color(0.05f, 0.05f, 0.08f),
+            Roughness = 0.75f
+        };
+
+        float[] zOffsets = { -0.55f, 0.0f, 0.55f };
+        for (int w = 0; w < zOffsets.Length; w++)
+        {
+            var start = new Vector3(zOffsets[w] * 0.8f, 4.58f, 0.0f);
+            var end = new Vector3(WireSpanX + zOffsets[w] * 0.4f, 4.55f, zOffsets[w] * 0.35f);
+            AddCatenaryCurve(container, start, end, WireSag + w * 0.14f, 0.028f, wireMat, 8);
+        }
+
+        // Fio solto/caído característico de rua recifense no Mangue Invertido
+        AddCatenaryCurve(
+            container,
+            new Vector3(-0.62f, 4.46f, 0.04f),
+            new Vector3(-0.18f, 1.35f, 0.32f),
+            0.35f,
+            0.022f,
+            wireMat,
+            6);
+    }
+
+    public static void AddCatenaryCurve(
+        Node3D parent,
+        Vector3 start,
+        Vector3 end,
+        float sag,
+        float thickness,
+        Material mat,
+        int segments = 8)
+    {
+        Vector3 prev = start;
+        for (int i = 1; i <= segments; i++)
+        {
+            float t = i / (float)segments;
+            float parabola = 4.0f * t * (1.0f - t);
+            Vector3 curr = start.Lerp(end, t) + new Vector3(0.0f, -sag * parabola, 0.0f);
+
+            Vector3 diff = curr - prev;
+            float len = diff.Length();
+            if (len > 0.005f)
+            {
+                Vector3 up = Mathf.Abs(diff.Normalized().Dot(Vector3.Up)) > 0.98f ? Vector3.Right : Vector3.Up;
+                var seg = new MeshInstance3D
+                {
+                    Mesh = new BoxMesh { Size = new Vector3(thickness, thickness, len) },
+                    MaterialOverride = mat,
+                    CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
+                    Transform = new Transform3D(Basis.LookingAt(diff.Normalized(), up), (prev + curr) * 0.5f)
+                };
+                parent.AddChild(seg);
+            }
+
+            prev = curr;
         }
     }
 

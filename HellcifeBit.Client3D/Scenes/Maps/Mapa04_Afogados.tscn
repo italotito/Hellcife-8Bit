@@ -1,4 +1,4 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Maps/CampaignMapBaseController.cs" id="1_ctrl"]
 [ext_resource type="Script" path="res://Scripts/Player/HeroController25D.cs" id="2_hero"]
@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_CulturaMuseu/Mod_AtabaqueTerreiro.tscn" id="17_atabaque"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_CulturaMuseu/Mod_VelaTremeluzente.tscn" id="18_vela"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_Calcada.tscn" id="19_calcada"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_HorizonteRecife.tscn" id="20_horizonte"]
 
 [sub_resource type="Environment" id="Env_afogados"]
 background_mode = 1
@@ -67,6 +68,11 @@ shadow_enabled = true
 
 [node name="Geometria" type="Node3D" parent="."]
 
+[node name="HorizonteAfogados" parent="Geometria" instance=ExtResource("20_horizonte")]
+HorizonPreset = "Urbano"
+AccentColor = Color(0.45, 0.24, 0.88, 1)
+SecondaryColor = Color(0.14, 0.78, 0.96, 1)
+
 [node name="FloorBaseCol" type="StaticBody3D" parent="Geometria"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 
@@ -83,9 +89,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.02, -5.2)
 [node name="CalcadaNorte_2" parent="Geometria" instance=ExtResource("19_calcada")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.02, -5.2)
 
+[node name="ArcoMercado_Esq" parent="Geometria" instance=ExtResource("14_arco")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 1, -7.8, 0, -6.5)
+CustomSignText = "MERCADO PÚBLICO"
+
 [node name="ArcoMercado_Centro" parent="Geometria" instance=ExtResource("14_arco")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -6.4)
-CustomSignText = "MERCADO DE AFOGADOS"
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1, -1.2, 0, -6.4)
+CustomSignText = "AFOGADOS"
+
+[node name="ArcoMercado_Dir" parent="Geometria" instance=ExtResource("14_arco")]
+transform = Transform3D(0.95, 0, 0, 0, 0.95, 0, 0, 0, 1, 5.4, 0, -6.5)
+CustomSignText = "CAIS DO TEJIPIÓ"
 
 [node name="Banca_Esq" parent="Geometria" instance=ExtResource("15_banca")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 0, -2.2)

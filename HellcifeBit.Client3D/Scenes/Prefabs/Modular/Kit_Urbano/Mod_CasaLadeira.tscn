@@ -1,0 +1,99 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="BoxShape3D" id="Shape_casa"]
+size = Vector3(5.4, 4.2, 3.0)
+
+[sub_resource type="BoxMesh" id="Box_embasamento"]
+size = Vector3(5.45, 1.4, 3.05)
+
+[sub_resource type="BoxMesh" id="Box_parede"]
+size = Vector3(5.2, 3.6, 2.8)
+
+[sub_resource type="BoxMesh" id="Box_pilastra"]
+size = Vector3(0.32, 3.7, 0.28)
+
+[sub_resource type="BoxMesh" id="Box_batente"]
+size = Vector3(1.06, 1.12, 0.18)
+
+[sub_resource type="BoxMesh" id="Box_vidro"]
+size = Vector3(0.84, 0.88, 0.10)
+
+[sub_resource type="BoxMesh" id="Box_porta_batente"]
+size = Vector3(1.18, 2.15, 0.20)
+
+[sub_resource type="BoxMesh" id="Box_porta"]
+size = Vector3(0.96, 1.96, 0.12)
+
+[sub_resource type="BoxMesh" id="Box_telhado"]
+size = Vector3(5.9, 0.20, 3.55)
+
+[sub_resource type="BoxMesh" id="Box_caibro"]
+size = Vector3(0.12, 0.14, 3.4)
+
+[sub_resource type="CylinderMesh" id="Cyl_caixadagua"]
+top_radius = 0.42
+bottom_radius = 0.46
+height = 0.65
+radial_segments = 8
+
+[node name="Mod_CasaLadeira" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "CasaLadeiraComposta"
+AccentColor = Color(0.58, 0.28, 0.19, 1)
+SecondaryColor = Color(1.0, 0.78, 0.34, 1)
+
+[node name="Body" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Body"]
+shape = SubResource("Shape_casa")
+
+[node name="Embasamento" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
+mesh = SubResource("Box_embasamento")
+
+[node name="Parede" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.88, 0)
+mesh = SubResource("Box_parede")
+
+[node name="PilastraEsq" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.54, 1.86, 1.36)
+mesh = SubResource("Box_pilastra")
+
+[node name="PilastraDir" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.54, 1.86, 1.36)
+mesh = SubResource("Box_pilastra")
+
+[node name="BatentePorta" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.14, 1.38)
+mesh = SubResource("Box_porta_batente")
+
+[node name="PortaMadeira" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.12, 1.44)
+mesh = SubResource("Box_porta")
+
+[node name="BatenteJanela1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 2.08, 1.38)
+mesh = SubResource("Box_batente")
+
+[node name="Janela1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 2.08, 1.44)
+mesh = SubResource("Box_vidro")
+
+[node name="Telhado" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 0, 3.84, 0.16)
+mesh = SubResource("Box_telhado")
+
+[node name="Caibro1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, -1.8, 3.70, 0.18)
+mesh = SubResource("Box_caibro")
+
+[node name="Caibro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.978148, -0.207912, 0, 0.207912, 0.978148, 1.8, 3.70, 0.18)
+mesh = SubResource("Box_caibro")
+
+[node name="CaixaDAgua" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.45, 4.32, -0.55)
+mesh = SubResource("Cyl_caixadagua")

@@ -1,0 +1,146 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/StageTransitionUI.cs" id="1_stageui"]
+
+[node name="StageTransitionUI" type="CanvasLayer"]
+layer = 40
+script = ExtResource("1_stageui")
+
+[node name="RootControl" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="TextureRect" parent="RootControl"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="DarkScrim" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.015, 0.07, 0.62)
+
+[node name="VideoPlayer" type="VideoStreamPlayer" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand = true
+
+[node name="MainPanel" type="PanelContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 10.0
+offset_right = -14.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="RootControl/MainPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/MainPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="HeaderRow" type="HBoxContainer" parent="RootControl/MainPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="RootControl/MainPanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0, 0.9608, 0.8314, 1)
+theme_override_font_sizes/font_size = 11
+text = ""
+
+[node name="BadgeLabel" type="Label" parent="RootControl/MainPanel/Margin/VBox/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.86, 0.3, 1)
+theme_override_font_sizes/font_size = 9
+text = ""
+
+[node name="LoreLabel" type="Label" parent="RootControl/MainPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 9
+text = ""
+autowrap_mode = 3
+
+[node name="InfoColumns" type="HBoxContainer" parent="RootControl/MainPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="ThreatsBox" type="VBoxContainer" parent="RootControl/MainPanel/Margin/VBox/InfoColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="ThreatsHeader" type="Label" parent="RootControl/MainPanel/Margin/VBox/InfoColumns/ThreatsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.42, 0.48, 1)
+theme_override_font_sizes/font_size = 9
+text = "AMEAÇAS / MONSTROS DA ÁREA"
+
+[node name="ThreatsList" type="VBoxContainer" parent="RootControl/MainPanel/Margin/VBox/InfoColumns/ThreatsBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 3
+
+[node name="NpcsBox" type="VBoxContainer" parent="RootControl/MainPanel/Margin/VBox/InfoColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="NpcsHeader" type="Label" parent="RootControl/MainPanel/Margin/VBox/InfoColumns/NpcsBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 0.95, 0.68, 1)
+theme_override_font_sizes/font_size = 9
+text = "NPCS / ALIADOS PRESENTES"
+
+[node name="NpcsList" type="VBoxContainer" parent="RootControl/MainPanel/Margin/VBox/InfoColumns/NpcsBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 3
+
+[node name="FooterRow" type="HBoxContainer" parent="RootControl/MainPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="VideoHintLabel" type="Label" parent="RootControl/MainPanel/Margin/VBox/FooterRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.68, 0.92, 1)
+theme_override_font_sizes/font_size = 8
+text = ""
+
+[node name="BtnContinue" type="Button" parent="RootControl/MainPanel/Margin/VBox/FooterRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "[ENTRAR NA ÁREA (HOST / ESPAÇO)]"

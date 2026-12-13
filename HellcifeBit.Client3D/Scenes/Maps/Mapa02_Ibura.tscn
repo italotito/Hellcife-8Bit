@@ -1,4 +1,4 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=26 format=3]
 
 [ext_resource type="Script" path="res://Scripts/Maps/CampaignMapBaseController.cs" id="1_ctrl"]
 [ext_resource type="Script" path="res://Scripts/Player/HeroController25D.cs" id="2_hero"]
@@ -12,12 +12,13 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/NpcDialogAndShopUI.tscn" id="10_npcui"]
 [ext_resource type="Script" path="res://Scripts/Core/BiomeAtmosphereController.cs" id="11_atmo"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/RecifeWorldMapUI.tscn" id="12_wmap"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_AsfaltoRachado.tscn" id="13_asfalto"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_RuaComCalcada.tscn" id="13_asfalto"]
 [ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_RampaLadeira3D.tscn" id="14_rampa"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_CasaTijoloLadeira.tscn" id="15_casa"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_PosteFiacao.tscn" id="16_poste"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_RaizMangueColossal.tscn" id="17_raiz"]
-[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_VortexCeu3D.tscn" id="18_vortex"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_CasaLadeira.tscn" id="15_casa"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_PosteComFios.tscn" id="16_poste"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_ClusterMangue.tscn" id="17_raiz"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_MangueCosmico/Mod_HorizonteRecife.tscn" id="18_vortex"]
+[ext_resource type="PackedScene" path="res://Scenes/Prefabs/Modular/Kit_Urbano/Mod_AsfaltoRachado.tscn" id="19_asfalto_sul"]
 
 [sub_resource type="Environment" id="Env_ibura"]
 background_mode = 1
@@ -66,46 +67,54 @@ shadow_enabled = true
 
 [node name="Geometria" type="Node3D" parent="."]
 
-[node name="Asfalto_1" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -4)
+[node name="HorizonteIbura" parent="Geometria" instance=ExtResource("18_vortex")]
+HorizonPreset = "Ibura"
+AccentColor = Color(0.55, 0.24, 0.92, 1)
+SecondaryColor = Color(0.28, 0.85, 1.0, 1)
+EnableLightning = true
 
-[node name="Asfalto_2" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4)
+[node name="RuaLadeira_1" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -0.8)
 
-[node name="Asfalto_3" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -4)
+[node name="RuaLadeira_2" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.8)
 
-[node name="Asfalto_4" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 4)
+[node name="RuaLadeira_3" parent="Geometria" instance=ExtResource("13_asfalto")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, -0.8)
 
-[node name="Asfalto_5" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 4)
+[node name="Asfalto_4" parent="Geometria" instance=ExtResource("19_asfalto_sul")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 5.2)
 
-[node name="Asfalto_6" parent="Geometria" instance=ExtResource("13_asfalto")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 4)
+[node name="Asfalto_5" parent="Geometria" instance=ExtResource("19_asfalto_sul")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.2)
+
+[node name="Asfalto_6" parent="Geometria" instance=ExtResource("19_asfalto_sul")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 5.2)
 
 [node name="LadeiraRampa_1" parent="Geometria" instance=ExtResource("14_rampa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0, -4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 0, -4.6)
 AccentColor = Color(1, 0.55, 0.18, 1)
 
 [node name="LadeiraRampa_2" parent="Geometria" instance=ExtResource("14_rampa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -4.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.4, 0, -4.6)
 AccentColor = Color(0.68, 0.28, 1, 1)
 
 [node name="CasaEscalonada_1" parent="Geometria" instance=ExtResource("15_casa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 0.4, -7.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.5, -7.4)
 AccentColor = Color(0.58, 0.28, 0.18, 1)
 
 [node name="CasaEscalonada_2" parent="Geometria" instance=ExtResource("15_casa")]
-transform = Transform3D(1, 0, 0, 0, 1.25, 0, 0, 0, 1, -2.0, 1.1, -7.4)
-AccentColor = Color(0.42, 0.24, 0.34, 1)
+transform = Transform3D(1, 0, 0, 0, 1.18, 0, 0, 0, 1, -1.6, 1.2, -7.6)
+AccentColor = Color(0.64, 0.50, 0.34, 1)
+UseRebocoWall = true
 
 [node name="CasaEscalonada_3" parent="Geometria" instance=ExtResource("15_casa")]
-transform = Transform3D(1, 0, 0, 0, 1.45, 0, 0, 0, 1, 4.8, 1.8, -7.4)
-AccentColor = Color(0.26, 0.38, 0.48, 1)
+transform = Transform3D(1, 0, 0, 0, 1.35, 0, 0, 0, 1, 5.8, 1.9, -7.6)
+AccentColor = Color(0.28, 0.42, 0.54, 1)
+UseRebocoWall = true
 
 [node name="LetreiroIbura" type="Label3D" parent="Geometria"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 4.9, -5.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6, 5.6, -5.8)
 modulate = Color(1, 0.72, 0.32, 1)
 outline_modulate = Color(0.08, 0.02, 0.14, 1)
 text = "LADEIRA DA COHAB • IBURA"
@@ -114,15 +123,16 @@ outline_size = 10
 pixel_size = 0.009
 
 [node name="Poste_1" parent="Geometria" instance=ExtResource("16_poste")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, -2.8)
-AccentColor = Color(1, 0.56, 0.18, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0.16, -3.5)
+AccentColor = Color(1, 0.58, 0.18, 1)
+WireSpanX = 14.5
+WireSag = 0.92
 
 [node name="Poste_2" parent="Geometria" instance=ExtResource("16_poste")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0, -2.6)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 0.16, -3.5)
 AccentColor = Color(0.75, 0.32, 1, 1)
-
-[node name="VortexIbura" parent="Geometria" instance=ExtResource("18_vortex")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 6.4, -10.5)
+WireSpanX = 5.5
+WireSag = 0.55
 
 [node name="StageLandmarks" type="Node3D" parent="."]
 

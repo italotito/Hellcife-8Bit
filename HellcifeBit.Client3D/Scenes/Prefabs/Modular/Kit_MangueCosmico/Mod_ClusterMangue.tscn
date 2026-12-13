@@ -1,0 +1,86 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="CylinderMesh" id="Cyl_raiz_a"]
+top_radius = 0.16
+bottom_radius = 0.42
+height = 3.2
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="Cyl_raiz_b"]
+top_radius = 0.11
+bottom_radius = 0.28
+height = 2.4
+radial_segments = 7
+
+[sub_resource type="CylinderMesh" id="Cyl_raiz_c"]
+top_radius = 0.08
+bottom_radius = 0.20
+height = 1.9
+radial_segments = 6
+
+[sub_resource type="SphereMesh" id="Sph_cap"]
+radius = 0.24
+height = 0.18
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Cyl_stem"]
+top_radius = 0.04
+bottom_radius = 0.06
+height = 0.28
+radial_segments = 6
+
+[sub_resource type="QuadMesh" id="Quad_folha"]
+size = Vector2(1.35, 1.15)
+
+[node name="Mod_ClusterMangue" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "ClusterMangue"
+AccentColor = Color(0.0, 0.9608, 0.8314, 1)
+SecondaryColor = Color(0.62, 0.18, 0.96, 1)
+
+[node name="Tronco1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95, -0.31, 0, 0.31, 0.95, 0, 0, 0, 1, -0.18, 1.45, 0)
+mesh = SubResource("Cyl_raiz_a")
+
+[node name="Tronco2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.84, 0.54, 0, -0.54, 0.84, 0, 0, 0, 1, 0.52, 1.05, 0.24)
+mesh = SubResource("Cyl_raiz_b")
+
+[node name="Tronco3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.88, 0.22, -0.42, -0.26, 0.96, -0.08, 0.39, 0.18, 0.90, -0.58, 0.82, 0.36)
+mesh = SubResource("Cyl_raiz_c")
+
+[node name="Stem1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.16, 0.54)
+mesh = SubResource("Cyl_stem")
+
+[node name="Cogumelo1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0.34, 0.54)
+mesh = SubResource("Sph_cap")
+
+[node name="Stem2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, -0.45, 0.14, 0.62)
+mesh = SubResource("Cyl_stem")
+
+[node name="Cogumelo2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.82, 0, 0, 0, 0.82, 0, 0, 0, 0.82, -0.45, 0.28, 0.62)
+mesh = SubResource("Sph_cap")
+
+[node name="Folhagem_A" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.55, 0.68)
+cast_shadow = 0
+mesh = SubResource("Quad_folha")
+
+[node name="Folhagem_B" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.76, 0, 0.65, 0, 1, 0, -0.65, 0, 0.76, -0.55, 0.52, 0.48)
+cast_shadow = 0
+mesh = SubResource("Quad_folha")
+
+[node name="BioLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.65, 0.62)
+light_color = Color(0.0, 0.96, 0.83, 1)
+light_energy = 1.65
+omni_range = 2.5

@@ -2,6 +2,7 @@ using DungeonVTT.Core.Models;
 using Godot;
 using HellcifeBit.Client3D.Core;
 using HellcifeBit.Client3D.Player;
+using HellcifeBit.Client3D.Rendering;
 
 namespace HellcifeBit.Client3D.Entities;
 
@@ -105,14 +106,17 @@ public partial class NpcInteractable3D : Area3D
         ResPathAtual = resPath;
         if (_sprite != null)
         {
-            PixelArtTextureFactory.ApplySpriteTexture(_sprite, resPath, TargetWorldHeight, new Color(0.95f, 0.72f, 0.35f));
-            _sprite.Position = new Vector3(0, TargetWorldHeight * 0.5f, 0);
+            var tex = NpcDados != null
+                ? AssetResolver3D.ResolveNpcTexture(NpcDados)
+                : AssetResolver3D.ResolveByPathOrName(resPath, "npc") ?? AssetResolver3D.ResolveNpcTexture(null);
+
+            PixelArtTextureFactory.ApplyTextureDirect(_sprite, tex, TargetWorldHeight, attachSpriteFxShader: false, anchorFeet: true);
         }
 
         if (_nomeLabel != null)
         {
             _nomeLabel.Text = nome;
-            _nomeLabel.Position = new Vector3(0, TargetWorldHeight + 0.24f, 0);
+            _nomeLabel.Position = new Vector3(0, TargetWorldHeight + 0.32f, 0);
         }
     }
 
@@ -121,12 +125,19 @@ public partial class NpcInteractable3D : Area3D
         string file = System.IO.Path.GetFileName(imagemArquivo ?? string.Empty);
         if (!string.IsNullOrWhiteSpace(file))
         {
-            string candidate = $"res://Assets/Sprites/NPC/{file}";
-            if (ResourceLoader.Exists(candidate) || System.IO.File.Exists(ProjectSettings.GlobalizePath(candidate)))
+            string[] candidates =
             {
-                return candidate;
+                $"res://Assets/img/sprites/NPC/{file}",
+                $"res://Assets/Sprites/NPC/{file}"
+            };
+            foreach (var candidate in candidates)
+            {
+                if (ResourceLoader.Exists(candidate) || System.IO.File.Exists(ProjectSettings.GlobalizePath(candidate)))
+                {
+                    return candidate;
+                }
             }
         }
-        return "res://Assets/Sprites/NPC/MarquinhosMecanico.png";
+        return "res://Assets/img/sprites/NPC/MarquinhosMecanico.png";
     }
 }

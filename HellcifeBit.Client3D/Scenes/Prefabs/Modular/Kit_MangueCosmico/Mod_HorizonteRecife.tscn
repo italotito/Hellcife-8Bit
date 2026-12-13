@@ -1,0 +1,35 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Maps/ModularPropStylizer.cs" id="1_style"]
+
+[sub_resource type="QuadMesh" id="Quad_sky"]
+size = Vector2(52.0, 22.0)
+
+[sub_resource type="QuadMesh" id="Quad_fog"]
+size = Vector2(46.0, 8.5)
+
+[sub_resource type="QuadMesh" id="Quad_skyline"]
+size = Vector2(44.0, 11.5)
+
+[node name="Mod_HorizonteRecife" type="Node3D"]
+script = ExtResource("1_style")
+StylePreset = "HorizonteRecife"
+HorizonPreset = "Urbano"
+AccentColor = Color(0.6157, 0.3059, 0.8667, 1)
+SecondaryColor = Color(0.0, 0.9608, 0.8314, 1)
+EnableLightning = false
+
+[node name="SkyVortexPlane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -15.8)
+cast_shadow = 0
+mesh = SubResource("Quad_sky")
+
+[node name="MistSeparatorPlane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -12.6)
+cast_shadow = 0
+mesh = SubResource("Quad_fog")
+
+[node name="SkylineSilhouettePlane" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.6, -10.8)
+cast_shadow = 0
+mesh = SubResource("Quad_skyline")
