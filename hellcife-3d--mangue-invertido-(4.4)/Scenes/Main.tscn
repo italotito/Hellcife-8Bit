@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/Core/GameBootstrap.cs" id="1_bootstrap"]
+[ext_resource type="Script" path="res://Scripts/Network/SignalRClientService.cs" id="2_signalr"]
+[ext_resource type="PackedScene" path="res://Scenes/Maps/Mapa01_OficinaMarquinhos.tscn" id="3_oficina"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_bootstrap")
+
+[node name="SignalRClientService" type="Node" parent="."]
+script = ExtResource("2_signalr")
+
+[node name="Mapa01_OficinaMarquinhos" parent="." instance=ExtResource("3_oficina")]

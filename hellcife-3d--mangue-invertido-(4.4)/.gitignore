@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot-specific ignores
+*.translation
+
+# Imported textures and samples
+.import/
+
+# Mono / .NET build artifacts
+bin/
+obj/
+.mono/
+data_*/
+mono_crash.*.json

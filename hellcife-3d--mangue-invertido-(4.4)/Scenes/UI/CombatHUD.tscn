@@ -1,0 +1,382 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/CombatHUD.cs" id="1_hud"]
+
+[node name="CombatHUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="RootControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PartyPanel" type="PanelContainer" parent="RootControl"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 238.0
+offset_bottom = 96.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/PartyPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/PartyPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="HeroNameLabel" type="Label" parent="RootControl/PartyPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "Sobrevivente do Ipsep [Guerreiro Nv.1]"
+
+[node name="HeroStatsLabel" type="Label" parent="RootControl/PartyPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 8
+text = "CA 18 | Arma: Facão de Caranguejeiro"
+
+[node name="HpRow" type="HBoxContainer" parent="RootControl/PartyPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HpBar" type="ProgressBar" parent="RootControl/PartyPanel/Margin/VBox/HpRow"]
+custom_minimum_size = Vector2(130, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 12.0
+value = 12.0
+show_percentage = false
+
+[node name="HpValueLabel" type="Label" parent="RootControl/PartyPanel/Margin/VBox/HpRow"]
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.45, 1, 0.62, 1)
+theme_override_font_sizes/font_size = 9
+text = "HP 12/12"
+horizontal_alignment = 2
+
+[node name="XpRow" type="HBoxContainer" parent="RootControl/PartyPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="XpBar" type="ProgressBar" parent="RootControl/PartyPanel/Margin/VBox/XpRow"]
+custom_minimum_size = Vector2(130, 7)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 180.0
+show_percentage = false
+
+[node name="XpValueLabel" type="Label" parent="RootControl/PartyPanel/Margin/VBox/XpRow"]
+custom_minimum_size = Vector2(68, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.56, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "XP 0/180"
+horizontal_alignment = 2
+
+[node name="SynergyBadge" type="Label" parent="RootControl/PartyPanel/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.28, 1)
+theme_override_font_sizes/font_size = 8
+text = "★ TOMO ARCANO (+2 ATK / +2 DANO)"
+
+[node name="StatusBanner" type="PanelContainer" parent="RootControl"]
+layout_mode = 0
+offset_left = 246.0
+offset_top = 8.0
+offset_right = 632.0
+offset_bottom = 34.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/StatusBanner"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 3
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 3
+
+[node name="StatusLabel" type="Label" parent="RootControl/StatusBanner/Margin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "EXPLORAÇÃO • WASD: Andar | ESPAÇO: Pular | I: Bolsa | F1: Classe"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DiceOverlay" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 0
+offset_left = 205.0
+offset_top = 42.0
+offset_right = 435.0
+offset_bottom = 118.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/DiceOverlay"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 5
+
+[node name="HBox" type="HBoxContainer" parent="RootControl/DiceOverlay/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DiceIcon" type="TextureRect" parent="RootControl/DiceOverlay/Margin/HBox"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/DiceOverlay/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="DiceTitleLabel" type="Label" parent="RootControl/DiceOverlay/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.85, 0.95, 1)
+theme_override_font_sizes/font_size = 8
+text = "ROLAGEM D20"
+clip_text = true
+
+[node name="DiceNumberLabel" type="Label" parent="RootControl/DiceOverlay/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "20"
+
+[node name="DiceFormulaLabel" type="Label" parent="RootControl/DiceOverlay/Margin/HBox/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.9, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "20 (+5) = 25"
+
+[node name="DiceBadgeLabel" type="Label" parent="RootControl/DiceOverlay/Margin/HBox/VBox"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "★ NATURAL 20 ★"
+
+[node name="ActionPanel" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 0
+offset_left = 8.0
+offset_top = 266.0
+offset_right = 304.0
+offset_bottom = 352.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/ActionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/ActionPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnAlvo" type="Button" parent="RootControl/ActionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "ALVO: Pneu Amaldiçoado [TAB]"
+
+[node name="Row1" type="HBoxContainer" parent="RootControl/ActionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnAtacar" type="Button" parent="RootControl/ActionPanel/Margin/VBox/Row1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "[ATACAR]"
+
+[node name="BtnMagia" type="Button" parent="RootControl/ActionPanel/Margin/VBox/Row1"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "[MAGIA]"
+
+[node name="Row2" type="HBoxContainer" parent="RootControl/ActionPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="BtnInventario" type="Button" parent="RootControl/ActionPanel/Margin/VBox/Row2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[INVENTÁRIO]"
+
+[node name="BtnDefender" type="Button" parent="RootControl/ActionPanel/Margin/VBox/Row2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[DEFENDER]"
+
+[node name="BtnFugir" type="Button" parent="RootControl/ActionPanel/Margin/VBox/Row2"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 9
+text = "[FUGIR]"
+
+[node name="LogPanel" type="PanelContainer" parent="RootControl"]
+layout_mode = 0
+offset_left = 312.0
+offset_top = 278.0
+offset_right = 632.0
+offset_bottom = 352.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/LogPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="LogLabel" type="Label" parent="RootControl/LogPanel/Margin"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.94, 0.98, 1)
+theme_override_font_sizes/font_size = 8
+text = "Oficina do Marquinhos (Ipsep)..."
+autowrap_mode = 3
+
+[node name="InventoryDrawer" type="PanelContainer" parent="RootControl"]
+visible = false
+layout_mode = 0
+offset_left = 150.0
+offset_top = 70.0
+offset_right = 490.0
+offset_bottom = 264.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/InventoryDrawer"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/InventoryDrawer/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="RootControl/InventoryDrawer/Margin/VBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="RootControl/InventoryDrawer/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.55, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "GAVETA DE INVENTÁRIO (D&D 5e)"
+
+[node name="BtnFecharInv" type="Button" parent="RootControl/InventoryDrawer/Margin/VBox/Header"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "[X]"
+
+[node name="Scroll" type="ScrollContainer" parent="RootControl/InventoryDrawer/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ItemList" type="VBoxContainer" parent="RootControl/InventoryDrawer/Margin/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="TooltipLabel" type="Label" parent="RootControl/InventoryDrawer/Margin/VBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.9, 0.65, 1)
+theme_override_font_sizes/font_size = 8
+text = "Passe o mouse para detalhes."
+autowrap_mode = 3
+
+[node name="CutsceneOverlay" type="Control" parent="RootControl"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DarkTint" type="ColorRect" parent="RootControl/CutsceneOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.07, 0.92)
+
+[node name="Backdrop" type="TextureRect" parent="RootControl/CutsceneOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+modulate = Color(0.82, 0.78, 0.95, 0.55)
+expand_mode = 1
+stretch_mode = 6
+
+[node name="VideoPlayer" type="VideoStreamPlayer" parent="RootControl/CutsceneOverlay"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand = true
+
+[node name="DialogueBox" type="PanelContainer" parent="RootControl/CutsceneOverlay"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 224.0
+offset_right = 616.0
+offset_bottom = 348.0
+
+[node name="Margin" type="MarginContainer" parent="RootControl/CutsceneOverlay/DialogueBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CutsceneOverlay/DialogueBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TitleLabel" type="Label" parent="RootControl/CutsceneOverlay/DialogueBox/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "ÁREA 1 — OFICINA DO MARQUINHOS (IPSEP)"
+
+[node name="BodyLabel" type="Label" parent="RootControl/CutsceneOverlay/DialogueBox/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.95, 0.93, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "..."
+autowrap_mode = 3
+
+[node name="BtnPularCutscene" type="Button" parent="RootControl/CutsceneOverlay/DialogueBox/Margin/VBox"]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_font_sizes/font_size = 9
+text = "[PULAR / INICIAR COMBATE (ESPAÇO)]"

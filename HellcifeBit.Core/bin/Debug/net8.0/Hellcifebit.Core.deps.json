@@ -9,8 +9,7 @@
       "Hellcifebit.Core/1.0.0": {
         "dependencies": {
           "Microsoft.NET.Test.Sdk": "17.9.0",
-          "xunit": "2.7.0",
-          "xunit.runner.visualstudio": "2.5.7"
+          "xunit": "2.7.0"
         },
         "runtime": {
           "Hellcifebit.Core.dll": {}
@@ -31,9 +30,6 @@
         }
       },
       "Microsoft.TestPlatform.ObjectModel/17.9.0": {
-        "dependencies": {
-          "System.Reflection.Metadata": "1.6.0"
-        },
         "runtime": {
           "lib/netcoreapp3.1/Microsoft.TestPlatform.CoreUtilities.dll": {
             "assemblyVersion": "15.0.0.0",
@@ -284,10 +280,8 @@
           }
         }
       },
-      "System.Reflection.Metadata/1.6.0": {},
       "xunit/2.7.0": {
         "dependencies": {
-          "xunit.analyzers": "1.11.0",
           "xunit.assert": "2.7.0",
           "xunit.core": "2.7.0"
         }
@@ -300,7 +294,6 @@
           }
         }
       },
-      "xunit.analyzers/1.11.0": {},
       "xunit.assert/2.7.0": {
         "runtime": {
           "lib/net6.0/xunit.assert.dll": {
@@ -336,8 +329,7 @@
             "fileVersion": "2.7.0.0"
           }
         }
-      },
-      "xunit.runner.visualstudio/2.5.7": {}
+      }
     }
   },
   "libraries": {
@@ -381,13 +373,6 @@
       "path": "newtonsoft.json/13.0.1",
       "hashPath": "newtonsoft.json.13.0.1.nupkg.sha512"
     },
-    "System.Reflection.Metadata/1.6.0": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-COC1aiAJjCoA5GBF+QKL2uLqEBew4JsCkQmoHKbN3TlOZKa2fKLz5CpiRQKDz0RsAOEGsVKqOD5bomsXq/4STQ==",
-      "path": "system.reflection.metadata/1.6.0",
-      "hashPath": "system.reflection.metadata.1.6.0.nupkg.sha512"
-    },
     "xunit/2.7.0": {
       "type": "package",
       "serviceable": true,
@@ -401,13 +386,6 @@
       "sha512": "sha512-pot1I4YOxlWjIb5jmwvvQNbTrZ3lJQ+jUGkGjWE3hEFM0l5gOnBWS+H3qsex68s5cO52g+44vpGzhAt+42vwKg==",
       "path": "xunit.abstractions/2.0.3",
       "hashPath": "xunit.abstractions.2.0.3.nupkg.sha512"
-    },
-    "xunit.analyzers/1.11.0": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-SCv+Ihxv+fCqotGeM8sVwLhw8nzAJ2aFRN5lcoKn9QtGdbVJ79JqDc+4u8/Ddnp2udxtmv+xYFWkHNlb/sk01w==",
-      "path": "xunit.analyzers/1.11.0",
-      "hashPath": "xunit.analyzers.1.11.0.nupkg.sha512"
     },
     "xunit.assert/2.7.0": {
       "type": "package",
@@ -436,13 +414,6 @@
       "sha512": "sha512-bjY+crT1jOyxKagFjCMdEVzoenO2v66ru8+CK/0UaXvyG4U9Q3UTieJkbQXbi7/1yZIK1sGh01l5/jh2CwLJtQ==",
       "path": "xunit.extensibility.execution/2.7.0",
       "hashPath": "xunit.extensibility.execution.2.7.0.nupkg.sha512"
-    },
-    "xunit.runner.visualstudio/2.5.7": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-31Rl7dBJriX0DNwZfDp8gqFOPsiM0c9kqpcH/HvNi9vDp+K7Ydf42H7mVIvYT918Ywzn1ymLg1c4DDC6iU754w==",
-      "path": "xunit.runner.visualstudio/2.5.7",
-      "hashPath": "xunit.runner.visualstudio.2.5.7.nupkg.sha512"
     }
   }
 }
